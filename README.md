@@ -33,10 +33,10 @@ Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [
 | Thư mục | Nội dung |
 |---|---|
 | `src/visec/` | V0 kiểm dữ liệu, V1a ASR PhoWhisper, V1b thanh điệu–F0 (G1), V2 làm phẳng F0 → ASR (G2) |
-| `src/layers/` | L1: dựng prompt + đặc trưng Praat (`--format desc_first` = I1, `--pitch tone_residual` = I3), dump hidden, probe. P0: `p0_checks.py` |
-| `notebooks/` | Notebook Kaggle: `v1a_*` (ASR), `l1_*` (mổ layer), `p0_i1_*` (P0 + I1). File `make_notebook_*.py` đóng script vào notebook |
+| `src/layers/` | L1: dựng prompt + đặc trưng Praat (`--format desc_first` = I1, `--pitch tone_residual` = I3), dump hidden, probe. P0: `p0_checks.py` (cũng so khuôn I1/I3 với L1 qua `--alt_name`) |
+| `notebooks/` | Notebook Kaggle: `v1a_*` (ASR), `l1_*` (mổ layer), `p0_i1_*` (P0 + I1), `i3_*` (I3). File `make_notebook_*.py` đóng script vào notebook |
 | `docs/vietnamese/` | Đề xuất hướng tiếng Việt (có đoạn LaTeX sửa đề cương của Thực), 7 điểm ViSEC, kết quả V1/V2 |
-| `docs/layers/` | PREREG_L1, PREREG_P0, kết quả L1, plan L2, hướng dẫn chạy L1 |
+| `docs/layers/` | PREREG_L1, PREREG_P0, PREREG_I3, kết quả L1, plan L2, hướng dẫn chạy L1 |
 | `docs/messages/` | Tin nhắn đã/sẽ gửi Thực |
 | `docs/history/` | Bản trích WORKLOG chung của lab, 03–04/12 |
 | `results/visec_v0_v2/` | Báo cáo V0/V1/V2, lời ASR (`asr_orig.jsonl`, `asr_flat.jsonl`), fold V1, log Kaggle lần 4 |
@@ -54,8 +54,12 @@ Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [
 | V1a | `notebooks/v1a_visec_phowhisper_kaggle.ipynb` | Mục 1 của `docs/vietnamese/01_VISEC_7_DIEM_VA_TRIEN_KHAI.md` |
 | L1 | `notebooks/l1_layers_visec_kaggle.ipynb` | `docs/layers/HUONG_DAN_CHAY_L1.md` |
 | P0 + I1 | `notebooks/p0_i1_visec_kaggle.ipynb` | Mục "Việc ngay" trong `HANDOFF.md` |
+| I3 | `notebooks/i3_visec_kaggle.ipynb` | Ô markdown đầu notebook; quy tắc ở `docs/layers/PREREG_I3.md` |
 
 - **Kaggle input:** một dataset gồm `asr_orig.jsonl`, `v1_folds.csv` và `adapter_fold_5/`. Bản trên máy ở `lab cô quý/đề tài 2/ViSEC_VN/kaggle_upload_L1/`; trên Kaggle đã upload hôm 04/12.
-- **Kiểm local:**
+- **Kiểm local** (thư mục `_local_test/`, gitignore):
   - builder: `--limit 40 --nproc 1`;
-  - dump: `--tiny_model <dir>` (một LLaMA 8M tham số dùng tokenizer thật, tự tạo; xem WORKLOG 04/12).
+  - dump: `--tiny_model _local_test/tiny_model --adapter _local_test/tiny_adapter --layers 0,1,2,4` (LLaMA 8M tham số, dùng tokenizer thật);
+  - `peft` và `accelerate` không cài sẵn trên máy, nên đặt `PYTHONPATH=_local_test/pylib` trên cùng dòng lệnh;
+  - input tí hon có sẵn: `_local_test/t_inputs` (L1), `_local_test/t_i3` (I3), hidden `_local_test/t_hs`, `_local_test/t_hs_i3`. Ví dụ:
+    `python src/layers/p0_checks.py --hs _local_test/t_hs --inputs _local_test/t_inputs --hs_alt _local_test/t_hs_i3 --inputs_alt _local_test/t_i3 --alt_name I3 --alt_conds TP,TPs,P --only_alt --out _local_test/t_i3_res --quick --n_boot 200`

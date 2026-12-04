@@ -16,11 +16,11 @@ S0 Dữ liệu ─► S1 ASR ─► S2 Thanh điệu × F0 (G1, G2) ────
 | **S2b** G2: làm phẳng F0 có phá lời? (V2) | asr_orig, asr_flat | `src/visec/v2_flatten_asr_score.py` | `v2_report.txt`, `v2_pairs.csv`, `v2_subs.csv` | ✅ Ủng hộ |
 | S2c Đối chứng PSOLA giữ F0 (`resyn`) + đối chứng tiếng Anh | | (chưa viết) | | ⏳ |
 | **S3** L1 mổ layer | asr_orig, v1_folds, adapter fold_5 | `notebooks/l1_layers_visec_kaggle.ipynb` (`src/layers/l1_*.py`) | `results/L1/` | ✅ H1 đạt, H2 không đạt, H3 đạt, H4 đạt |
-| **S4** P0: ghép thẳng, hiệu chỉnh nhãn, probe hạng thấp, bỏ speaker 0 | hidden state L1 (hoặc tự dump lại) | `notebooks/p0_i1_visec_kaggle.ipynb` (`src/layers/p0_checks.py`) | `p0_results.zip` | ⏳ **Chờ chạy** |
+| **S4** P0: ghép thẳng, hiệu chỉnh nhãn, probe hạng thấp, bỏ speaker 0 | hidden state L1 (hoặc tự dump lại) | `notebooks/p0_i1_visec_kaggle.ipynb` (`src/layers/p0_checks.py`; cùng script chạy I1/I3 qua `--alt_name`) | `p0_results.zip` | ⏳ **Chờ chạy** |
 | **S5-I1** Mô tả đặt trước lời | như S3 | cùng notebook với P0 (`--format desc_first`) | trong `p0_results.zip` | ⏳ Chờ chạy |
-| S5-I3 Pitch trừ khuôn thanh | như S3 | builder `--pitch tone_residual` (đã chạy thử 40 câu). **Chưa có notebook**; `p0_checks.py` cần thêm tham số `--alt_name` | | 🔧 Code dở |
+| **S5-I3** Pitch trừ khuôn thanh | như S3; hidden L1 (adapter) làm mốc | `notebooks/i3_visec_kaggle.ipynb`: builder `--pitch tone_residual` + `p0_checks.py --alt_name I3 --alt_conds TP,TPs,P --only_alt`. Quy tắc: `docs/layers/PREREG_I3.md` | `i3_results.zip` | ⏳ **Chờ chạy** (code + notebook xong, kiểm tí hon) |
 | S5-I2 Mô tả mịn hơn | | (chưa viết) | | 📋 |
-| S6 LoRA ít (P2): hiệu chỉnh → đầu đọc → LoRA r4@L24–31 → r16 | khuôn tốt nhất từ S5 | (chưa viết) | | 📋 |
+| S6 LoRA ít (P2): hiệu chỉnh → đầu đọc → LoRA r4@L24–31 → r16 | khuôn tốt nhất từ S5 | (chưa viết; khung viết **sau P0** vì P0b quyết định có cần LoRA) | | 📋 |
 | S7 Đối chứng tiếng Anh: L1 trên IEMOCAP S5 | rows R2 của Thực | (chưa viết) | | 📋 |
 | S8 Viết paper | mọi bước trên | | | 📋 |
 

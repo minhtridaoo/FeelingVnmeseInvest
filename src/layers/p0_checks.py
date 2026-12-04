@@ -4,10 +4,15 @@
   P0b  Hiệu chỉnh nhãn ở đầu ra (độ lệch 4 nhãn / affine), cross-fit 5 fold  -> khoảng hở H4 có phải lệch nhãn?
   P0c  Probe hạng thấp (PCA r = 4, 8, 16, 64) ở L24, L32                    -> bộ đọc nhỏ cỡ nào là đủ?
   P0d  Bỏ hẳn speaker 0 (train + test), lặp H1                               -> hiệu giọng có đứng vững?
-  I1   (nếu --hs_i1) khuôn mô tả đặt trước hội thoại: đầu ra + probe so với khuôn gốc
+  ALT  (nếu --hs_alt) một khuôn đầu vào khác, so với khuôn gốc L1: đầu ra + probe.
+       I1 = mô tả đặt trước hội thoại (conds T,TP,TPs); I3 = pitch đã trừ khuôn thanh (conds TP,TPs,P).
 
-Quy tắc khoá trước: docs/PREREG_P0.md. Report in ĐẠT / KHÔNG ĐẠT theo đó.
-Chạy: python p0_checks.py --hs l1_hs --inputs l1_inputs [--hs_i1 i1_hs --inputs_i1 i1_inputs] --out p0_results
+Quy tắc khoá trước: docs/layers/PREREG_P0.md (P0, I1), docs/layers/PREREG_I3.md (I3). Report in ĐẠT / KHÔNG ĐẠT theo đó.
+Chạy:
+  P0 + I1: python p0_checks.py --hs l1_hs --inputs l1_inputs --hs_alt i1_hs --inputs_alt i1_inputs --alt_name I1 --out p0_results
+  I3:      python p0_checks.py --hs l1_hs --inputs l1_inputs --hs_alt i3_hs --inputs_alt i3_inputs --alt_name I3 \
+             --alt_conds TP,TPs,P --only_alt --out i3_results
+  (--hs_i1 / --inputs_i1 vẫn dùng được: bằng --hs_alt / --inputs_alt với --alt_name I1)
 """
 import argparse
 import json
@@ -22,12 +27,23 @@ import torch.nn.functional as F
 ap = argparse.ArgumentParser()
 ap.add_argument("--hs", required=True)
 ap.add_argument("--inputs", required=True)
-ap.add_argument("--hs_i1", default="")
-ap.add_argument("--inputs_i1", default="")
+ap.add_argument("--hs_i1", default="", help="tên cũ của --hs_alt (I1)")
+ap.add_argument("--inputs_i1", default="", help="tên cũ của --inputs_alt (I1)")
+ap.add_argument("--hs_alt", default="", help="hidden state của khuôn đầu vào cần so (I1, I3, ...)")
+ap.add_argument("--inputs_alt", default="", help="thư mục builder của khuôn đó (examples.parquet, prosody.csv)")
+ap.add_argument("--alt_name", default="I1")
+ap.add_argument("--alt_conds", default="T,TP,TPs", help="I3 không có T (T không có mô tả nên giống L1): TP,TPs,P")
+ap.add_argument("--only_alt", action="store_true",
+                help="chỉ tính mốc cần cho ALT (P0a + đầu ra adapter), bỏ P0b-base, P0c, P0d; L1 chỉ cần biến thể adapter")
 ap.add_argument("--out", required=True)
 ap.add_argument("--n_boot", type=int, default=2000)
 ap.add_argument("--quick", action="store_true", help="chỉ để kiểm code")
 args = ap.parse_args()
+args.hs_alt = args.hs_alt or args.hs_i1
+args.inputs_alt = args.inputs_alt or args.inputs_i1
+ALT = args.alt_name
+ALT_CONDS = [c for c in args.alt_conds.split(",") if c]
+assert set(ALT_CONDS) <= {"T", "TP", "TPs", "P"} and "TP" in ALT_CONDS, "--alt_conds phải có TP"
 OUT = Path(args.out)
 OUT.mkdir(parents=True, exist_ok=True)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -251,8 +267,9 @@ def calibrate(S4, y, fold, kind):
 
 
 CAL = {}
-for variant in ["adapter", "base"]:
-    for cond in ["T", "TP", "TPs"]:
+VARIANTS = ["adapter"] if args.only_alt else ["adapter", "base"]
+for variant in VARIANTS:
+    for cond in ["T", "TP", "TPs", "P"]:
         u, fin = load(args.hs, variant, cond, "final")
         if u is None:
             continue
@@ -266,7 +283,7 @@ for variant in ["adapter", "base"]:
                              pred_dist=json.dumps({c: int((p == i).sum()) for c, i in C2I.items()})))
         P(f"{variant}/{cond}: " + " | ".join(f"{k} {r['f1']:.1f} [{r['lo']:.1f};{r['hi']:.1f}]"
                                             for k, r in zip(["raw", "bias", "affine"], ROWS[-3:])))
-for variant in ["adapter", "base"]:
+for variant in VARIANTS:
     for kind in ["raw", "bias"]:
         if (variant, "TP", kind) in CAL and (variant, "TPs", kind) in CAL:
             d = f1_ci(Y, CAL[(variant, "TP", kind)], GRP, CAL[(variant, "TPs", kind)])
@@ -285,7 +302,8 @@ d = f1_ci(Y, OOF[("TP", LT)], GRP, CAL[("adapter", "TP", "bias")])
 P(f"  probe@{LT} - đầu ra đã hiệu chỉnh = {d[0]:+.2f} [{d[1]:+.2f};{d[2]:+.2f}]")
 
 # ------------------------------------------------------------------ P0c probe hạng thấp
-P("\n== P0c PROBE HẠNG THẤP (PCA học trên fold train), adapter TP pool last")
+if not args.only_alt:
+    P("\n== P0c PROBE HẠNG THẤP (PCA học trên fold train), adapter TP pool last")
 
 
 def pca_reducer(r):
@@ -297,7 +315,7 @@ def pca_reducer(r):
     return red
 
 
-for L in LC:
+for L in ([] if args.only_alt else LC):
     TPh = hidden(args.hs, "adapter", "TP", L)
     s = []
     for r in ([4, 8] if args.quick else [4, 8, 16, 64]):
@@ -310,10 +328,11 @@ for L in LC:
     del TPh
 
 # ------------------------------------------------------------------ P0d bỏ hẳn speaker 0
-P("\n== P0d BỎ HẲN SPEAKER 0 (train + test)")
+if not args.only_alt:
+    P("\n== P0d BỎ HẲN SPEAKER 0 (train + test)")
 m = SPK != 0
 n_ok = 0
-for L in LD:
+for L in ([] if args.only_alt else LD):
     a = hidden(args.hs, "adapter", "TP", L)[torch.tensor(m, device=dev)]
     b = hidden(args.hs, "adapter", "TPs", L)[torch.tensor(m, device=dev)]
     oa, ob = cv_probe(a, Y[m], FOLD[m]), cv_probe(b, Y[m], FOLD[m])
@@ -321,50 +340,97 @@ for L in LD:
     ROWS.append(dict(check="P0d", what="TP-TPs no spk0", layer=L, f1=d[0], lo=d[1], hi=d[2]))
     n_ok += d[1] > 0
     P(f"L{L}: TP {macro_f1(Y[m], oa):.1f} | TPs {macro_f1(Y[m], ob):.1f} | TP-TPs {d[0]:+.2f} [{d[1]:+.2f};{d[2]:+.2f}] -> {verdict(d[1], d[2])}")
-P(f"QUYẾT ĐỊNH P0d: {n_ok}/{len(LD)} layer có CI > 0 -> " + ("ĐỨNG VỮNG (>= 2/3)" if n_ok >= 2 else "KHÔNG ĐỨNG VỮNG"))
+if args.only_alt:
+    P("(--only_alt: bỏ qua P0c, P0d)")
+else:
+    P(f"QUYẾT ĐỊNH P0d: {n_ok}/{len(LD)} layer có CI > 0 -> " + ("ĐỨNG VỮNG (>= 2/3)" if n_ok >= 2 else "KHÔNG ĐỨNG VỮNG"))
 
-# ------------------------------------------------------------------ I1 khuôn mô tả đặt trước
-if args.hs_i1:
-    P("\n== I1 KHUÔN MÔ TẢ ĐẶT TRƯỚC HỘI THOẠI (zero-shot, adapter)")
-    for cond in ["T", "TP", "TPs"]:
-        u, fin = load(args.hs_i1, "adapter", cond, "final")
+# ------------------------------------------------------------------ ALT: khuôn đầu vào khác (I1, I3, ...) so với khuôn gốc L1
+if args.hs_alt:
+    P(f"\n== {ALT}: khuôn đầu vào khác, so với khuôn gốc L1 (adapter; conds {','.join(ALT_CONDS)})")
+    # --- mô tả đã đổi bao nhiêu (I1: không đổi; I3: chỉ phần pitch)
+    if args.inputs_alt:
+        PA = pd.read_csv(Path(args.inputs_alt) / "prosody.csv", dtype={"uid": str, "donor_uid": str},
+                         encoding="utf-8-sig").set_index("uid")
+        assert set(U0) <= set(PA.index), f"{ALT}: thiếu câu so với L1"
+        same = {f: float((PA.loc[U0, f + "_b"].values == PR.loc[U0, f + "_b"].values).mean()) for f in UFEATS}
+        P(f"{ALT}: tỉ lệ câu có cùng mức với L1 theo từng đặc trưng: " + ", ".join(f"{k} {v:.2f}" for k, v in same.items()))
+        P(f"{ALT}: tỉ lệ câu có dòng mô tả y hệt L1: {(PA.loc[U0, 'desc'].values == PR.loc[U0, 'desc'].values).mean():.2f}")
+        Za = np.nan_to_num(PA.loc[U0, [f + "_z" for f in UFEATS]].values.astype(np.float32))
+        if not np.allclose(Za, Z):
+            # mốc ngoài LLM với đặc trưng mới: chỉ z, và ghép thẳng T + z mới
+            Zat = torch.tensor(Za, device=dev)
+            za = cv_probe(Zat, Y, FOLD, n_pen=0)
+            f, lo, hi = f1_ci(Y, za, GRP)
+            d = f1_ci(Y, za, GRP, zo)
+            ROWS += [dict(check=ALT, what="z only (alt)", layer=-1, f1=f, lo=lo, hi=hi),
+                     dict(check=ALT, what="z(alt)-z(gốc)", layer=-1, f1=d[0], lo=d[1], hi=d[2])]
+            P(f"chỉ 5 đặc trưng z ({ALT}): {f:.1f} [{lo:.1f};{hi:.1f}] | so với z gốc {d[0]:+.2f} [{d[1]:+.2f};{d[2]:+.2f}]")
+            for L in LP:
+                Th = hidden(args.hs, "adapter", "T", L)
+                OOF[("T+z_alt", L)] = o = cv_probe(torch.cat([Th, Zat], 1), Y, FOLD, n_pen=Th.shape[1])
+                d = f1_ci(Y, o, GRP, OOF[("T+z", L)])
+                ROWS += [dict(check=ALT, what="probe T+z(alt)", layer=L, f1=macro_f1(Y, o), lo=np.nan, hi=np.nan),
+                         dict(check=ALT, what="(T+z(alt))-(T+z)", layer=L, f1=d[0], lo=d[1], hi=d[2])]
+                P(f"L{L}: ghép thẳng T+z({ALT}) {macro_f1(Y, o):.1f} | so với T+z gốc {d[0]:+.2f} [{d[1]:+.2f};{d[2]:+.2f}]")
+                del Th
+    # --- đầu ra (zero-shot): adapter học trên khuôn gốc, nên đổi khuôn có thể làm đầu ra tụt -> chỉ mô tả
+    for cond in ALT_CONDS:
+        u, fin = load(args.hs_alt, "adapter", cond, "final")
         if u is None:
+            P(f"thiếu {ALT}/{cond}")
             continue
-        assert (u == U0).all(), "I1 phải cùng tập câu với L1"
+        assert (u == U0).all(), f"{ALT} phải cùng tập câu với L1"
         S4 = to4(fin)
         for kind in ["raw", "bias"]:
             p = S4.argmax(1).numpy() if kind == "raw" else calibrate(S4, Y, FOLD, "bias")
-            CAL[("I1", cond, kind)] = p
+            CAL[(ALT, cond, kind)] = p
             f, lo, hi = f1_ci(Y, p, GRP)
-            ROWS.append(dict(check="I1", what=f"out/{cond}/{kind}", layer=-1, f1=f, lo=lo, hi=hi))
-        P(f"đầu ra I1/{cond}: raw {ROWS[-2]['f1']:.1f} | bias {ROWS[-1]['f1']:.1f}  (gốc: raw "
-          f"{macro_f1(Y, CAL[('adapter', cond, 'raw')]):.1f} | bias {macro_f1(Y, CAL[('adapter', cond, 'bias')]):.1f})")
+            ROWS.append(dict(check=ALT, what=f"out/{cond}/{kind}", layer=-1, f1=f, lo=lo, hi=hi,
+                             pred_dist=json.dumps({c: int((p == i).sum()) for c, i in C2I.items()})))
+        g = [macro_f1(Y, CAL[("adapter", cond, k)]) if ("adapter", cond, k) in CAL else float("nan") for k in ["raw", "bias"]]
+        P(f"đầu ra {ALT}/{cond}: raw {ROWS[-2]['f1']:.1f} | bias {ROWS[-1]['f1']:.1f}  (gốc: raw {g[0]:.1f} | bias {g[1]:.1f})")
     for kind in ["raw", "bias"]:
-        if ("I1", "TP", kind) in CAL:
-            d = f1_ci(Y, CAL[("I1", "TP", kind)], GRP, CAL[("I1", "TPs", kind)])
-            d2 = f1_ci(Y, CAL[("I1", "TP", kind)], GRP, CAL[("adapter", "TP", kind)])
-            ROWS.append(dict(check="I1", what=f"out {kind} TP-TPs", layer=-1, f1=d[0], lo=d[1], hi=d[2]))
-            ROWS.append(dict(check="I1", what=f"out {kind} TP(I1)-TP(gốc)", layer=-1, f1=d2[0], lo=d2[1], hi=d2[2]))
-            P(f"  {kind}: TP-TPs (I1) {d[0]:+.2f} [{d[1]:+.2f};{d[2]:+.2f}] | TP(I1)-TP(gốc) {d2[0]:+.2f} [{d2[1]:+.2f};{d2[2]:+.2f}]")
+        pairs = [("TP", "TPs", f"out {kind} TP-TPs", ALT), ("TP", "TP", f"out {kind} TP({ALT})-TP(gốc)", "adapter"),
+                 ("P", "P", f"out {kind} P({ALT})-P(gốc)", "adapter")]
+        for c1, c2, name, src2 in pairs:
+            if (ALT, c1, kind) in CAL and (src2, c2, kind) in CAL:
+                d = f1_ci(Y, CAL[(ALT, c1, kind)], GRP, CAL[(src2, c2, kind)])
+                ROWS.append(dict(check=ALT, what=name, layer=-1, f1=d[0], lo=d[1], hi=d[2]))
+                P(f"  {name}: {d[0]:+.2f} [{d[1]:+.2f};{d[2]:+.2f}]")
+    # --- probe
     for L in LP:
-        a = hidden(args.hs_i1, "adapter", "TP", L)
-        b = hidden(args.hs_i1, "adapter", "TPs", L)
-        oa, ob = cv_probe(a, Y, FOLD), cv_probe(b, Y, FOLD)
-        OOF[("TP_I1", L)] = oa
-        d = f1_ci(Y, oa, GRP, ob)
-        d2 = f1_ci(Y, oa, GRP, OOF[("TP", L)])
-        d3 = f1_ci(Y, oa, GRP, OOF[("T+z", L)])
-        ROWS += [dict(check="I1", what="probe TP", layer=L, f1=macro_f1(Y, oa), lo=np.nan, hi=np.nan),
-                 dict(check="I1", what="probe TP-TPs", layer=L, f1=d[0], lo=d[1], hi=d[2]),
-                 dict(check="I1", what="probe TP(I1)-TP(gốc)", layer=L, f1=d2[0], lo=d2[1], hi=d2[2]),
-                 dict(check="I1", what="probe TP(I1)-(T+z)", layer=L, f1=d3[0], lo=d3[1], hi=d3[2])]
-        P(f"L{L}: probe TP(I1) {macro_f1(Y, oa):.1f} | TP-TPs {d[0]:+.2f} [{d[1]:+.2f};{d[2]:+.2f}] | "
-          f"TP(I1)-TP(gốc) {d2[0]:+.2f} [{d2[1]:+.2f};{d2[2]:+.2f}] | TP(I1)-(T+z) {d3[0]:+.2f} [{d3[1]:+.2f};{d3[2]:+.2f}]")
-        del a, b
-    r = [x for x in ROWS if x["check"] == "I1" and x["what"] == "probe TP(I1)-TP(gốc)" and x["layer"] == LT][0]
-    P(f"QUYẾT ĐỊNH I1 @L{LT}: TP(I1)-TP(gốc) = {r['f1']:+.2f} [{r['lo']:+.2f};{r['hi']:+.2f}] -> {verdict(r['lo'], r['hi'])}")
+        H = {c: hidden(args.hs_alt, "adapter", c, L) for c in ALT_CONDS}
+        oo = {c: cv_probe(H[c], Y, FOLD) for c in ALT_CONDS}
+        del H
+        for c in ALT_CONDS:
+            OOF[(f"{c}_{ALT}", L)] = oo[c]
+            ROWS.append(dict(check=ALT, what=f"probe {c}", layer=L, f1=macro_f1(Y, oo[c]), lo=np.nan, hi=np.nan))
+        if "P" in ALT_CONDS and ("P", L) not in OOF:
+            OOF[("P", L)] = cv_probe(hidden(args.hs, "adapter", "P", L), Y, FOLD)
+        comps = [("TP", "probe TP-TPs", oo.get("TPs")),
+                 ("TP", f"probe TP({ALT})-TP(gốc)", OOF[("TP", L)]),
+                 ("TP", f"probe TP({ALT})-(T+z)", OOF[("T+z", L)]),
+                 ("P", f"probe P({ALT})-P(gốc)", OOF.get(("P", L)))]
+        msg = [f"L{L}: probe " + " | ".join(f"{c}({ALT}) {macro_f1(Y, oo[c]):.1f}" for c in ALT_CONDS)]
+        for c1, name, other in comps:
+            if c1 not in oo or other is None:
+                continue
+            d = f1_ci(Y, oo[c1], GRP, other)
+            ROWS.append(dict(check=ALT, what=name, layer=L, f1=d[0], lo=d[1], hi=d[2]))
+            msg.append(f"{name.replace('probe ', '')} {d[0]:+.2f} [{d[1]:+.2f};{d[2]:+.2f}]")
+        if ("P", L) in OOF:
+            msg.append(f"(P gốc {macro_f1(Y, OOF[('P', L)]):.1f})")
+        P(" | ".join(msg) + f"  ({(time.time()-t0)/60:.1f}')")
+    for name in [f"probe TP({ALT})-TP(gốc)", f"probe P({ALT})-P(gốc)"]:
+        r = [x for x in ROWS if x["check"] == ALT and x["what"] == name and x["layer"] == LT]
+        if r:
+            r = r[0]
+            P(f"QUYẾT ĐỊNH {ALT} @L{LT}: {name.replace('probe ', '')} = {r['f1']:+.2f} "
+              f"[{r['lo']:+.2f};{r['hi']:+.2f}] -> {verdict(r['lo'], r['hi'])}")
 
-pd.DataFrame(ROWS).to_csv(OUT / "p0_table.csv", index=False)
+TAG = ALT.lower() if args.only_alt else "p0"   # tên file kết quả: p0_* (P0 + I1) hoặc i3_* (--only_alt)
+pd.DataFrame(ROWS).to_csv(OUT / f"{TAG}_table.csv", index=False)
 
 # ------------------------------------------------------------------ hình
 import matplotlib
@@ -375,7 +441,8 @@ plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes
                      "grid.color": "#e6e6e6", "font.size": 10})
 SER = [("T", "#257de0", "o", "T: chỉ lời"), ("TP", "#f47230", "s", "TP: lời + giọng (LLM)"),
        ("T+z", "#ee7fac", "v", "T + 5 đặc trưng (ghép thẳng)"), ("TP+z", "#008a17", "P", "TP + 5 đặc trưng"),
-       ("TP_I1", "#00b894", "^", "TP khuôn I1 (mô tả trước)")]
+       (f"TP_{ALT}", "#00b894", "^", f"TP khuôn {ALT}"), ("P", "#7f8c8d", "x", "P: chỉ giọng (gốc)"),
+       (f"P_{ALT}", "#8e44ad", "D", f"P khuôn {ALT}"), ("T+z_alt", "#c0392b", "<", f"T + 5 đặc trưng {ALT}")]
 fig, ax = plt.subplots(figsize=(8, 4.5))
 for k, c, mk, name in SER:
     xs = [L for L in LP if (k, L) in OOF]
@@ -389,11 +456,11 @@ ax.annotate("chỉ 5 đặc trưng", (LP[0], fz[0]), xytext=(0, 4), textcoords="
 ax.set_xticks(LP)
 ax.set_xlabel("layer")
 ax.set_ylabel("macro-F1 probe 4 lớp (%)")
-ax.set_title("P0a: LLM so với ghép thẳng lời + đặc trưng giọng")
+ax.set_title("P0a: LLM so với ghép thẳng lời + đặc trưng giọng" + (f" (+ {ALT})" if args.hs_alt else ""))
 ax.legend(frameon=False, fontsize=9, loc="lower right")
 fig.tight_layout()
-fig.savefig(OUT / "fig_p0a_fusion.png", dpi=150)
+fig.savefig(OUT / ("fig_p0a_fusion.png" if not args.only_alt else f"fig_{TAG}.png"), dpi=150)
 
-P(f"\nXong P0 sau {(time.time()-t0)/60:.1f} phút.")
-(OUT / "p0_report.txt").write_text("\n".join(REP), encoding="utf-8")
-print("P0 OK")
+P(f"\nXong {TAG.upper()} sau {(time.time()-t0)/60:.1f} phút.")
+(OUT / f"{TAG}_report.txt").write_text("\n".join(REP), encoding="utf-8")
+print(f"{TAG.upper()} OK")

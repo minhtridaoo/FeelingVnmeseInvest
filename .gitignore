@@ -23,3 +23,6 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 desktop.ini
+
+# --- mô hình tí hon để kiểm code trên máy (48 MB), không đưa lên git
+_local_test/

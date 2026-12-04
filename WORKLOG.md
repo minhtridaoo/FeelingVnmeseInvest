@@ -54,3 +54,22 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - Harness mới: README, PIPELINE, ROADMAP, WORKLOG, HANDOFF.
 - I3: builder thêm `--pitch tone_residual`. Cách làm: F0 tại 5 điểm mỗi âm tiết, khuôn thanh theo (vùng, thanh, điểm) học cross-fit trên 4 fold còn lại, đặc trưng pitch = trung bình/độ lệch chuẩn của phần dư. Đã chạy thử 40 câu. Builder cũng in mốc logistic trên 5 đặc trưng.
 - `latex/` và `paper/` (đề cương AWM-JEPA, đề tài khác) có sẵn trong thư mục; để ngoài git qua `.gitignore`.
+
+## 2026-12-04 (phiên tiếp theo) — Tin nhắn Thực + I3 xong code và notebook
+
+**Trạng thái:** `EXECUTED` (code, kiểm tí hon, tin nhắn); `PENDING` (Trí push, gửi tin, chạy P0 và I3 trên Kaggle).
+
+- Kiểm lại việc gom repo và harness của phiên trước: đã đủ, không làm lại. Trong lúc phiên này chạy, Trí đã `git init` và push commit đầu `ddb8498` (18:02). Phần dưới đây chưa commit.
+- **Tin nhắn Thực:** `docs/messages/GUI_THUC_L1_2026-12-04.md`. Gồm 5 kết quả L1, phần đang chạy (P0, I1, I3), hạn chế, và 3 câu hỏi (adapter fold/seed khác, E0b, rows R2 IEMOCAP S5).
+- **I3:**
+  - `p0_checks.py` tổng quát hoá phần I1 thành khối ALT (`--hs_alt`, `--inputs_alt`, `--alt_name`, `--alt_conds`, `--only_alt`). Thêm so P(alt) − P(gốc).
+  - Khi đặc trưng đổi (I3), script tính thêm logistic z(alt) − z(gốc) và ghép thẳng [T ⊕ z(alt)] − [T ⊕ z].
+  - `--only_alt` bỏ P0b-base, P0c, P0d. File kết quả đặt tên `i3_*`.
+  - P0b giờ báo thêm đầu ra của điều kiện P.
+  - `docs/layers/PREREG_I3.md`: khoá trước khi chạy. Có 4 kiểm hợp lệ, quy tắc I3-a..e, bảng đọc kết quả. Dự đoán trước là hiệu nhỏ (≤ 1 điểm), vì khuôn thanh chỉ giải thích khoảng 11% biến thiên F0 (V1).
+  - `notebooks/make_notebook_i3.py` → `notebooks/i3_visec_kaggle.ipynb`, 12 cell. Tự tìm hidden L1 trong input; không có thì dump lại chỉ adapter.
+  - Kiểm tí hon (40 câu, mô hình 8M): dump I3 (TP/TPs/P, 2 shard) chạy được; `p0_checks` chạy hết ở cả chế độ I3 lẫn P0 + I1 cũ (`--hs_i1`). Mọi cell code của 2 notebook parse được.
+  - Trên 40 câu: mức volume/rate/donor giống L1 100%; mức pitch giống 47%; R² khuôn thanh 0,04 (quá ít câu, chưa có nghĩa).
+- **Notebook P0 đóng lại:** chỉ cell builder và cell `p0_checks.py` đổi. Bản cũ trong Downloads vẫn dùng được.
+- **P2 chưa làm:** để sau P0, vì P0b quyết định có cần LoRA hay không.
+- `.claude/worktrees/lora-layer-analysis-5e673b/.scratch/` bị dọn giữa phiên. Lúc 18:03, `tiny_model`/`tiny_adapter` đã được chuyển sang `_local_test/`, và `.gitignore` có thêm dòng `_local_test/`. Mình bổ sung vào `_local_test/` các input và hidden tí hon (`t_inputs`, `t_i3`, `t_hs`, `t_hs_i3`), cùng `pylib` (cài lại `peft` 0.22 và `accelerate` 1.16).
