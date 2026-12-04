@@ -1,0 +1,49 @@
+ASR rows ok: 5280 / meta 5280
+after dropping conflicting/duplicate audio: 4999 clips, 145 leakage-safe groups
+syllables: 41876 in 4999 clips; mean 8.4/clip; voiced points mean 4.07/5
+tone distribution: {'ngang': 0.316, 'sac': 0.225, 'huyen': 0.21, 'nang': 0.124, 'hoi': 0.078, 'nga': 0.047}
+clips with >=1 syllable: 4999
+fold sizes: [2217, 693, 694, 700, 695] | largest group share: 0.443
+
+== R2 of within-clip F0 explained by tone template (out-of-fold; template estimated on train folds)
+   tone                         0.108
+   tone_fit                     0.108
+   tone_shuf_within             -0.001
+   tone_shuf_within_fit         0.001
+   tone_shuf_global             0.001
+   tone_shuf_global_fit         0.001
+   by accent (R2, n_syll): {'miền bắc': (np.float64(0.06), 10595), 'miền nam': (np.float64(0.14), 27956), 'miền trung': (np.float64(0.039), 3325)}
+
+== OOF macro-F1 / UA (5-fold StratifiedGroupKFold; CI 95% cluster bootstrap by leakage-safe group)
+   NOTE: groups are very unequal (largest group share printed above) -> CI wide; read with care
+   a_raw            macroF1  36.2 [ 31.1,  38.0]  UA  36.9
+   b_tone           macroF1  26.3 [ 24.2,  28.6]  UA  28.2
+   b_shuf_within    macroF1  21.4 [ 18.6,  25.4]  UA  25.8
+   b_shuf_global    macroF1  21.8 [ 16.9,  27.7]  UA  28.6
+   c_resid          macroF1  35.8 [ 30.8,  37.4]  UA  36.9
+   L_tonecomp       macroF1  26.3 [ 23.0,  27.3]  UA  27.3
+   L+b              macroF1  26.2 [ 24.6,  29.0]  UA  28.6
+   L+a              macroF1  37.3 [ 33.0,  39.1]  UA  37.6
+   L+c              macroF1  36.6 [ 32.3,  38.2]  UA  36.9
+   a+c              macroF1  36.6 [ 32.7,  38.0]  UA  37.1
+   dummy            macroF1  23.8 [ 22.9,  25.4]  UA  23.8
+   majority         macroF1  11.6 [ 10.3,  14.2]  UA  25.0
+
+== Paired differences (macro-F1 points, CI 95% cluster bootstrap)
+   b_tone       - dummy           +2.5 [ -0.3,  +4.8]
+   b_tone       - b_shuf_global   +4.5 [ -1.3,  +8.2]
+   b_tone       - b_shuf_within   +4.8 [ +0.2,  +7.4]
+   L+b          - L_tonecomp      -0.1 [ -1.5,  +4.4]
+   c_resid      - a_raw           -0.4 [ -1.4,  +1.0]
+   L+a          - L_tonecomp     +11.0 [ +8.3, +13.2]
+   L+c          - L_tonecomp     +10.3 [ +7.4, +12.4]
+   a+c          - a_raw           +0.4 [ -0.6,  +2.7]
+   L_tonecomp   - dummy           +2.5 [ -1.8,  +3.8]
+
+== Per-accent macro-F1 (a_raw / b_tone / c_resid)
+   miền bắc     n= 1187  a_raw  36.1  b_tone  22.7  c_resid  36.3  dummy  25.0
+   miền nam     n= 3533  a_raw  36.0  b_tone  25.1  c_resid  35.2  dummy  23.3
+   miền trung   n=  279  a_raw  26.6  b_tone  25.9  c_resid  28.6  dummy  20.2
+
+== Robustness: excluding the dominant speaker group
+   n=2782  a_raw  33.0  b_tone  26.8  b_shuf_global  25.7  c_resid  32.8  L_tonecomp  24.4  dummy  24.4

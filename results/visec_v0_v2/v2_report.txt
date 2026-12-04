@@ -1,0 +1,30 @@
+clips 5280; ref syllables 44487; identical transcript 13.3%
+SylER(flat vs orig) 38.3% [30.3, 43.3]  (sub 14679, ins 643, del 1728)
+tone-only share of substitutions 14.8% [12.9, 19.7]  (2178 / 14679)
+tone-only substitutions per 100 ref syllables 4.90
+null (shuffled substitution pairs) tone-only share: mean 0.13%, 97.5th pct 0.19%
+
+== Tone confusion on tone-only substitutions (rows = tone in orig transcript, cols = tone after F0 flattening)
+tone_hyp  ngang  huyen  sac  hoi  nga  nang
+tone_ref                                   
+ngang         0    124   29   13   10    24
+huyen       390      0   26   11   12    38
+sac         435    141    2   27    8   126
+hoi         204     69   42    2    9    26
+nga          76     28    3    4    0    27
+nang        137     55   49   28    2     1
+
+== Per original tone: tone-only substitutions per 100 syllables of that tone (exposure from orig transcripts)
+   ngang 1.42 (n=14041)  huyen 5.08 (n=9384)  sac 7.39 (n=10004)  hoi 10.15 (n=3468)  nga 6.62 (n=2085)  nang 4.94 (n=5505)
+   -> share flipped to 'ngang' among tone-only subs: 57.0%
+
+== By accent / emotion (SylER %, tone-only share %)
+   accent=miền bắc   n= 1336  SylER  25.3  tone-only  22.8
+   accent=miền nam   n= 3618  SylER  43.5  tone-only  12.8
+   accent=miền trung n=  326  SylER  40.1  tone-only  16.3
+   emotion=angry      n= 1466  SylER  42.4  tone-only  14.5
+   emotion=happy      n= 1228  SylER  37.9  tone-only  15.5
+   emotion=neutral    n= 1507  SylER  35.7  tone-only  14.6
+   emotion=sad        n= 1079  SylER  37.1  tone-only  14.7
+
+== Excluding dominant speaker (0): n=3063 SylER 32.4 tone-only 17.9

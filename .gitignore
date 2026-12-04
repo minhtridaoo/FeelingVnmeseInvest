@@ -1,0 +1,25 @@
+# --- thư mục của đề tài khác (đề cương AWM-JEPA) có sẵn trong "đề tài 3": không đưa vào repo này
+latex/
+paper/
+
+# --- dữ liệu / trạng thái nặng: để trên Kaggle / Drive
+data/*
+!data/README.md
+kaggle_upload*/
+*.safetensors
+*.zip
+*.npy
+l1_hs*/
+i1_hs*/
+i3_hs*/
+l1_inputs*/
+i1_inputs*/
+i3_inputs*/
+*_smoke/
+
+# --- rác
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+desktop.ini

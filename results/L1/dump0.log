@@ -1,0 +1,84 @@
+06:52:35 shard 0/2: 2500 clips, conds ['T', 'TP', 'TPs', 'P'], variants ['adapter', 'base'], layers [0, 2, 4, 8, 12, 16, 20, 24, 28, 31, 32], device cuda
+06:52:41 A_PREFIX [27, 9399, 29] ['<', 'answer', '>']
+06:52:41 label happy: ['<', 'answer', '>', 'happy', '</', 'answer', '>', '<|eot_id|>'] -> A ['happy']
+06:52:41 label sad: ['<', 'answer', '>s', 'ad', '</', 'answer', '>', '<|eot_id|>'] -> B ['>s']
+06:52:41 label neutral: ['<', 'answer', '>', 'neutral', '</', 'answer', '>', '<|eot_id|>'] -> A ['neutral']
+06:52:41 label angry: ['<', 'answer', '>', 'ang', 'ry', '</', 'answer', '>', '<|eot_id|>'] -> A ['ang']
+06:52:41 label excited: ['<', 'answer', '>', 'exc', 'ited', '</', 'answer', '>', '<|eot_id|>'] -> A ['exc']
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:   0%|          | 1/291 [00:00<04:23,  1.10it/s]Loading weights:   1%|          | 2/291 [00:01<04:19,  1.11it/s]Loading weights:   1%|▏         | 4/291 [00:01<01:49,  2.62it/s]Loading weights:   2%|▏         | 5/291 [00:02<01:24,  3.37it/s]Loading weights:   2%|▏         | 6/291 [00:02<01:07,  4.19it/s]Loading weights:   4%|▍         | 13/291 [00:02<00:20, 13.26it/s]Loading weights:   5%|▌         | 16/291 [00:02<00:20, 13.58it/s]Loading weights:   8%|▊         | 22/291 [00:02<00:13, 19.76it/s]Loading weights:   9%|▊         | 25/291 [00:02<00:14, 18.04it/s]Loading weights:  11%|█         | 31/291 [00:03<00:11, 23.11it/s]Loading weights:  12%|█▏        | 34/291 [00:03<00:12, 19.97it/s]Loading weights:  14%|█▎        | 40/291 [00:03<00:10, 24.80it/s]Loading weights:  15%|█▍        | 43/291 [00:04<00:23, 10.53it/s]Loading weights:  16%|█▌        | 46/291 [00:04<00:22, 10.70it/s]Loading weights:  17%|█▋        | 49/291 [00:05<00:26,  9.10it/s]Loading weights:  18%|█▊        | 51/291 [00:05<00:42,  5.61it/s]Loading weights:  19%|█▊        | 54/291 [00:06<00:32,  7.24it/s]Loading weights:  19%|█▉        | 56/291 [00:06<00:29,  7.98it/s]Loading weights:  20%|█▉        | 58/291 [00:06<00:35,  6.55it/s]Loading weights:  21%|██        | 60/291 [00:07<00:37,  6.21it/s]Loading weights:  23%|██▎       | 67/291 [00:07<00:19, 11.58it/s]Loading weights:  24%|██▎       | 69/291 [00:07<00:20, 11.10it/s]Loading weights:  26%|██▌       | 76/291 [00:07<00:12, 17.47it/s]Loading weights:  27%|██▋       | 79/291 [00:07<00:12, 16.55it/s]Loading weights:  29%|██▉       | 85/291 [00:08<00:09, 21.39it/s]Loading weights:  30%|███       | 88/291 [00:08<00:10, 19.18it/s]Loading weights:  32%|███▏      | 94/291 [00:08<00:08, 23.74it/s]Loading weights:  33%|███▎      | 97/291 [00:08<00:09, 20.74it/s]Loading weights:  35%|███▌      | 103/291 [00:08<00:07, 25.33it/s]Loading weights:  36%|███▋      | 106/291 [00:08<00:08, 21.66it/s]Loading weights:  38%|███▊      | 112/291 [00:09<00:06, 25.68it/s]Loading weights:  40%|███▉      | 115/291 [00:09<00:08, 21.79it/s]Loading weights:  42%|████▏     | 121/291 [00:09<00:06, 25.01it/s]Loading weights:  43%|████▎     | 124/291 [00:09<00:07, 21.22it/s]Loading weights:  45%|████▍     | 130/291 [00:09<00:06, 25.45it/s]Loading weights:  46%|████▌     | 133/291 [00:10<00:07, 21.49it/s]Loading weights:  48%|████▊     | 139/291 [00:10<00:05, 25.70it/s]Loading weights:  49%|████▉     | 142/291 [00:10<00:06, 21.92it/s]Loading weights:  51%|█████     | 148/291 [00:10<00:05, 26.33it/s]Loading weights:  52%|█████▏    | 151/291 [00:10<00:06, 22.31it/s]Loading weights:  54%|█████▍    | 157/291 [00:11<00:05, 24.02it/s]Loading weights:  55%|█████▍    | 160/291 [00:11<00:12, 10.18it/s]Loading weights:  56%|█████▌    | 162/291 [00:12<00:11, 10.80it/s]Loading weights:  56%|█████▋    | 164/291 [00:12<00:11, 11.08it/s]Loading weights:  57%|█████▋    | 166/291 [00:12<00:15,  8.07it/s]Loading weights:  58%|█████▊    | 168/291 [00:13<00:19,  6.44it/s]Loading weights:  60%|██████    | 175/291 [00:13<00:10, 11.31it/s]Loading weights:  61%|██████    | 177/291 [00:13<00:11,  9.78it/s]Loading weights:  63%|██████▎   | 184/291 [00:14<00:07, 15.12it/s]Loading weights:  64%|██████▍   | 187/291 [00:14<00:07, 14.42it/s]Loading weights:  66%|██████▋   | 193/291 [00:14<00:05, 18.66it/s]Loading weights:  67%|██████▋   | 196/291 [00:14<00:05, 17.51it/s]Loading weights:  69%|██████▉   | 202/291 [00:14<00:04, 22.05it/s]Loading weights:  70%|███████   | 205/291 [00:15<00:04, 19.74it/s]Loading weights:  73%|███████▎  | 211/291 [00:15<00:04, 19.40it/s]Loading weights:  74%|███████▎  | 214/291 [00:16<00:07, 10.33it/s]Loading weights:  74%|███████▍  | 216/291 [00:16<00:06, 10.97it/s]Loading weights:  75%|███████▍  | 218/291 [00:16<00:06, 11.79it/s]Loading weights:  76%|███████▌  | 220/291 [00:16<00:07,  8.95it/s]Loading weights:  76%|███████▋  | 222/291 [00:17<00:12,  5.51it/s]Loading weights:  77%|███████▋  | 225/291 [00:17<00:08,  7.45it/s]Loading weights:  78%|███████▊  | 227/291 [00:17<00:07,  8.56it/s]Loading weights:  79%|███████▊  | 229/291 [00:18<00:08,  6.94it/s]Loading weights:  79%|███████▉  | 231/291 [00:19<00:12,  4.76it/s]Loading weights:  80%|████████  | 234/291 [00:19<00:08,  6.84it/s]Loading weights:  81%|████████  | 236/291 [00:19<00:06,  8.03it/s]Loading weights:  82%|████████▏ | 238/291 [00:19<00:08,  6.45it/s]Loading weights:  82%|████████▏ | 240/291 [00:20<00:10,  4.82it/s]Loading weights:  84%|████████▎ | 243/291 [00:20<00:06,  6.90it/s]Loading weights:  84%|████████▍ | 245/291 [00:20<00:05,  8.14it/s]Loading weights:  85%|████████▍ | 247/291 [00:21<00:06,  6.72it/s]Loading weights:  86%|████████▌ | 249/291 [00:21<00:06,  6.09it/s]Loading weights:  88%|████████▊ | 256/291 [00:21<00:03, 11.18it/s]Loading weights:  89%|████████▊ | 258/291 [00:22<00:03, 10.28it/s]Loading weights:  91%|█████████ | 265/291 [00:22<00:01, 16.52it/s]Loading weights:  92%|█████████▏| 268/291 [00:22<00:01, 15.85it/s]Loading weights:  94%|█████████▍| 274/291 [00:22<00:00, 20.84it/s]Loading weights:  95%|█████████▌| 277/291 [00:22<00:00, 18.92it/s]Loading weights:  97%|█████████▋| 283/291 [00:22<00:00, 23.62it/s]Loading weights:  98%|█████████▊| 286/291 [00:23<00:00, 20.45it/s]Loading weights: 100%|██████████| 291/291 [00:23<00:00, 12.54it/s]
+06:53:08 model loaded; LoRA params 41.9M; n_layers 32
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+06:53:08   span check adapter/T uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | tail=['ĊĊ', '<', 'answer', '>']
+06:53:13 LAST_NORMED=True (sai số không-norm 0, có-norm 5.54)
+06:53:13 adapter/T 16/2500 | 6.31 câu/s | còn ~6.6 phút | GPU 6.49 GiB
+06:54:14 adapter/T 416/2500 | 6.51 câu/s | còn ~5.3 phút | GPU 6.60 GiB
+06:55:25 adapter/T 816/2500 | 6.04 câu/s | còn ~4.6 phút | GPU 6.64 GiB
+06:56:42 adapter/T 1216/2500 | 5.74 câu/s | còn ~3.7 phút | GPU 6.68 GiB
+06:57:59 adapter/T 1616/2500 | 5.59 câu/s | còn ~2.6 phút | GPU 6.72 GiB
+06:59:18 adapter/T 2016/2500 | 5.49 câu/s | còn ~1.5 phút | GPU 6.77 GiB
+07:00:41 adapter/T 2416/2500 | 5.37 câu/s | còn ~0.3 phút | GPU 6.96 GiB
+07:01:03 DONE adapter/T: n=2500 acc4=0.390 pred={'neutral': 1698, 'angry': 414, 'sad': 203, 'happy': 109, 'excited': 76} 472.2s
+07:01:03   span check adapter/TP uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | desc=['The speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.\n'] | tail=['ĊĊ', '<', 'answer', '>']
+07:01:08 adapter/TP 16/2500 | 6.12 câu/s | còn ~6.8 phút | GPU 7.12 GiB
+07:02:21 adapter/TP 416/2500 | 5.52 câu/s | còn ~6.3 phút | GPU 7.12 GiB
+07:03:35 adapter/TP 816/2500 | 5.45 câu/s | còn ~5.1 phút | GPU 7.12 GiB
+07:04:50 adapter/TP 1216/2500 | 5.40 câu/s | còn ~4.0 phút | GPU 7.12 GiB
+07:06:08 adapter/TP 1616/2500 | 5.34 câu/s | còn ~2.8 phút | GPU 7.12 GiB
+07:07:32 adapter/TP 2016/2500 | 5.21 câu/s | còn ~1.5 phút | GPU 7.12 GiB
+07:08:58 adapter/TP 2416/2500 | 5.11 câu/s | còn ~0.3 phút | GPU 7.12 GiB
+07:09:21 DONE adapter/TP: n=2500 acc4=0.424 pred={'neutral': 1279, 'angry': 629, 'excited': 300, 'sad': 158, 'happy': 134} 495.8s
+07:09:21   span check adapter/TPs uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | desc=['The speaker speaks with low pitch with moderate variation, low volume with high variation, very high speaking rate.\n'] | tail=['ĊĊ', '<', 'answer', '>']
+07:09:26 adapter/TPs 16/2500 | 6.23 câu/s | còn ~6.6 phút | GPU 7.12 GiB
+07:10:38 adapter/TPs 416/2500 | 5.61 câu/s | còn ~6.2 phút | GPU 7.12 GiB
+07:11:51 adapter/TPs 816/2500 | 5.53 câu/s | còn ~5.1 phút | GPU 7.12 GiB
+07:13:07 adapter/TPs 1216/2500 | 5.44 câu/s | còn ~3.9 phút | GPU 7.12 GiB
+07:14:24 adapter/TPs 1616/2500 | 5.38 câu/s | còn ~2.7 phút | GPU 7.12 GiB
+07:15:50 adapter/TPs 2016/2500 | 5.22 câu/s | còn ~1.5 phút | GPU 7.12 GiB
+07:17:16 adapter/TPs 2416/2500 | 5.12 câu/s | còn ~0.3 phút | GPU 7.12 GiB
+07:17:39 DONE adapter/TPs: n=2500 acc4=0.380 pred={'neutral': 1305, 'angry': 615, 'excited': 289, 'sad': 158, 'happy': 133} 494.6s
+07:17:39   span check adapter/P uid=00000: desc=['The speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.\n'] | tail=['ĊĊ', '<', 'answer', '>']
+07:17:43 adapter/P 16/2500 | 6.15 câu/s | còn ~6.7 phút | GPU 7.12 GiB
+07:18:48 adapter/P 416/2500 | 6.16 câu/s | còn ~5.6 phút | GPU 7.12 GiB
+07:19:53 adapter/P 816/2500 | 6.15 câu/s | còn ~4.6 phút | GPU 7.12 GiB
+07:20:59 adapter/P 1216/2500 | 6.14 câu/s | còn ~3.5 phút | GPU 7.12 GiB
+07:22:05 adapter/P 1616/2500 | 6.12 câu/s | còn ~2.4 phút | GPU 7.12 GiB
+07:23:11 adapter/P 2016/2500 | 6.11 câu/s | còn ~1.3 phút | GPU 7.12 GiB
+07:24:17 adapter/P 2416/2500 | 6.09 câu/s | còn ~0.2 phút | GPU 7.12 GiB
+07:24:32 DONE adapter/P: n=2500 acc4=0.298 pred={'neutral': 1958, 'excited': 530, 'angry': 12} 410.9s
+07:24:32   span check base/T uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | tail=['ĊĊ', '<', 'answer', '>']
+07:24:36 base/T 16/2500 | 8.03 câu/s | còn ~5.2 phút | GPU 7.12 GiB
+07:25:30 base/T 416/2500 | 7.48 câu/s | còn ~4.6 phút | GPU 7.12 GiB
+07:26:25 base/T 816/2500 | 7.34 câu/s | còn ~3.8 phút | GPU 7.12 GiB
+07:27:26 base/T 1216/2500 | 7.07 câu/s | còn ~3.0 phút | GPU 7.12 GiB
+07:28:26 base/T 1616/2500 | 6.95 câu/s | còn ~2.1 phút | GPU 7.12 GiB
+07:29:28 base/T 2016/2500 | 6.86 câu/s | còn ~1.2 phút | GPU 7.12 GiB
+07:30:34 base/T 2416/2500 | 6.71 câu/s | còn ~0.2 phút | GPU 7.12 GiB
+07:30:51 DONE base/T: n=2500 acc4=0.386 pred={'neutral': 939, 'angry': 784, 'sad': 440, 'happy': 276, 'excited': 61} 377.5s
+07:30:51   span check base/TP uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | desc=['The speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.\n'] | tail=['ĊĊ', '<', 'answer', '>']
+07:30:56 base/TP 16/2500 | 7.60 câu/s | còn ~5.4 phút | GPU 7.12 GiB
+07:31:55 base/TP 416/2500 | 6.81 câu/s | còn ~5.1 phút | GPU 7.12 GiB
+07:32:55 base/TP 816/2500 | 6.76 câu/s | còn ~4.2 phút | GPU 7.12 GiB
+07:33:56 base/TP 1216/2500 | 6.68 câu/s | còn ~3.2 phút | GPU 7.12 GiB
+07:34:59 base/TP 1616/2500 | 6.60 câu/s | còn ~2.2 phút | GPU 7.12 GiB
+07:36:08 base/TP 2016/2500 | 6.42 câu/s | còn ~1.3 phút | GPU 7.12 GiB
+07:37:18 base/TP 2416/2500 | 6.30 câu/s | còn ~0.2 phút | GPU 7.12 GiB
+07:37:36 DONE base/TP: n=2500 acc4=0.369 pred={'angry': 821, 'neutral': 481, 'excited': 428, 'sad': 423, 'happy': 347} 401.8s
+07:37:36   span check base/TPs uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | desc=['The speaker speaks with low pitch with moderate variation, low volume with high variation, very high speaking rate.\n'] | tail=['ĊĊ', '<', 'answer', '>']
+07:37:41 base/TPs 16/2500 | 7.71 câu/s | còn ~5.4 phút | GPU 7.12 GiB
+07:38:39 base/TPs 416/2500 | 6.92 câu/s | còn ~5.0 phút | GPU 7.12 GiB
+07:39:38 base/TPs 816/2500 | 6.81 câu/s | còn ~4.1 phút | GPU 7.12 GiB
+07:40:40 base/TPs 1216/2500 | 6.71 câu/s | còn ~3.2 phút | GPU 7.12 GiB
+07:41:42 base/TPs 1616/2500 | 6.63 câu/s | còn ~2.2 phút | GPU 7.12 GiB
+07:42:52 base/TPs 2016/2500 | 6.43 câu/s | còn ~1.3 phút | GPU 7.12 GiB
+07:44:02 base/TPs 2416/2500 | 6.30 câu/s | còn ~0.2 phút | GPU 7.12 GiB
+07:44:21 DONE base/TPs: n=2500 acc4=0.365 pred={'angry': 824, 'neutral': 501, 'sad': 413, 'excited': 394, 'happy': 368} 402.3s
+07:44:21   span check base/P uid=00000: desc=['The speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.\n'] | tail=['ĊĊ', '<', 'answer', '>']
+07:44:25 base/P 16/2500 | 7.40 câu/s | còn ~5.6 phút | GPU 7.12 GiB
+07:45:18 base/P 416/2500 | 7.54 câu/s | còn ~4.6 phút | GPU 7.12 GiB
+07:46:11 base/P 816/2500 | 7.54 câu/s | còn ~3.7 phút | GPU 7.12 GiB
+07:47:04 base/P 1216/2500 | 7.55 câu/s | còn ~2.8 phút | GPU 7.12 GiB
+07:47:57 base/P 1616/2500 | 7.54 câu/s | còn ~2.0 phút | GPU 7.12 GiB
+07:48:51 base/P 2016/2500 | 7.52 câu/s | còn ~1.1 phút | GPU 7.12 GiB
+07:49:46 base/P 2416/2500 | 7.49 câu/s | còn ~0.2 phút | GPU 7.12 GiB
+07:49:57 DONE base/P: n=2500 acc4=0.253 pred={'neutral': 1117, 'excited': 1044, 'angry': 207, 'happy': 130, 'sad': 2} 334.5s
+07:49:57 ALL DONE shard 0

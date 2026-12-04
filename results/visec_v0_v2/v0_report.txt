@@ -1,0 +1,64 @@
+rows 5280 cols ['index', 'speaker_id', 'path', 'duration', 'accent', 'emotion', 'emotion_id', 'gender']
+== index column unique values: 4755 / 5280 (KHÔNG dùng index làm khoá)
+
+== Sample rate {16000: 5280}
+== Duration (s): mean 2.17 median 1.94 min 1.00 max 24.70 total 3.18 h
+== |dur - duration_meta| > 0.05 s: 0
+== Speakers: 147
+
+== emotion counts
+emotion
+neutral    1507
+angry      1466
+happy      1228
+sad        1079
+
+== accent x emotion
+emotion     angry  happy  neutral   sad   All
+accent                                       
+miền bắc      331    402      342   261  1336
+miền nam     1110    660     1045   803  3618
+miền trung     25    166      120    15   326
+All          1466   1228     1507  1079  5280
+
+== gender x emotion
+emotion  angry  happy  neutral   sad   All
+gender                                    
+nam        398    407      536   264  1605
+nữ        1068    821      971   815  3675
+All       1466   1228     1507  1079  5280
+
+== speakers per accent
+accent
+miền bắc      57
+miền nam      74
+miền trung    22
+
+== utterances per speaker: {'count': 147.0, 'mean': 35.9, 'std': 184.1, 'min': 1.0, '25%': 5.0, '50%': 10.0, '75%': 22.0, 'max': 2217.0}
+== speakers with >1 accent label: 6 | >1 gender label: 2
+== distribution of #emotions per speaker: {1: 35, 2: 40, 3: 36, 4: 36}
+
+== exact-duplicate audio (same samples): 555 rows in 277 groups
+   groups with conflicting emotion labels: 3
+   groups spanning >1 speaker id: 8
+
+== voiced fraction: median 0.69; clips with <10% voiced frames: 3
+== clips shorter than 1.0 s: 0 | near-silent (rms<1e-3): 0
+== clipped (peak>=0.999): 237
+
+== F0 SD (semitones, within clip) by emotion
+          count  mean   std   min   25%   50%   75%    max
+emotion                                                   
+angry    1466.0  4.43  2.21  0.43  2.92  3.76  5.41  14.27
+happy    1228.0  5.01  2.37  0.89  3.15  4.54  6.41  13.82
+neutral  1507.0  4.75  2.40  0.37  2.94  4.08  6.22  15.04
+sad      1079.0  5.03  2.82  0.65  2.85  4.26  6.79  15.03
+
+== F0 SD by accent
+             count  mean   std   min   25%   50%   75%    max
+accent                                                       
+miền bắc    1336.0  5.35  2.42  0.37  3.44  5.21  6.87  15.03
+miền nam    3618.0  4.52  2.40  0.43  2.85  3.74  5.66  15.04
+miền trung   326.0  5.33  2.60  0.99  3.20  4.84  7.04  13.56
+
+== src_path sample: ['00000.wav', '00001.wav', '00002.wav']

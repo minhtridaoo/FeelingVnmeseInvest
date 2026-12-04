@@ -1,0 +1,35 @@
+# PIPELINE — từ dữ liệu đến paper
+
+Mỗi bước gồm: đầu vào → script/notebook → đầu ra → trạng thái. Bước nặng chạy trên Kaggle T4 x2.
+
+```
+S0 Dữ liệu ─► S1 ASR ─► S2 Thanh điệu × F0 (G1, G2) ─────────────────────────────┐
+                    └─► S3 Mổ layer L1 ─► S4 Kiểm rẻ P0 ─► S5 Sửa đầu vào (I1/I3/I2) ─► S6 LoRA ít (P2) ─► S8 Viết paper
+                                                        S7 Đối chứng tiếng Anh (P3) ─┘
+```
+
+| Bước | Đầu vào | Script / notebook | Đầu ra | Trạng thái |
+|---|---|---|---|---|
+| **S0** Kiểm ViSEC (V0) | HF `Vinh727/HusTep_ViSEC` (parquet, sha256 `6300d01d…`) | `src/visec/v0_audit_visec.py` | `results/visec_v0_v2/v0_report.txt`, `v0_meta.csv` | ✅ |
+| **S1** ASR (V1a) | parquet | `notebooks/v1a_visec_phowhisper_kaggle.ipynb` (`src/visec/v1a_asr_phowhisper.py`) | `asr_orig.jsonl`, `asr_flat.jsonl` (5.280/5.280) | ✅ Kaggle lần 4 |
+| **S2a** G1: phần F0 do thanh có mang cảm xúc? (V1b) | v0_meta, F0, asr_orig | `src/visec/v1b_tone_f0_analysis.py` | `v1_report.txt`, `v1_folds.csv` (**5 fold dùng cho mọi bước sau**) | ✅ Không đạt |
+| **S2b** G2: làm phẳng F0 có phá lời? (V2) | asr_orig, asr_flat | `src/visec/v2_flatten_asr_score.py` | `v2_report.txt`, `v2_pairs.csv`, `v2_subs.csv` | ✅ Ủng hộ |
+| S2c Đối chứng PSOLA giữ F0 (`resyn`) + đối chứng tiếng Anh | | (chưa viết) | | ⏳ |
+| **S3** L1 mổ layer | asr_orig, v1_folds, adapter fold_5 | `notebooks/l1_layers_visec_kaggle.ipynb` (`src/layers/l1_*.py`) | `results/L1/` | ✅ H1 đạt, H2 không đạt, H3 đạt, H4 đạt |
+| **S4** P0: ghép thẳng, hiệu chỉnh nhãn, probe hạng thấp, bỏ speaker 0 | hidden state L1 (hoặc tự dump lại) | `notebooks/p0_i1_visec_kaggle.ipynb` (`src/layers/p0_checks.py`) | `p0_results.zip` | ⏳ **Chờ chạy** |
+| **S5-I1** Mô tả đặt trước lời | như S3 | cùng notebook với P0 (`--format desc_first`) | trong `p0_results.zip` | ⏳ Chờ chạy |
+| S5-I3 Pitch trừ khuôn thanh | như S3 | builder `--pitch tone_residual` (đã chạy thử 40 câu). **Chưa có notebook**; `p0_checks.py` cần thêm tham số `--alt_name` | | 🔧 Code dở |
+| S5-I2 Mô tả mịn hơn | | (chưa viết) | | 📋 |
+| S6 LoRA ít (P2): hiệu chỉnh → đầu đọc → LoRA r4@L24–31 → r16 | khuôn tốt nhất từ S5 | (chưa viết) | | 📋 |
+| S7 Đối chứng tiếng Anh: L1 trên IEMOCAP S5 | rows R2 của Thực | (chưa viết) | | 📋 |
+| S8 Viết paper | mọi bước trên | | | 📋 |
+
+**Quy ước chung:**
+- **Chia dữ liệu:** 5 fold của `v1_folds.csv` (StratifiedGroupKFold; nhóm theo người nói và audio trùng; đã bỏ audio trùng và nhãn mâu thuẫn), còn 4.999 câu.
+- **Thống kê:** CI 95% bằng bootstrap theo nhóm 2.000 lần; hiệu số bootstrap ghép cặp. Quy tắc quyết định viết **trước** khi chạy (`docs/layers/PREREG_*.md`).
+- **Kaggle:** chạy tay đến cell `SMOKE OK`, rồi Save Version → Save & Run All. Cell báo `DỪNG` thì dừng lại và gửi log.
+- **Ký hiệu điều kiện prompt:**
+  - T = lời + "No speech description…"
+  - TP = lời + mô tả giọng thật
+  - TPs = lời + mô tả giọng của câu khác cảm xúc
+  - P = lời thay bằng "..." + mô tả giọng
