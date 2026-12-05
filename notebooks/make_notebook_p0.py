@@ -46,8 +46,9 @@ Quy tắc quyết định khoá trước: `docs/PREREG_P0.md`.
 | 7 | P0 + I1 trên GPU | khoảng 40–60 phút |
 | 8 | Đóng gói `p0_results.zip` | dưới 1 phút |
 
-- Cell báo `DỪNG` → **không chạy tiếp**, gửi log cho Claude.
-- Chạy tay cell 1 → 5. Thấy `SMOKE OK` thì bấm **Save Version → Save & Run All**.
+- **Bấm thẳng Save Version → Save & Run All được.** Cell 1–6 tự `DỪNG` nếu sai (GPU, file ViSEC, input, chạy thử 8 câu, số phần dump).
+- Bước phân tích (cell 7) có hỏng thì **không** làm version ERROR: notebook vẫn đóng gói log, và hidden đã dump vẫn được lưu ở output, để lần sau dùng lại (cell 3 tự tìm). Kaggle xoá toàn bộ output của version ERROR.
+- Cuối log phải có `ALL OK`. Nếu thấy `HỎNG` thì gửi zip/log cho Claude.
 """),
     code("""
 # 1. Thư viện + kiểm GPU
@@ -86,6 +87,14 @@ if done_l1 and ex_l1:
 else:
     HS_L1, IN_L1, RERUN_L1 = '/kaggle/working/l1_hs', '/kaggle/working/l1_inputs', True
 print('ADAPTER', ADAPTER_P); print('L1 hidden:', HS_L1, '| inputs:', IN_L1, '| CHẠY LẠI L1:', RERUN_L1)
+# I1 đã dump ở lần chạy trước (vd lần chạy hỏng ở P0d) -> dùng lại, bỏ qua cell 6
+HS_I1, REUSE_I1 = '/kaggle/working/i1_hs', False
+for p in glob.glob('/kaggle/input/**/i1_hs/adapter/TP/shard0_DONE.json', recursive=True):
+    h = p.split('/adapter/TP/')[0]
+    if len(glob.glob(h + '/adapter/*/shard*_DONE.json')) == 6:
+        HS_I1, REUSE_I1 = h, True
+        break
+print('I1 hidden:', HS_I1, '| DÙNG LẠI I1:', REUSE_I1)
 from huggingface_hub import snapshot_download
 snapshot_download('unsloth/llama-3-8b-Instruct', allow_patterns=['*.json', '*.safetensors', 'tokenizer*'])
 print('base model cached')
@@ -130,24 +139,28 @@ assert (g.gen == g.scored).sum() >= 7, 'DỪNG: nhãn chấm điểm lệch nhã
 print('SMOKE OK')
 """),
     code("""
-# 6. Dump I1 trên 2 GPU (adapter; T, TP, TPs), khoảng 25 phút. Chạy lại được: phần đã xong được bỏ qua
-dump_2gpu('i1_inputs', 'i1_hs', '--variants adapter --conds T,TP,TPs')
-n = len(glob.glob('/kaggle/working/i1_hs/*/*/shard*_DONE.json'))
+# 6. Dump I1 trên 2 GPU (adapter; T, TP, TPs), khoảng 25 phút. Bỏ qua nếu đã có i1_hs trong input (cell 3)
+if not REUSE_I1:
+    dump_2gpu('i1_inputs', 'i1_hs', '--variants adapter --conds T,TP,TPs')
+n = len(glob.glob(HS_I1 + '/*/*/shard*_DONE.json'))
 assert n == 6, f'DỪNG: I1 mới xong {n}/6 — chạy lại cell này'
 print('I1 DUMP OK')
 """),
     code("""
-# 7. P0 + I1 trên GPU0
-!cd /kaggle/working && CUDA_VISIBLE_DEVICES=0 python p0_checks.py --hs "{HS_L1}" --inputs "{IN_L1}" --hs_i1 i1_hs --inputs_i1 i1_inputs --out p0_results 2>&1 | grep -v -i warn | tail -80
-assert os.path.exists('/kaggle/working/p0_results/p0_report.txt'), 'DỪNG: P0 hỏng'
+# 7. P0 + I1 trên GPU0. Hỏng thì KHÔNG raise (để version không ERROR, giữ được i1_hs ở output); log đầy đủ ở p0_results/p0_checks.log
+os.makedirs('/kaggle/working/p0_results', exist_ok=True)
+!cd /kaggle/working && CUDA_VISIBLE_DEVICES=0 python p0_checks.py --hs "{HS_L1}" --inputs "{IN_L1}" --hs_i1 "{HS_I1}" --inputs_i1 i1_inputs --out p0_results 2>&1 | grep -v -i warn | tee p0_results/p0_checks.log | tail -80
+P0_OK = os.path.exists('/kaggle/working/p0_results/p0_report.txt')
+print('P0 OK' if P0_OK else 'P0 HỎNG — xem p0_results/p0_checks.log. i1_hs vẫn được lưu ở output để chạy lại nhanh')
 """),
     code("""
 # 8. Đóng gói kết quả nhỏ
 from IPython.display import Image, display
-display(Image('/kaggle/working/p0_results/fig_p0a_fusion.png'))
-!cd /kaggle/working && for d in i1_hs/*/*; do v=$(basename $(dirname $d)); c=$(basename $d); mkdir -p p0_results/i1_scores/$v/$c && cp $d/shard*_DONE.json $d/shard*_final.npy $d/shard*_lens.npy $d/shard*_index.csv p0_results/i1_scores/$v/$c/; done
+if os.path.exists('/kaggle/working/p0_results/fig_p0a_fusion.png'):
+    display(Image('/kaggle/working/p0_results/fig_p0a_fusion.png'))
+!cd /kaggle/working && for d in {HS_I1}/*/*; do v=$(basename $(dirname $d)); c=$(basename $d); mkdir -p p0_results/i1_scores/$v/$c && cp $d/shard*_DONE.json $d/shard*_final.npy $d/shard*_lens.npy $d/shard*_index.csv p0_results/i1_scores/$v/$c/; done
 !cd /kaggle/working && cp i1_inputs/build_report.txt p0_results/i1_build_report.txt && cp i1_smoke/gen_check_shard0.csv p0_results/i1_gen_check.csv && cp i1_hs_dump*.log p0_results/ 2>/dev/null; zip -qr p0_results.zip p0_results && ls -la p0_results.zip
-print('ALL OK — tải /kaggle/working/p0_results.zip')
+print('ALL OK — tải /kaggle/working/p0_results.zip' if P0_OK else 'P0 HỎNG — tải p0_results.zip (có p0_checks.log) gửi Claude')
 """),
 ]
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},

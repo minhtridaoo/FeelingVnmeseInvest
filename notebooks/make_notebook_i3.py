@@ -50,8 +50,9 @@ Quy tắc quyết định khoá trước: `docs/layers/PREREG_I3.md`.
 | 7 | Phân tích I3 trên GPU (`p0_checks.py --only_alt`) | khoảng 30–45 phút |
 | 8 | Đóng gói `i3_results.zip` | dưới 1 phút |
 
-- Cell báo `DỪNG` → **không chạy tiếp**, gửi log cho Claude.
-- Chạy tay cell 1 → 5. Thấy `SMOKE OK` thì bấm **Save Version → Save & Run All**.
+- **Bấm thẳng Save Version → Save & Run All được.** Cell 1–6 tự `DỪNG` nếu sai (GPU, file ViSEC, input, chạy thử 8 câu, số phần dump).
+- Bước phân tích (cell 7) có hỏng thì **không** làm version ERROR: notebook vẫn đóng gói log, và hidden đã dump vẫn được lưu ở output, để lần sau dùng lại (cell 3 tự tìm). Kaggle xoá toàn bộ output của version ERROR.
+- Cuối log phải có `ALL OK`. Nếu thấy `HỎNG` thì gửi zip/log cho Claude.
 - Chạy song song với P0 trên tài khoản Kaggle thứ hai được: hai notebook không dùng chung file.
 """),
     code("""
@@ -91,6 +92,14 @@ if cands and ex_l1:
 else:
     HS_L1, IN_L1, RERUN_L1 = '/kaggle/working/l1_hs', '/kaggle/working/l1_inputs', True
 print('ADAPTER', ADAPTER_P); print('L1 hidden:', HS_L1, '| inputs:', IN_L1, '| DUMP LẠI L1:', RERUN_L1)
+# I3 đã dump ở lần chạy trước -> dùng lại, bỏ qua cell 6
+HS_I3, REUSE_I3 = '/kaggle/working/i3_hs', False
+for p in glob.glob('/kaggle/input/**/i3_hs/adapter/TP/shard0_DONE.json', recursive=True):
+    h = p.split('/adapter/TP/')[0]
+    if len(glob.glob(h + '/adapter/*/shard*_DONE.json')) == 6:
+        HS_I3, REUSE_I3 = h, True
+        break
+print('I3 hidden:', HS_I3, '| DÙNG LẠI I3:', REUSE_I3)
 from huggingface_hub import snapshot_download
 snapshot_download('unsloth/llama-3-8b-Instruct', allow_patterns=['*.json', '*.safetensors', 'tokenizer*'])
 print('base model cached')
@@ -142,23 +151,27 @@ print('SMOKE OK')
 """),
     code("""
 # 6. Dump I3 trên 2 GPU (adapter; TP, TPs, P), khoảng 25 phút. Chạy lại được: phần đã xong được bỏ qua
-dump_2gpu('i3_inputs', 'i3_hs', '--variants adapter --conds TP,TPs,P')
-n = len(glob.glob('/kaggle/working/i3_hs/*/*/shard*_DONE.json'))
+if not REUSE_I3:
+    dump_2gpu('i3_inputs', 'i3_hs', '--variants adapter --conds TP,TPs,P')
+n = len(glob.glob(HS_I3 + '/*/*/shard*_DONE.json'))
 assert n == 6, f'DỪNG: I3 mới xong {n}/6 — chạy lại cell này'
 print('I3 DUMP OK')
 """),
     code("""
-# 7. Phân tích I3 trên GPU0 (mốc L1 + I3-a..e)
-!cd /kaggle/working && CUDA_VISIBLE_DEVICES=0 python p0_checks.py --hs "{HS_L1}" --inputs "{IN_L1}" --hs_alt i3_hs --inputs_alt i3_inputs --alt_name I3 --alt_conds TP,TPs,P --only_alt --out i3_results 2>&1 | grep -v -i warn | tail -60
-assert os.path.exists('/kaggle/working/i3_results/i3_report.txt'), 'DỪNG: phân tích I3 hỏng'
+# 7. Phân tích I3 trên GPU0 (mốc L1 + I3-a..e). Hỏng thì KHÔNG raise (giữ i3_hs ở output); log ở i3_results/i3_checks.log
+os.makedirs('/kaggle/working/i3_results', exist_ok=True)
+!cd /kaggle/working && CUDA_VISIBLE_DEVICES=0 python p0_checks.py --hs "{HS_L1}" --inputs "{IN_L1}" --hs_alt "{HS_I3}" --inputs_alt i3_inputs --alt_name I3 --alt_conds TP,TPs,P --only_alt --out i3_results 2>&1 | grep -v -i warn | tee i3_results/i3_checks.log | tail -60
+I3_OK = os.path.exists('/kaggle/working/i3_results/i3_report.txt')
+print('I3 OK' if I3_OK else 'I3 HỎNG — xem i3_results/i3_checks.log. i3_hs vẫn được lưu ở output để chạy lại nhanh')
 """),
     code("""
 # 8. Đóng gói kết quả nhỏ
 from IPython.display import Image, display
-display(Image('/kaggle/working/i3_results/fig_i3.png'))
-!cd /kaggle/working && for d in i3_hs/*/*; do v=$(basename $(dirname $d)); c=$(basename $d); mkdir -p i3_results/i3_scores/$v/$c && cp $d/shard*_DONE.json $d/shard*_final.npy $d/shard*_lens.npy $d/shard*_index.csv i3_results/i3_scores/$v/$c/; done
+if os.path.exists('/kaggle/working/i3_results/fig_i3.png'):
+    display(Image('/kaggle/working/i3_results/fig_i3.png'))
+!cd /kaggle/working && for d in {HS_I3}/*/*; do v=$(basename $(dirname $d)); c=$(basename $d); mkdir -p i3_results/i3_scores/$v/$c && cp $d/shard*_DONE.json $d/shard*_final.npy $d/shard*_lens.npy $d/shard*_index.csv i3_results/i3_scores/$v/$c/; done
 !cd /kaggle/working && cp i3_inputs/build_report.txt i3_results/i3_build_report.txt && cp i3_inputs/prosody.csv i3_results/i3_prosody.csv && cp i3_smoke/gen_check_shard0.csv i3_results/i3_gen_check.csv && cp i3_hs_dump*.log i3_results/ 2>/dev/null; zip -qr i3_results.zip i3_results && ls -la i3_results.zip
-print('ALL OK — tải /kaggle/working/i3_results.zip')
+print('ALL OK — tải /kaggle/working/i3_results.zip' if I3_OK else 'I3 HỎNG — tải i3_results.zip (có i3_checks.log) gửi Claude')
 """),
 ]
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},

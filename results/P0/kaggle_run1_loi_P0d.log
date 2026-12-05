@@ -1,0 +1,134 @@
+8.3s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.3s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.3s 3 0.00s - to python to disable frozen modules.
+8.3s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.9s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.9s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.9s 7 0.00s - to python to disable frozen modules.
+8.9s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+45.0s 9 torch 2.11.0+cu130 | transformers 5.20.2 | peft 0.22.0
+49.5s 10 ViSEC ok
+58.3s 11 ADAPTER /kaggle/input/datasets/ojanek/kaggle-upload-l1/kaggle_upload_L1/adapter_fold_5
+58.3s 12 L1 hidden: /kaggle/input/notebooks/ojanek/l1-layers-visec-kaggle/l1_hs | inputs: /kaggle/input/notebooks/ojanek/l1-layers-visec-kaggle/l1_inputs | CHẠY LẠI L1: False
+58.4s 13 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+58.4s 14 
+58.4s 15 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+134.5s 16 base model cached
+134.5s 17 Writing /kaggle/working/l1_build_inputs.py
+134.5s 18 Writing /kaggle/working/l1_dump_hidden.py
+134.6s 19 Writing /kaggle/working/p0_checks.py
+134.6s 20 L1 sẵn sàng
+201.1s 21 donor level: {'same_speaker': 4842, 'same_accent': 157} | donor desc == own desc: 11
+201.1s 22 examples: 19996 rows = 4999 clips x 4 conds
+201.1s 23 sample TP prompt:
+201.1s 24 Now you are an expert in sentiment and emotional analysis.
+201.1s 25 Speech Descriptions of Speaker_0:
+201.1s 26 The speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.
+201.1s 27 The following conversation noted between '### ###' involves several speakers.
+201.1s 28 ### Speaker_0:"hay thiệt công nhận ông ông thu hoài ông bị hay quá." ###
+201.1s 29 Please select the emotional label of Speaker_0:"hay thiệt công nhận ông ông thu hoài ông bị hay quá." based on the context and the acoustic features.
+201.1s 30 Please output ONLY ONE label from <happy, sad, neutral, angry, excited>.
+201.1s 31 Output the emotion label prediction in <answer> </answer> tags.
+201.1s 32 BUILD OK
+286.4s 33 10:44:02   span check adapter/T uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | tail=['ĊĊ', '<', 'answer', '>']
+286.4s 34 10:44:05 DONE adapter/T: n=8 acc4=0.625 pred={'neutral': 6, 'angry': 1, 'happy': 1} 2.9s
+286.4s 35 10:44:05   span check adapter/TP uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | desc=['The speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.\n'] | tail=['ĊĊ', '<', 'answer', '>']
+286.4s 36 10:44:06 DONE adapter/TP: n=8 acc4=0.625 pred={'neutral': 6, 'angry': 1, 'happy': 1} 1.4s
+286.4s 37 10:44:06   span check adapter/TPs uid=00000: text1=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | text2=['hay thiệt công nhận ông ông thu hoài ông bị hay quá."'] | desc=['The speaker speaks with low pitch with moderate variation, low volume with high variation, very high speaking rate.\n'] | tail=['ĊĊ', '<', 'answer', '>']
+286.4s 38 10:44:08 DONE adapter/TPs: n=8 acc4=0.500 pred={'neutral': 8} 1.4s
+286.4s 39 10:44:17 GEN_CHECK agree 8/8
+286.4s 40 10:44:17 ALL DONE shard 0
+286.6s 41 uid     gold      gen   scored
+286.6s 42 0    0    happy    angry    angry
+286.6s 43 1    1  neutral  neutral  neutral
+286.6s 44 2    2    angry  neutral  neutral
+286.6s 45 3    3    happy    happy    happy
+286.6s 46 4    4  neutral  neutral  neutral
+286.6s 47 5    5    angry  neutral  neutral
+286.6s 48 6    6  neutral  neutral  neutral
+286.6s 49 7    7  neutral  neutral  neutral
+286.6s 50 SMOKE OK
+1764.5s 51 10:52:27 DONE adapter/T: n=2500 acc4=0.390 pred={'neutral': 1687, 'angry': 424, 'sad': 227, 'happy': 115, 'excited': 47} 427.9s
+1764.5s 52 11:00:10 DONE adapter/TP: n=2500 acc4=0.412 pred={'neutral': 1645, 'angry': 424, 'sad': 177, 'excited': 156, 'happy': 98} 460.7s
+1764.5s 53 11:07:53 DONE adapter/TPs: n=2500 acc4=0.367 pred={'neutral': 1641, 'angry': 410, 'sad': 188, 'excited': 161, 'happy': 100} 459.9s
+1764.5s 54 11:07:53 ALL DONE shard 0
+1764.5s 55 10:53:16 DONE adapter/T: n=2499 acc4=0.393 pred={'neutral': 1574, 'angry': 454, 'sad': 265, 'happy': 148, 'excited': 58} 408.3s
+1764.5s 56 11:01:06 DONE adapter/TP: n=2499 acc4=0.410 pred={'neutral': 1537, 'angry': 455, 'sad': 223, 'excited': 170, 'happy': 114} 467.5s
+1764.5s 57 11:08:57 DONE adapter/TPs: n=2499 acc4=0.365 pred={'neutral': 1569, 'angry': 437, 'sad': 208, 'excited': 162, 'happy': 123} 468.4s
+1764.5s 58 11:08:57 ALL DONE shard 1
+1764.5s 59 
+1764.5s 60 I1 DUMP OK
+1973.8s 61 n=4999 | layers [0, 2, 4, 8, 12, 16, 20, 24, 28, 31, 32] | device cuda
+1973.8s 62 
+1973.8s 63 == P0a GHÉP THẲNG (pool last, adapter). macro-F1 [CI]; hiệu ghép cặp so với TP
+1973.8s 64 L12: T 39.7 | TP 44.7 | T+z 45.3 | TP+z 45.3 || (T+z)-TP +0.64 [-0.40;+3.08] | (TP+z)-TP +0.56 [-0.06;+2.00]  (0.9')
+1973.8s 65 L16: T 40.6 | TP 44.4 | T+z 46.0 | TP+z 45.3 || (T+z)-TP +1.57 [+0.84;+2.79] | (TP+z)-TP +0.83 [+0.06;+1.79]  (1.5')
+1973.8s 66 L24: T 40.7 | TP 44.7 | T+z 45.9 | TP+z 45.9 || (T+z)-TP +1.19 [-0.49;+2.03] | (TP+z)-TP +1.14 [+0.05;+1.79]  (2.2')
+1973.8s 67 L32: T 41.0 | TP 44.8 | T+z 46.0 | TP+z 46.0 || (T+z)-TP +1.18 [-0.25;+2.18] | (TP+z)-TP +1.23 [-0.41;+1.99]  (2.9')
+1973.8s 68 chỉ 5 đặc trưng z: 37.6 [32.1;39.7]
+1973.8s 69 QUYẾT ĐỊNH P0a @L32: (T+z) - TP = +1.18 -> LLM CHƯA tích hợp hơn phép ghép (>= -1): ưu tiên P1 sửa đầu vào
+1973.8s 70 
+1973.8s 71 == P0b HIỆU CHỈNH NHÃN Ở ĐẦU RA (cross-fit 5 fold, chỉ học trên fold train)
+1973.8s 72 adapter/T: raw 36.4 [34.3;38.6] | bias 40.3 [38.2;41.7] | affine 39.8 [37.9;41.5]
+1973.8s 73 adapter/TP: raw 39.1 [37.3;40.9] | bias 42.3 [39.6;43.6] | affine 42.6 [40.1;43.9]
+1973.8s 74 adapter/TPs: raw 35.0 [32.6;36.7] | bias 37.5 [35.4;39.0] | affine 35.8 [33.2;37.2]
+1973.8s 75 base/T: raw 38.4 [37.1;40.6] | bias 39.0 [37.5;41.1] | affine 37.9 [36.2;39.6]
+1973.8s 76 base/TP: raw 36.9 [35.4;38.9] | bias 38.8 [37.4;40.6] | affine 40.2 [38.4;41.3]
+1973.8s 77 base/TPs: raw 35.6 [33.2;37.2] | bias 36.2 [34.2;37.8] | affine 34.4 [30.6;35.7]
+1973.8s 78 adapter/raw: TP-TPs +4.10 [+3.13;+5.92] | TP-T +2.68 [+1.01;+4.06]
+1973.8s 79 adapter/bias: TP-TPs +4.83 [+2.95;+5.85] | TP-T +2.02 [+0.25;+3.08]
+1973.8s 80 base/raw: TP-TPs +1.32 [-0.34;+4.09] | TP-T -1.51 [-3.10;-0.54]
+1973.8s 81 base/bias: TP-TPs +2.61 [+1.00;+5.02] | TP-T -0.17 [-1.87;+0.92]
+1973.8s 82 QUYẾT ĐỊNH P0b: probe@32 44.8 | đầu ra 39.1 | sau hiệu chỉnh lệch 42.3 -> lấp 56% khoảng hở -> KHÔNG ĐẠT: còn khoảng hở thật ngoài lệch nhãn
+1973.8s 83 probe@32 - đầu ra đã hiệu chỉnh = +2.49 [+1.22;+5.26]
+1973.8s 84 
+1973.8s 85 == P0c PROBE HẠNG THẤP (PCA học trên fold train), adapter TP pool last
+1973.8s 86 L24: r4 41.7 | r8 41.3 | r16 42.5 | r64 44.2 | đầy đủ 44.7
+1973.8s 87 L32: r4 42.1 | r8 41.6 | r16 41.6 | r64 44.1 | đầy đủ 44.8
+1973.8s 88 
+1973.8s 89 == P0d BỎ HẲN SPEAKER 0 (train + test)
+1973.8s 90 Traceback (most recent call last):
+1973.8s 91 File "/kaggle/working/p0_checks.py", line 319, in <module>
+1973.8s 92 oa, ob = cv_probe(a, Y[m], FOLD[m]), cv_probe(b, Y[m], FOLD[m])
+1973.8s 93 ~~~~~~~~^^^^^^^^^^^^^^^^^^
+1973.8s 94 File "/kaggle/working/p0_checks.py", line 170, in cv_probe
+1973.8s 95 best = LAMS[int(np.argmax([macro_f1(y[iva], run(itr, iva, l)) for l in LAMS]))]
+1973.8s 96 ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+1973.8s 97 File "/kaggle/working/p0_checks.py", line 125, in macro_f1
+1973.8s 98 return f1_from(group_counts(y, p, np.zeros(len(y))).sum(0))
+1973.8s 99 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+1973.8s 100 File "/kaggle/working/p0_checks.py", line 89, in group_counts
+1973.8s 101 out = np.zeros((gi.max() + 1, 3, len(CLASSES)))
+1973.8s 102 ~~~~~~^^
+1973.8s 103 File "/usr/local/lib/python3.13/dist-packages/numpy/_core/_methods.py", line 45, in _amax
+1973.8s 104 return umr_maximum(a, axis, None, out, keepdims, initial, where)
+1973.8s 105 ValueError: zero-size array to reduction operation maximum which has no identity
+1976.4s 106 Traceback (most recent call last):
+1976.4s 107 File "<string>", line 1, in <module>
+1976.4s 108 import sys;import papermill as pm;pm.execute_notebook("__notebook__.ipynb","__notebook__.ipynb",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)
+1976.4s 109 ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1976.4s 110 File "/usr/local/lib/python3.13/dist-packages/papermill/execute.py", line 131, in execute_notebook
+1976.4s 111 raise_for_execution_errors(nb, output_path)
+1976.4s 112 ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+1976.4s 113 File "/usr/local/lib/python3.13/dist-packages/papermill/execute.py", line 251, in raise_for_execution_errors
+1976.4s 114 raise error
+1976.4s 115 papermill.exceptions.PapermillExecutionError:
+1976.4s 116 ---------------------------------------------------------------------------
+1976.4s 117 Exception encountered at "In [10]":
+1976.4s 118 ---------------------------------------------------------------------------
+1976.4s 119 AssertionError                            Traceback (most recent call last)
+1976.4s 120 /tmp/ipykernel_24/385698071.py in <cell line: 0>()
+1976.4s 121 1 # 7. P0 + I1 trên GPU0
+1976.4s 122 2 get_ipython().system('cd /kaggle/working && CUDA_VISIBLE_DEVICES=0 python p0_checks.py --hs "{HS_L1}" --inputs "{IN_L1}" --hs_i1 i1_hs --inputs_i1 i1_inputs --out p0_results 2>&1 | grep -v -i warn | tail -80')
+1976.4s 123 ----> 3 assert os.path.exists('/kaggle/working/p0_results/p0_report.txt'), 'DỪNG: P0 hỏng'
+1976.4s 124 
+1976.4s 125 AssertionError: DỪNG: P0 hỏng
+1976.4s 126 
+1978.9s 127 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+1978.9s 128 cells[i][c] = re.sub('\\\\\|', '|', cell)
+1979.2s 129 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+1979.2s 130 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+1980.0s 131 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+1980.1s 132 [NbConvertApp] Writing 122669 bytes to __notebook__.ipynb
+1982.7s 133 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+1983.7s 134 [NbConvertApp] Writing 676519 bytes to __results__.html

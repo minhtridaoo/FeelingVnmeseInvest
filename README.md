@@ -26,7 +26,14 @@
 4. **Nút thắt ở đầu vào:** dòng mô tả chở đúng 5 mức đặc trưng. Probe khi chỉ có giọng đạt 37,5, bằng logistic trên 5 con số (37,6).
 5. Đầu ra thấp hơn biểu diễn 6 điểm, nghi do lệch nhãn (dự đoán quá nhiều neutral, bỏ sad).
 
-Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [`ROADMAP.md`](ROADMAP.md). Việc đang làm: [`HANDOFF.md`](HANDOFF.md).
+Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [`ROADMAP.md`](ROADMAP.md) (bản trực quan: [`docs/roadmap.html`](docs/roadmap.html)). Việc đang làm: [`HANDOFF.md`](HANDOFF.md).
+
+**Kết quả P0 lần 1 (04/12, một phần):**
+- P0a: LLM không tích hợp hơn phép ghép thẳng lời + 5 đặc trưng.
+- P0b: hiệu chỉnh lệch nhãn chỉ lấp 56% khoảng hở giữa probe và đầu ra; còn +2,49 điểm.
+- P0c: bộ đọc hạng 64 đạt gần mức đầy đủ.
+- P0d và I1 chờ chạy lại.
+- Xem `docs/layers/KET_QUA_P0_2026-12-04_mot_phan.md`.
 
 ## Cấu trúc
 

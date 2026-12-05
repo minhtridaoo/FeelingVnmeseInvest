@@ -73,3 +73,34 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - **Notebook P0 đóng lại:** chỉ cell builder và cell `p0_checks.py` đổi. Bản cũ trong Downloads vẫn dùng được.
 - **P2 chưa làm:** để sau P0, vì P0b quyết định có cần LoRA hay không.
 - `.claude/worktrees/lora-layer-analysis-5e673b/.scratch/` bị dọn giữa phiên. Lúc 18:03, `tiny_model`/`tiny_adapter` đã được chuyển sang `_local_test/`, và `.gitignore` có thêm dòng `_local_test/`. Mình bổ sung vào `_local_test/` các input và hidden tí hon (`t_inputs`, `t_i3`, `t_hs`, `t_hs_i3`), cùng `pylib` (cài lại `peft` 0.22 và `accelerate` 1.16).
+
+## 2026-12-04 (tối) — P0 lần 1 hỏng ở P0d; sửa và ghi kết quả P0a–c
+
+**Trạng thái:** `EXECUTED` (P0a–c, sửa lỗi, kiểm tí hon); `PENDING` (chạy lại P0 cho P0d + I1).
+
+- Trí chạy P0 + I1 bằng notebook riêng `ojanek/l1-layers-visec-kaggle-2`, input là output của `ojanek/l1-layers-visec-kaggle` (L1). Kaggle API: L1 COMPLETE, có đủ 16 phần `l1_hs`; `-2` ERROR, 0 file output, nên `i1_hs` đã mất. Build, smoke 8/8 và dump I1 (khoảng 25 phút) đều ổn. `p0_checks.py` dừng ở P0d với `ValueError: zero-size array`.
+- **Nguyên nhân:** fold 0 của `v1_folds.csv` = đúng 2.217 câu của speaker 0; fold 1–4 không có speaker 0. Bỏ speaker 0 thì fold 0 rỗng; khi chọn λ trên fold validation rỗng thì `macro_f1` gặp mảng rỗng.
+  - Kiểm tí hon trước đó không bắt được, vì `--quick` chỉ có 1 λ nên bỏ qua bước chọn λ. **Bài học:** kiểm tí hon phải chạy cả không `--quick`.
+- **Sửa:**
+  - `cv_probe` và `calibrate` lặp trên các fold có mặt;
+  - PCA chặn hạng theo kích thước dữ liệu (chỉ có tác dụng khi dữ liệu tí hon);
+  - P0d in số câu và các fold còn lại;
+  - notebook P0/I3 dùng lại `i1_hs`/`i3_hs` có sẵn trong input.
+- **Kiểm:** bản cũ tái hiện được lỗi trên input tí hon có fold 0 chỉ chứa speaker 0. Bản mới chạy qua cả P0 và I3, có và không có `--quick`.
+- **Kết quả từng phần:** `docs/layers/KET_QUA_P0_2026-12-04_mot_phan.md`. Log ở `results/P0/kaggle_run1_loi_P0d.log`.
+  - P0a "chưa tích hợp" (+1,18 @L32);
+  - P0b KHÔNG ĐẠT (lấp 56%, còn +2,49 CI > 0);
+  - P0c r64.
+- **Hệ quả cho cách đọc L1:** "bỏ speaker 0 lúc đánh giá" = bỏ nguyên fold 0.
+
+## 2026-12-05 — Rà tiến độ đầu ngày + roadmap trực quan
+
+**Trạng thái:** `EXECUTED` (rà soát, roadmap, harness); `PENDING` (Trí commit, chạy lại P0, chạy I3, gửi tin Thực).
+
+- Kiểm bằng Kaggle API: `l1-layers-visec-kaggle-2` vẫn ERROR (04/12 10:39 UTC). Chưa có lần chạy P0/I3 nào mới. `l1-layers-visec-kaggle` COMPLETE.
+- Git: `3f412ed` (I3) đã push. Phần 04/12 tối (sửa P0d, Save Version thẳng, KET_QUA_P0 một phần) chưa commit.
+- **Roadmap trực quan:**
+  - `docs/roadmap.html` gồm: việc của Trí; 5 giai đoạn với trạng thái; điểm quyết định; mốc M1–M5; bảng khẳng định ↔ bằng chứng.
+  - `ROADMAP.md` thêm sơ đồ mermaid ở đầu. Cập nhật C2, C4 bằng P0a, P0b; cập nhật trạng thái M1, M2.
+- Thư mục push Kaggle cho P0 (notebook mới + metadata của `-2`) chuyển vào `_local_test/kaggle_push_p0/` (gitignore). Dọn thư mục tạm `%TEMP%\fvi_i3`.
+- README thêm tóm tắt kết quả P0 lần 1 và link roadmap.

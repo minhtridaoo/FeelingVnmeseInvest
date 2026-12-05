@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap — FeelingVnmeseInvest</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --ink: #1d1d1b; --muted: #6b6a65; --line: #d9d6cc; --card: #ffffff;
+    --done: #2f7d4f; --done-bg: #e6f2ea;
+    --now: #c2410c; --now-bg: #fdeee4;
+    --next: #1d5fa8; --next-bg: #e5eef9;
+    --later: #6b6a65; --later-bg: #efede7;
+    --gate: #7a3fa0; --gate-bg: #f2eaf7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 28px 48px; }
+  header h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0 22px; font-size: 12.5px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* Hôm nay */
+  .today { background: var(--card); border: 1.5px solid var(--now); border-radius: 10px; padding: 16px 18px; margin-bottom: 26px; }
+  .today h2 { margin: 0 0 10px; font-size: 15px; color: var(--now); }
+  .today ol { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 6px 26px; }
+  .today li { padding-left: 2px; }
+  .today .t { color: var(--muted); font-size: 12.5px; }
+
+  /* Dòng thời gian theo giai đoạn */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; position: relative; }
+  .col { padding: 0 10px; position: relative; }
+  .col + .col::before { content: ""; position: absolute; left: -7px; top: 44px; width: 14px; height: 14px;
+                        border-top: 2px solid var(--line); border-right: 2px solid var(--line); transform: rotate(45deg); }
+  .phase { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 6px 10px;
+           border-radius: 6px; margin-bottom: 12px; text-align: center; }
+  .c-done .phase { background: var(--done-bg); color: var(--done); }
+  .c-now .phase { background: var(--now-bg); color: var(--now); }
+  .c-next .phase { background: var(--next-bg); color: var(--next); }
+  .c-later .phase { background: var(--later-bg); color: var(--later); }
+  .c-paper .phase { background: var(--ink); color: #fff; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line);
+          border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .card h3 { margin: 0 0 3px; font-size: 13.5px; }
+  .card .code { font: 600 11px/1 ui-monospace, Consolas, monospace; color: var(--muted); margin-right: 4px; }
+  .card p { margin: 0; color: #3b3a36; font-size: 12.5px; }
+  .card .res { margin-top: 5px; font-size: 12px; color: var(--muted); }
+  .done { border-left-color: var(--done); }
+  .now { border-left-color: var(--now); box-shadow: 0 0 0 1px var(--now-bg); }
+  .next { border-left-color: var(--next); }
+  .later { border-left-color: var(--later); }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 10px; margin-left: 4px; vertical-align: 1px; }
+  .b-ok { background: var(--done-bg); color: var(--done); }
+  .b-no { background: #f6e3e3; color: #a33a3a; }
+  .b-run { background: var(--now-bg); color: var(--now); }
+
+  .gate { background: var(--gate-bg); border: 1px dashed var(--gate); border-radius: 8px; padding: 9px 11px; margin-bottom: 10px; font-size: 12.5px; }
+  .gate b { color: var(--gate); }
+
+  .here { display: inline-block; background: var(--now); color: #fff; font-size: 11px; font-weight: 600;
+          padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; }
+
+  /* Mốc */
+  h2.sec { font-size: 15px; margin: 34px 0 12px; }
+  .ms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .m { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .m .k { font: 700 12px/1 ui-monospace, Consolas, monospace; }
+  .m.m-now { border-color: var(--now); }
+  .m.m-now .k { color: var(--now); }
+  .m p { margin: 4px 0 0; font-size: 12.5px; }
+  .m .when { color: var(--muted); font-size: 12px; margin-top: 5px; }
+
+  .claims { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 12.5px; }
+  .claims th, .claims td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .claims th { background: #efede7; font-weight: 600; }
+  .claims tr:last-child td { border-bottom: 0; }
+  .lvl { font-weight: 600; }
+  .lvl.s { color: var(--done); } .lvl.m { color: var(--now); } .lvl.n { color: var(--muted); }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 1000px) {
+    .flow, .ms { grid-template-columns: 1fr; }
+    .col + .col::before { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Roadmap — FeelingVnmeseInvest</h1>
+    <p>Giọng nói trong LLM nhận diện cảm xúc tiếng Việt · cập nhật 05/12/2026 · nguồn: ROADMAP.md, PIPELINE.md, HANDOFF.md</p>
+  </header>
+
+  <div class="legend">
+    <span><i class="dot" style="background:var(--done)"></i>Đã xong</span>
+    <span><i class="dot" style="background:var(--now)"></i>Đang làm / chờ chạy</span>
+    <span><i class="dot" style="background:var(--next)"></i>Làm tiếp, tuỳ kết quả</span>
+    <span><i class="dot" style="background:var(--later)"></i>Sau</span>
+    <span><i class="dot" style="background:var(--gate)"></i>Điểm quyết định</span>
+  </div>
+
+  <section class="today">
+    <h2>Việc của Trí bây giờ</h2>
+    <ol>
+      <li><b>Commit + push</b> bản sửa lỗi P0d <span class="t">— 1 phút</span></li>
+      <li><b>Kaggle: chạy lại P0</b> trên notebook <code>l1-layers-visec-kaggle-2</code>, bấm thẳng Save Version <span class="t">— khoảng 40 phút</span></li>
+      <li><b>Kaggle: chạy I3</b> (<code>i3_visec_kaggle.ipynb</code>), song song trên tài khoản 2 hoặc sau P0 <span class="t">— 1,5–2 giờ</span></li>
+      <li><b>Gửi tin nhắn cho Thực</b> (L1, kèm link repo) <span class="t">— 5 phút</span></li>
+      <li><b>Gửi lại cho Claude</b> <code>p0_results.zip</code> và <code>i3_results.zip</code></li>
+      <li><b>Hỏi cô:</b> tiếng Việt là trục chính (A) hay nhánh phụ (B)?</li>
+    </ol>
+  </section>
+
+  <div class="flow">
+    <div class="col c-done">
+      <div class="phase">1 · Bằng chứng nền</div>
+      <div class="card done"><h3><span class="code">V0</span>Kiểm ViSEC</h3>
+        <p>5.280 câu, 147 người nói, 4 cảm xúc. Speaker 0 chiếm 44%.</p></div>
+      <div class="card done"><h3><span class="code">V1a</span>ASR PhoWhisper</h3>
+        <p>Lời cho âm thanh gốc và bản đã làm phẳng F0.</p></div>
+      <div class="card done"><h3><span class="code">G2</span>Làm phẳng F0 phá lời <span class="badge b-ok">ủng hộ mạnh</span></h3>
+        <p>14,8% lỗi chỉ đổi thanh; 62,8% đổi về thanh ngang.</p></div>
+      <div class="card done"><h3><span class="code">G1</span>Phần F0 do thanh có mang cảm xúc? <span class="badge b-no">không đạt</span></h3>
+        <p>Gần mức may rủi.</p></div>
+      <div class="card done"><h3><span class="code">L1</span>Mổ layer SpeechCueLLM</h3>
+        <p>LLM đọc được mô tả giọng (+3 điểm), không mất ở cuối. <b>Nút thắt ở đầu vào.</b></p></div>
+    </div>
+
+    <div class="col c-now">
+      <div class="phase">2 · Kiểm rẻ + sửa đầu vào</div>
+      <span class="here">Bạn đang ở đây</span>
+      <div class="card now"><h3><span class="code">P0</span>4 phép kiểm rẻ <span class="badge b-run">chạy lại</span></h3>
+        <p>a. ghép thẳng · b. hiệu chỉnh nhãn · c. probe hạng thấp · d. bỏ speaker 0</p>
+        <p class="res">Lần 1: a = LLM chưa hơn ghép thẳng; b = KHÔNG ĐẠT (còn +2,5); c = r64. d hỏng → đã sửa.</p></div>
+      <div class="card now"><h3><span class="code">I1</span>Mô tả đặt trước lời <span class="badge b-run">chạy cùng P0</span></h3>
+        <p>Token lời "thấy" được giọng.</p></div>
+      <div class="card now"><h3><span class="code">I3</span>Pitch trừ khuôn thanh <span class="badge b-run">chờ chạy</span></h3>
+        <p>Bỏ phần F0 do thanh, giữ ngữ điệu. Dự đoán: hiệu nhỏ (≤ 1 điểm).</p></div>
+      <div class="gate"><b>Quyết định:</b> đọc P0 + I1 + I3 theo PREREG → chọn khuôn đầu vào tốt nhất, và có cần LoRA hay không.</div>
+    </div>
+
+    <div class="col c-next">
+      <div class="phase">3 · Giải pháp</div>
+      <div class="card next"><h3><span class="code">I2</span>Mô tả mịn hơn</h3>
+        <p>Nếu đặc trưng có tin mà 5 mức chữ không chở được (theo I3).</p></div>
+      <div class="card next"><h3><span class="code">P2</span>LoRA ít trên ViSEC</h3>
+        <p>5 fold V1 · chọn layer và hạng · ≥ 2 seed · đo cả TP − TPs.</p>
+        <p class="res">Mốc phải vượt: hiệu chỉnh 42,3 · đầu đọc tuyến tính 44,8.</p></div>
+      <div class="gate"><b>Quyết định:</b> LoRA có vượt đầu đọc tuyến tính không? Có giữ được đóng góp của giọng không?</div>
+    </div>
+
+    <div class="col c-later">
+      <div class="phase">4 · Đối chứng</div>
+      <div class="card later"><h3><span class="code">S2c</span>PSOLA giữ F0</h3>
+        <p>Tách méo âm khỏi hiệu ứng mất thanh (cho G2).</p></div>
+      <div class="card later"><h3><span class="code">P3</span>Đối chứng tiếng Anh</h3>
+        <p>L1 trên IEMOCAP S5 (cần rows R2 của Thực).</p></div>
+      <div class="card later"><h3><span class="code">D2</span>Bộ tiếng Việt thứ hai</h3>
+        <p>VLSP SER (có lời chuẩn) → bớt phụ thuộc speaker 0 và ASR.</p></div>
+    </div>
+
+    <div class="col c-paper">
+      <div class="phase">5 · Paper</div>
+      <div class="card"><h3>Câu chuyện</h3>
+        <p>F0 tiếng Việt chở cả thanh lẫn cảm xúc → đo đóng góp giọng bị lẫn (G2) → LLM dùng mô tả nhưng nút thắt ở đầu vào (L1, P0) → sửa đầu vào + LoRA ít.</p></div>
+      <div class="card"><h3>Bảng chính</h3>
+        <p>SpeechCueLLM gốc so với khuôn mới + LoRA ít: macro-F1, TP − TPs, số tham số train.</p></div>
+      <div class="card"><h3>Nộp</h3>
+        <p>Chưa chọn nơi nộp. Hạn phải kiểm tra, không đoán.</p></div>
+    </div>
+  </div>
+
+  <h2 class="sec">Các mốc</h2>
+  <div class="ms">
+    <div class="m m-now"><span class="k">M1</span><p>P0 + I1 đọc xong theo PREREG_P0</p><p class="when">Đang làm: P0a–c có số, chờ P0d + I1</p></div>
+    <div class="m m-now"><span class="k">M2</span><p>I3 (+ I2 nếu cần): chọn khuôn đầu vào tốt nhất</p><p class="when">I3 chờ chạy</p></div>
+    <div class="m"><span class="k">M3</span><p>P2 LoRA ít, ≥ 2 seed, 5 fold → bảng chính</p><p class="when">Sau M1–M2</p></div>
+    <div class="m"><span class="k">M4</span><p>Đối chứng: PSOLA, tiếng Anh, bộ dữ liệu thứ hai</p><p class="when">Song song với M3</p></div>
+    <div class="m"><span class="k">M5</span><p>Bản nháp paper + hình → gửi cô và Thực</p><p class="when">Sau M3–M4</p></div>
+  </div>
+
+  <h2 class="sec">Khẳng định ↔ bằng chứng</h2>
+  <table class="claims">
+    <tr><th>Khẳng định</th><th>Bằng chứng hiện có</th><th>Mức</th><th>Còn thiếu</th></tr>
+    <tr><td>C1 · Làm phẳng F0 phá lời tiếng Việt theo thanh điệu</td><td>V2 (G2)</td><td class="lvl s">Mạnh</td><td>PSOLA giữ F0; tiếng Anh; lời chuẩn</td></tr>
+    <tr><td>C2 · LLM dùng mô tả giọng, nhưng mô tả là nút thắt</td><td>L1 (H1, H3; P ≈ 5 đặc trưng); P0a (LLM ≤ ghép thẳng)</td><td class="lvl m">Vừa</td><td>P0d; nhiều adapter/seed</td></tr>
+    <tr><td>C3 · Sửa đầu vào giúp</td><td>—</td><td class="lvl n">Chưa có</td><td>I1, I3, I2</td></tr>
+    <tr><td>C4 · LoRA ít đủ dùng</td><td>P0b: còn +2,5 sau hiệu chỉnh → cần train thật</td><td class="lvl n">Mới có lý do</td><td>P2</td></tr>
+    <tr><td>C5 · Khác biệt do tiếng Việt, không do chuyển miền</td><td>—</td><td class="lvl n">Chưa có</td><td>P3; bộ dữ liệu thứ hai</td></tr>
+  </table>
+
+  <footer>Rủi ro chính: speaker 0 chiếm 44% (và là toàn bộ fold 0) · hiệu giọng nhỏ (khoảng 3 điểm) · giấy phép ViSEC chưa rõ · đã có công trình gần (pitch-fusion ICASSP 2024, arXiv 2604.01711) nên novelty phải nằm ở phần thanh điệu × mô tả giọng × layer.</footer>
+</div>
+</body>
+</html>

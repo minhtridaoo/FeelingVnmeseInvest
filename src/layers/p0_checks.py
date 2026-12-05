@@ -172,9 +172,11 @@ def cv_probe(X, y, fold, n_pen=None, reducer=None):
     """reducer(Xtr, Xte) -> (Xtr', Xte') áp trong từng fold (vd PCA chỉ học trên train)."""
     yt = torch.tensor(y, device=X.device)
     oof = np.zeros(len(y), int)
-    for f in range(5):
+    # Chỉ lặp trên các fold còn dữ liệu: fold 0 của V1 = đúng speaker 0, nên P0d (bỏ speaker 0) chỉ còn 4 fold.
+    fs = sorted(np.unique(fold).tolist())
+    for j, f in enumerate(fs):
         te, tr = fold == f, fold != f
-        vf = (f + 1) % 5
+        vf = fs[(j + 1) % len(fs)]
         itr, iva = tr & (fold != vf), fold == vf
 
         def run(a, bm, lam):
@@ -245,7 +247,7 @@ def to4(s5):
 def calibrate(S4, y, fold, kind):
     yt = torch.tensor(y)
     pred = np.zeros(len(y), int)
-    for f in range(5):
+    for f in sorted(np.unique(fold).tolist()):
         tr, te = fold != f, fold == f
         cw = torch.bincount(yt[tr], minlength=4).float()
         cw = cw.sum() / (4 * cw.clamp(min=1))
@@ -310,8 +312,9 @@ def pca_reducer(r):
     def red(Xa, Xb):
         mu, sd = Xa.mean(0), Xa.std(0) + 1e-4
         Xa_, Xb_ = (Xa - mu) / sd, (Xb - mu) / sd
-        _, _, V = torch.pca_lowrank(Xa_, q=r, center=False, niter=4)
-        return Xa_ @ V[:, :r], Xb_ @ V[:, :r]
+        q = min(r, *Xa_.shape)   # chỉ chạm trần khi dữ liệu tí hon (kiểm local)
+        _, _, V = torch.pca_lowrank(Xa_, q=q, center=False, niter=4)
+        return Xa_ @ V[:, :q], Xb_ @ V[:, :q]
     return red
 
 
@@ -331,6 +334,8 @@ for L in ([] if args.only_alt else LC):
 if not args.only_alt:
     P("\n== P0d BỎ HẲN SPEAKER 0 (train + test)")
 m = SPK != 0
+if not args.only_alt:
+    P(f"còn {int(m.sum())} câu, fold {sorted(np.unique(FOLD[m]).tolist())} (fold 0 của V1 chỉ có speaker 0)")
 n_ok = 0
 for L in ([] if args.only_alt else LD):
     a = hidden(args.hs, "adapter", "TP", L)[torch.tensor(m, device=dev)]
