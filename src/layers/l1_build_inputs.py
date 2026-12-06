@@ -54,6 +54,15 @@ ap.add_argument("--pitch", choices=["raw", "tone_residual"], default="raw",
 ap.add_argument("--labels", choices=["iemocap5", "visec4"], default="iemocap5",
                 help="danh sách nhãn trong câu hỏi: iemocap5 = 5 nhãn adapter IEMOCAP đã học (zero-shot, L1/P0/I3); "
                      "visec4 = 4 nhãn ViSEC (train trên ViSEC, P2/S6)")
+ap.add_argument("--lang", choices=["en", "vi"], default="en",
+                help="en = khuôn tiếng Anh của Thực; vi = hướng dẫn + mô tả giọng bằng tiếng Việt (P2B TP-vi). "
+                     "Nhãn trả lời giữ token tiếng Anh để chỉ đổi ngôn ngữ prompt")
+ap.add_argument("--desc", choices=["base", "rich"], default="base",
+                help="base = 5 đặc trưng SpeechCue; rich = thêm khoảng cao độ, hướng cao độ cuối câu, độ trong giọng (HNR), "
+                     "mức ngắt nghỉ (P2B I2)")
+ap.add_argument("--syl_align", default="",
+                help="I3: bảng âm tiết đã căn chỉnh (syllables_ctc.parquet của v1d_ctc_align.py: uid, syl, s, e) thay cho mốc "
+                     "từ PhoWhisper (PREREG_ALIGN). Bỏ trống = mốc PhoWhisper như I3 gốc")
 args = ap.parse_args()
 OUT = Path(args.out)
 OUT.mkdir(parents=True, exist_ok=True)
@@ -69,6 +78,8 @@ def P(*a):
 # ------------------------------------------------------------------ chép nguyên văn từ notebook v3 của Thực (cell 3)
 LABELS = ["happy", "sad", "neutral", "angry", "excited"] if args.labels == "iemocap5" else ["happy", "sad", "neutral", "angry"]
 UFEATS = ["u_f0_mean", "u_f0_std", "u_int_mean", "u_int_std", "u_rate"]
+# I2 (06/12/2026): 4 đặc trưng mới, cùng cách chuẩn hoá theo người nói + 5 mức. Luôn tính (rẻ) để log mốc logistic 5 vs 9
+XFEATS = ["u_f0_range", "u_f0_end", "u_voiced", "u_hnr"]
 LEVEL = ["very low", "low", "moderate", "high", "very high"]
 K_BINS = 5
 MIN_SPK_UTTS = 10  # cell 9: người nói < 10 câu -> thống kê toàn cục
@@ -105,13 +116,76 @@ def speechcue_sentence(b):
     return "The speaker speaks with " + ", ".join(parts) + "."
 
 
-NO_UTT_LINE = "No speech description is available for this utterance."
+LEVEL_VI = ["rất thấp", "thấp", "trung bình", "cao", "rất cao"]
+RATE_VI = ["rất chậm", "chậm", "vừa phải", "nhanh", "rất nhanh"]
+RANGE_EN = ["very narrow", "narrow", "moderate", "wide", "very wide"]
+RANGE_VI = ["rất hẹp", "hẹp", "vừa", "rộng", "rất rộng"]
+END_EN = ["falls sharply", "falls slightly", "stays level", "rises slightly", "rises sharply"]
+END_VI = ["hạ mạnh", "hạ nhẹ", "giữ ngang", "lên nhẹ", "lên mạnh"]
+HNR_EN = ["very breathy", "breathy", "moderately clear", "clear", "very clear"]
+HNR_VI = ["rất hơi (khàn)", "hơi khàn", "khá trong", "trong", "rất trong"]
+PAUSE_EN = ["very many", "many", "some", "few", "very few"]      # theo mức tỉ lệ hữu thanh: thấp = nhiều ngắt
+PAUSE_VI = ["rất nhiều", "nhiều", "một số", "ít", "rất ít"]
+
+
+def speechcue_sentence_vi(b):
+    parts = []
+    if b["u_f0_mean"] >= 0:
+        p = f"cao độ {LEVEL_VI[b['u_f0_mean']]}"
+        if b["u_f0_std"] >= 0:
+            p += f" với độ biến thiên {LEVEL_VI[b['u_f0_std']]}"
+        parts.append(p)
+    if b["u_int_mean"] >= 0:
+        v = f"âm lượng {LEVEL_VI[b['u_int_mean']]}"
+        if b["u_int_std"] >= 0:
+            v += f" với độ biến thiên {LEVEL_VI[b['u_int_std']]}"
+        parts.append(v)
+    if b["u_rate"] >= 0:
+        parts.append(f"tốc độ nói {RATE_VI[b['u_rate']]}")
+    if not parts:
+        return None
+    return "Người nói nói với " + ", ".join(parts) + "."
+
+
+def rich_sentence(b, lang):
+    """I2: câu thứ hai của mô tả, từ 4 đặc trưng mới (bỏ phần nào thiếu)."""
+    en = lang == "en"
+    parts = []
+    if b["u_f0_range"] >= 0:
+        parts.append((f"the pitch range is {RANGE_EN[b['u_f0_range']]}") if en else f"khoảng cao độ {RANGE_VI[b['u_f0_range']]}")
+    if b["u_f0_end"] >= 0:
+        parts.append((f"the pitch {END_EN[b['u_f0_end']]} at the end") if en else f"cao độ {END_VI[b['u_f0_end']]} ở cuối câu")
+    if b["u_hnr"] >= 0:
+        parts.append((f"the voice is {HNR_EN[b['u_hnr']]}") if en else f"giọng {HNR_VI[b['u_hnr']]}")
+    if b["u_voiced"] >= 0:
+        parts.append((f"there are {PAUSE_EN[b['u_voiced']]} pauses") if en else f"có {PAUSE_VI[b['u_voiced']]} chỗ ngắt")
+    if not parts:
+        return None
+    s_ = ", ".join(parts[:-1]) + (", and " if en else ", và ") + parts[-1] if len(parts) > 1 else parts[0]
+    return s_[0].upper() + s_[1:] + "."
+
+
+def describe(b):
+    base = speechcue_sentence(b) if args.lang == "en" else speechcue_sentence_vi(b)
+    if args.desc == "rich":
+        extra = rich_sentence(b, args.lang)
+        if base and extra:
+            return base + " " + extra
+        return base or extra
+    return base
+
+
+NO_UTT_LINE = ("No speech description is available for this utterance." if args.lang == "en"
+               else "Không có mô tả giọng nói cho câu này.")
+Q_PREFIX = "Please select the emotional label of " if args.lang == "en" else "Hãy chọn nhãn cảm xúc của "
 
 
 def build_prompt(ctx_lines, target_line, desc_lines):
     """build_prompt(mode='speechcue') của v3, bỏ các nhánh không dùng. Trả thêm vị trí ký tự để gộp token.
     --format desc_first: dòng mô tả lên trước hội thoại (tiêu đề không chứa lời) để token lời 'thấy' được giọng."""
     conv = "\n".join(list(ctx_lines) + [target_line])
+    if args.lang == "vi":
+        return build_prompt_vi(conv, target_line, desc_lines)
     s = "Now you are an expert in sentiment and emotional analysis.\n"
     if args.format == "desc_first":
         s += "Speech Descriptions of Speaker_0:\n"
@@ -133,6 +207,22 @@ def build_prompt(ctx_lines, target_line, desc_lines):
     s += (f"Please select the emotional label of {target_line} based on {basis}.\n"
           f"Please output ONLY ONE label from <{', '.join(LABELS)}>.\n"
           "Output the emotion label prediction in <answer> </answer> tags.")
+    return s, (d0, d1)
+
+
+def build_prompt_vi(conv, target_line, desc_lines):
+    """P2B TP-vi: cùng cấu trúc khuôn speechcue (mô tả sau hội thoại), câu chữ tiếng Việt; nhãn giữ tiếng Anh."""
+    s = "Bây giờ bạn là chuyên gia phân tích cảm xúc.\n"
+    s += ("Đoạn hội thoại dưới đây nằm giữa '### ###' và có thể có nhiều người nói.\n"
+          f"### {conv} ###\n")
+    s += f"Mô tả giọng nói của {target_line}:\n"
+    d0 = len(s)
+    s += "\n".join(desc_lines)
+    d1 = len(s)
+    s += "\n"
+    s += (f"{Q_PREFIX}{target_line} dựa trên ngữ cảnh và các đặc trưng âm học.\n"
+          f"Chỉ trả lời ĐÚNG MỘT nhãn trong <{', '.join(LABELS)}>.\n"
+          "Đặt nhãn dự đoán trong thẻ <answer> </answer>.")
     return s, (d0, d1)
 
 
@@ -223,7 +313,21 @@ def pass2(args_):
         fs = st(pf[m])
         mi = (itx >= s0) & (itx <= e0)
         iv = itv[mi]
-        return dict(uid=uid,
+        # I2: khoảng cao độ (p90 - p10, semitone); độ dốc cao độ ở 30% khung hữu thanh cuối (semitone/s);
+        # tỉ lệ khung hữu thanh trong khoảng nói (thấp = nhiều ngắt / vô thanh); HNR trung bình (dB, chỉ khung hữu thanh)
+        f_rng = float(np.percentile(fs, 90) - np.percentile(fs, 10)) if len(fs) >= 5 else np.nan
+        tv = pt[m]
+        k_end = max(3, int(round(0.3 * len(fs))))
+        f_end = float(np.polyfit(tv[-k_end:], fs[-k_end:], 1)[0]) if len(fs) >= 6 and np.ptp(tv[-k_end:]) > 0 else np.nan
+        in_span = (pt >= s0) & (pt <= e0)
+        f_voi = float(v[in_span].mean()) if in_span.sum() >= 2 else np.nan
+        try:
+            hv = snd.to_harmonicity_cc(time_step=0.01, minimum_pitch=floor).values[0]
+            hv = hv[hv > -199]
+            f_hnr = float(hv.mean()) if len(hv) else np.nan
+        except Exception:
+            f_hnr = np.nan
+        return dict(uid=uid, u_f0_range=f_rng, u_f0_end=f_end, u_voiced=f_voi, u_hnr=f_hnr,
                     u_f0_mean=fs.mean() if len(fs) else np.nan,
                     u_f0_std=fs.std() if len(fs) >= 2 else np.nan,
                     u_int_mean=iv.mean() if len(iv) else np.nan,
@@ -271,7 +375,7 @@ for d, err in r2:
 for e in errs[:10]:
     P("pass2 error", e)
 UF = pd.DataFrame(rows)
-P(f"pass2 ok {len(UF)} / {len(keep)}; NaN per feature: {UF[UFEATS].isna().sum().to_dict()}")
+P(f"pass2 ok {len(UF)} / {len(keep)}; NaN per feature: {UF[UFEATS + XFEATS].isna().sum().to_dict()}")
 UF = keep[["uid", "speaker_id", "group", "emotion", "accent", "fold", "text", "n_syl"]].merge(UF, on="uid", how="left")
 
 # ------------------------------------------------------------------ I3: pitch sau khi trừ khuôn thanh điệu (theo V1b)
@@ -287,6 +391,27 @@ def syllable_tone(s):
 
 
 if args.pitch == "tone_residual":
+    if args.syl_align:
+        _SA = pd.read_parquet(args.syl_align, columns=["uid", "syl", "s", "e"])
+        _SA = {u: list(zip(g.syl, g.s.astype(float), g.e.astype(float))) for u, g in _SA.groupby("uid")}
+        P(f"I3: mốc âm tiết từ {args.syl_align} ({len(_SA)} câu)")
+
+    def syl_spans(uid):
+        """[(âm tiết, đầu, cuối)]: từ bảng căn chỉnh (--syl_align) hoặc mốc từ PhoWhisper chia đều theo số âm tiết."""
+        if args.syl_align:
+            return [(w, a, b) for w, a, b in _SA.get(uid, []) if b > a and is_viet_syllable(w)]
+        out = []
+        for w in asr[uid]["words"]:
+            if w.get("s") is None or w.get("e") is None:
+                continue
+            parts = [p_ for p_ in str(w["w"]).split() if is_viet_syllable(p_)]
+            s0, e0 = float(w["s"]), float(w["e"])
+            if not parts or e0 <= s0:
+                continue
+            span = (e0 - s0) / len(parts)
+            out += [(p_, s0 + j * span, s0 + (j + 1) * span) for j, p_ in enumerate(parts)]
+        return out
+
     # 1) semitone so với trung vị F0 của người nói (mọi khung hữu thanh, không dùng nhãn)
     spk_med = {}
     for s, g in UF.groupby("speaker_id"):
@@ -298,22 +423,13 @@ if args.pitch == "tone_residual":
         if not isinstance(r.trk_f, np.ndarray) or not np.isfinite(spk_med.get(r.speaker_id, np.nan)):
             continue
         stv = np.where(r.trk_f > 0, 12 * np.log2(np.maximum(r.trk_f, 1e-6) / spk_med[r.speaker_id]), np.nan)
-        for w in asr[r.uid]["words"]:
-            if w.get("s") is None or w.get("e") is None:
-                continue
-            parts = [p for p in str(w["w"]).split() if is_viet_syllable(p)]
-            s0, e0 = float(w["s"]), float(w["e"])
-            if not parts or e0 <= s0:
-                continue
-            span = (e0 - s0) / len(parts)
-            for j, p in enumerate(parts):
-                a, b = s0 + j * span, s0 + (j + 1) * span
-                vals = []
-                for q in PTS:
-                    i = int(np.searchsorted(r.trk_t, a + q * (b - a)))
-                    win = stv[max(0, i - 1): i + 2]
-                    vals.append(np.nanmean(win) if np.isfinite(win).any() else np.nan)
-                syl.append((r.uid, r.fold, r.accent, syllable_tone(p), *vals))
+        for p, a, b in syl_spans(r.uid):
+            vals = []
+            for q in PTS:
+                i = int(np.searchsorted(r.trk_t, a + q * (b - a)))
+                win = stv[max(0, i - 1): i + 2]
+                vals.append(np.nanmean(win) if np.isfinite(win).any() else np.nan)
+            syl.append((r.uid, r.fold, r.accent, syllable_tone(p), *vals))
     SY = pd.DataFrame(syl, columns=["uid", "fold", "accent", "tone"] + [f"p{i}" for i in range(5)])
     pc = [f"p{i}" for i in range(5)]
     # 3) khuôn thanh = trung bình theo (vùng, thanh, điểm), học trên 4 fold còn lại (cross-fit, như V1b); thiếu thì (thanh, điểm)
@@ -351,21 +467,22 @@ UF = UF.drop(columns=[c for c in ("trk_t", "trk_f") if c in UF.columns])
 
 # ------------------------------------------------------------------ chuẩn hoá theo người nói + 5 mức (cell 9 của v3)
 s_n = UF.groupby("speaker_id").uid.transform("size")
-for f in UFEATS:
+for f in UFEATS + XFEATS:
     mu, sd = UF.groupby("speaker_id")[f].transform("mean"), UF.groupby("speaker_id")[f].transform("std")
     gm, gs = UF[f].mean(), UF[f].std()
     small = (s_n < MIN_SPK_UTTS) | sd.isna() | (sd == 0)
     UF[f + "_z"] = np.where(small, (UF[f] - gm) / gs, (UF[f] - mu) / sd)
-edges = {f: quantile_edges(UF[f + "_z"], K_BINS).tolist() for f in UFEATS}
-for f in UFEATS:
+edges = {f: quantile_edges(UF[f + "_z"], K_BINS).tolist() for f in UFEATS + XFEATS}
+for f in UFEATS + XFEATS:
     UF[f + "_b"] = to_bin(UF[f + "_z"], np.array(edges[f]))
-UF["desc"] = [speechcue_sentence({f: int(r[f + "_b"]) for f in UFEATS}) for _, r in UF.iterrows()]
+UF["desc"] = [describe({f: int(r[f + "_b"]) for f in UFEATS + XFEATS}) for _, r in UF.iterrows()]
+P(f"mô tả: lang={args.lang}, desc={args.desc}")
 P(f"speakers with >= {MIN_SPK_UTTS} clips (z theo người nói): {int((UF.groupby('speaker_id').size() >= MIN_SPK_UTTS).sum())}; "
   f"clips z toàn cục: {int((s_n < MIN_SPK_UTTS).sum())}")
 P("no description (all features NaN):", int(UF.desc.isna().sum()))
-P("bin counts:", {f: np.bincount(UF[f + '_b'][UF[f + '_b'] >= 0], minlength=5).tolist() for f in UFEATS})
+P("bin counts:", {f: np.bincount(UF[f + '_b'][UF[f + '_b'] >= 0], minlength=5).tolist() for f in UFEATS + XFEATS})
 P("mean z by emotion (kiểm chiều: angry/happy phải cao hơn sad về volume/pitch):\n" +
-  UF.groupby("emotion")[[f + "_z" for f in UFEATS]].mean().round(2).to_string())
+  UF.groupby("emotion")[[f + "_z" for f in UFEATS + XFEATS]].mean().round(2).to_string())
 # mốc ngoài LLM: logistic trên 5 đặc trưng (z và 5 mức), cùng 5 fold V1 -> L1 khuôn gốc cho 37,6 / 37,2
 try:
     from sklearn.linear_model import LogisticRegression
@@ -373,7 +490,9 @@ try:
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import OneHotEncoder, StandardScaler
     for name, cols, enc in [("z", [f + "_z" for f in UFEATS], StandardScaler()),
-                            ("5 mức", [f + "_b" for f in UFEATS], OneHotEncoder(handle_unknown="ignore"))]:
+                            ("5 mức", [f + "_b" for f in UFEATS], OneHotEncoder(handle_unknown="ignore")),
+                            ("z, 9 đặc trưng I2", [f + "_z" for f in UFEATS + XFEATS], StandardScaler()),
+                            ("5 mức, 9 đặc trưng I2", [f + "_b" for f in UFEATS + XFEATS], OneHotEncoder(handle_unknown="ignore"))]:
         X = np.nan_to_num(UF[cols].values.astype(float))
         pr = np.empty(len(UF), dtype=object)
         for f in range(5):
@@ -382,7 +501,7 @@ try:
                 m = make_pipeline(enc, LogisticRegression(max_iter=2000, class_weight="balanced")).fit(X[tr], UF.emotion.values[tr])
                 pr[te] = m.predict(X[te])
         okm = pr != None  # noqa: E711
-        P(f"mốc logistic trên 5 đặc trưng ({name}, pitch={args.pitch}): macro-F1 "
+        P(f"mốc logistic ngoài LLM ({name}, pitch={args.pitch}): macro-F1 "
           f"{100 * f1_score(UF.emotion.values[okm], pr[okm].astype(str), average='macro'):.1f}")
 except Exception as e:
     P("bỏ qua mốc logistic:", repr(e))
@@ -425,10 +544,10 @@ for _, r in UF.iterrows():
         prompt, (d0, d1) = build_prompt([], tl, [dline])
         t0 = prompt.index("### " + tl) + len('### Speaker_0:"')
         t1 = t0 + len(txt)
-        q0 = prompt.index("Please select the emotional label of " + tl) + len('Please select the emotional label of Speaker_0:"')
+        q0 = prompt.index(Q_PREFIX + tl) + len(Q_PREFIX + 'Speaker_0:"')
         q1 = q0 + len(txt)
         assert prompt[t0:t1] == txt and prompt[q0:q1] == txt and prompt[d0:d1] == dline and d1 < q0
-        ex.append(dict(uid=r.uid, cond=cond, fmt=args.format, labels=args.labels, pitch=args.pitch, prompt=prompt, text_c0=t0, text_c1=t1, text2_c0=q0, text2_c1=q1,
+        ex.append(dict(uid=r.uid, cond=cond, fmt=args.format, labels=args.labels, pitch=args.pitch, lang=args.lang, desc_kind=args.desc, prompt=prompt, text_c0=t0, text_c1=t1, text2_c0=q0, text2_c1=q1,
                        desc_c0=d0, desc_c1=d1,
                        has_text=cond != "P", has_desc=(cond != "T") and dline != NO_UTT_LINE,
                        gold=r.emotion, speaker_id=int(r.speaker_id), group=r.group, fold=int(r.fold), accent=r.accent))

@@ -1,0 +1,61 @@
+# Chạy notebook trên Kaggle: notebook nào, input gì, gửi lại gì
+
+Cập nhật 06/12/2026. File notebook nằm ở thư mục `notebooks/` của repo.
+
+## Cách làm chung cho mọi notebook
+
+1. Kaggle → **Create → New Notebook** → **File → Import Notebook** → chọn file `.ipynb` trong `notebooks/`.
+2. Cột phải → **Session options**:
+   - **Accelerator**: theo bảng dưới;
+   - **Internet: On**. Bắt buộc, vì notebook tự tải ViSEC, LLaMA-3 và wav2vec2 từ HuggingFace.
+3. **Add Input** theo bảng dưới:
+   - Dataset: tab *Datasets*, tìm `kaggle-upload-l1`. Ở tài khoản 2 và 3 thì vào mục *Shared with you*.
+   - Output của notebook khác: tab *Your Work → Notebooks*.
+4. Bấm thẳng **Save Version → Save & Run All (Commit)**. Không cần chạy tay từng cell.
+5. Chạy xong → mở version → tab **Output** → tải file zip ghi ở cột cuối → gửi Claude.
+
+Không cần Secrets hay HF token.
+
+## Bảng: notebook → input → gửi lại
+
+| Notebook | Accelerator | Input cần Add | Gửi lại |
+|---|---|---|---|
+| `align_ctc_visec_kaggle.ipynb` | GPU T4 (x1 là đủ) | dataset `kaggle-upload-l1` | `align_ctc.zip` |
+| `train_T_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_T_s7_results.zip` |
+| `train_TP_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TP_s7_results.zip` |
+| `train_TPI3_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TPI3_s7_results.zip` |
+| `train_TPvi_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TPvi_s42_results.zip` |
+| `train_TPvi_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TPvi_s7_results.zip` |
+| `train_TPI2_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TPI2_s42_results.zip` |
+| `train_TPI2_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TPI2_s7_results.zip` |
+| `train_TPinit_visec_kaggle.ipynb` (LoRA ít: train tiếp adapter của Thực) | **GPU T4 x2** | dataset `kaggle-upload-l1` (adapter `adapter_fold_5` có sẵn trong đó) | `p2_TPinit_s42_results.zip` |
+| `train_TPinit_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TPinit_s7_results.zip` |
+| `train_TPI3ctc_visec_kaggle.ipynb` ⚠️ | **GPU T4 x2** | dataset `kaggle-upload-l1` **+ output của notebook `align_ctc`** (cùng tài khoản) | `p2_TPI3ctc_s42_results.zip` |
+| `train_TPI3ctc_s7_visec_kaggle.ipynb` ⚠️ | **GPU T4 x2** | như trên | `p2_TPI3ctc_s7_results.zip` |
+
+⚠️ **Chỉ chạy `TPI3ctc` sau khi Claude đọc `align_ctc.zip` và báo căn chỉnh ĐẠT.** Notebook này cần output của `align_ctc`, nên chạy ở **cùng tài khoản** đã chạy `align_ctc` (tài khoản 3).
+
+**Trong dataset `kaggle-upload-l1`, notebook dùng:**
+- `asr_orig.jsonl` (lời);
+- `v1_folds.csv` (chia fold);
+- `adapter_fold_5/tokenizer/chat_template.jinja` (khuôn chat).
+
+Notebook **không** cần output của L1, P0 hay I3.
+
+## Chia việc đợt 2 (mỗi tài khoản chạy lần lượt)
+
+| Tài khoản | Thứ tự | Tổng thời gian khoảng |
+|---|---|---|
+| 1 | `train_T_s7` → `train_TPvi` → `train_TPvi_s7` → `train_TPinit_s7` | 12 giờ |
+| 2 | `train_TP_s7` → `train_TPI2` → `train_TPI2_s7` | 9 giờ |
+| 3 | `align_ctc` → `train_TPI3_s7` → `train_TPinit` → (nếu ALIGN đạt) `train_TPI3ctc` → `train_TPI3ctc_s7` | 7 giờ (+ 6 giờ) |
+
+## Khi có sự cố
+
+| Thấy gì | Làm gì |
+|---|---|
+| `DỪNG: cần Accelerator = GPU T4 x2` | Đổi Accelerator sang GPU T4 x2 |
+| `DỪNG: không thấy ... trong /kaggle/input` | Chưa Add Input dataset (hoặc output `align_ctc`, với TPI3ctc) |
+| Lỗi tải HuggingFace | Kiểm tra Internet: On |
+| Cuối log có `CHƯA ĐỦ FOLD` | Chạy version mới của chính notebook đó, **Add Input = output version trước**. Các fold đã xong được bỏ qua |
+| Version báo ERROR | Tải log (tab Logs) gửi Claude |

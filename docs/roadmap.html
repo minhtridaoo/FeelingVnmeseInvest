@@ -141,8 +141,8 @@
       <div class="card now"><h3><span class="code">I3</span>Pitch trừ khuôn thanh <span class="badge b-ok">chỉ ngoài LLM</span></h3>
         <p>Bỏ phần F0 do thanh, giữ ngữ điệu. Dự đoán: hiệu nhỏ (≤ 1 điểm).</p>
         <p class="res">I3-c (logistic) +1,10 đạt; I3-a −0,07, I3-b +1,71 (CI chứa 0) không đạt → 5 mức chữ không chở được. Dùng mốc PhoWhisper (xem A2).</p></div>
-      <div class="card now"><h3><span class="code">A2</span>Căn chỉnh MFA <span class="badge b-no">mới · cần làm</span></h3>
-        <p>Mốc PhoWhisper: thanh chỉ giải thích 0,7% độ dốc F0 âm tiết → căn chỉnh hỏng. Cần MFA trước mọi đặc trưng mức âm tiết.</p></div>
+      <div class="card now"><h3><span class="code">A2</span>Căn chỉnh âm tiết (CTC) <span class="badge b-run">sẵn sàng chạy</span></h3>
+        <p>Mốc PhoWhisper: thanh chỉ giải thích 0,7% độ dốc F0 âm tiết. CTC wav2vec2 tiếng Việt (8 câu thử): 28%. Ngưỡng khoá trước: 10%.</p></div>
       <div class="gate"><b>Quyết định:</b> đọc P0 + I1 + I3 theo PREREG → chọn khuôn đầu vào tốt nhất, và có cần LoRA hay không.</div>
     </div>
 
@@ -154,7 +154,8 @@
         <p class="res">Macro-F1: Text 35,2 → SpeechCue 41,0. <b>Giọng giúp, vững</b> (+5,8; bỏ speaker 0 +3,2). WF1 +7,0 so với IEMOCAP +1,5.</p></div>
       <div class="card next"><h3><span class="code">C</span>Của mình: đã trừ thanh</h3>
         <p>SpeechCue trừ thanh (I3/I3-MFA) · mô tả theo âm tiết thô và đã trừ thanh (MFA) · InstructERC.</p>
-        <p class="res">TPI3 (trừ thanh mức câu) 41,7: <b>không khác</b> TP (+0,7, CI chứa 0). Tiếp: prompt tiếng Việt, I2 mô tả mịn, theo âm tiết (MFA).</p></div>
+        <p class="res">TPI3 (trừ thanh mức câu) 41,7: <b>không khác</b> TP (+0,7, CI chứa 0).</p>
+        <p class="res"><b>Đợt 2 (sẵn sàng):</b> seed 7 · TP-vi (prompt tiếng Việt) · I2 (9 đặc trưng) · I3-CTC nếu căn chỉnh đạt.</p></div>
       <div class="gate"><b>Quyết định:</b> giọng có giúp tiếng Việt khi đã train không (RQ1)? Bản trừ thanh có hơn không (RQ2)? Không hơn → phương án lùi "benchmark + phân tích".</div>
     </div>
 

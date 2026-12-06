@@ -65,11 +65,11 @@ Câu chuyện bản 04/12, giữ làm khung:
 |---|---|---|
 | C1: làm phẳng F0 phá lời tiếng Việt theo thanh điệu | V2 (mạnh) | Đối chứng PSOLA giữ F0; đối chứng tiếng Anh; lời chuẩn thay cho ASR (VLSP?) |
 | C2: LLM dùng mô tả giọng, nhưng mô tả là nút thắt | L1 (H1, H3; P ≈ 5 đặc trưng); **P0a: LLM không hơn ghép thẳng (+1,18 @L32)** | **P0d không đứng vững** (bỏ speaker 0: CI > 0 ở 1/3 layer) → ghi "phụ thuộc speaker 0"; nhiều adapter/seed |
-| C3: sửa đầu vào giúp | **05/12 (zero-shot):** I1 không giúp (−0,44); I3 giúp ở ngoài LLM (I3-c +1,10) nhưng không giúp trong LLM (I3-a −0,07) | I2; I3 khi đã train (P2-c); I3-MFA |
-| C4: LoRA ít đủ dùng | **P0b KHÔNG ĐẠT:** hiệu chỉnh lấp 56%, còn +2,49 → có lý do để train thật | P2 (mốc: 42,3 hiệu chỉnh, 44,8 đầu đọc tuyến tính) |
+| C3: sửa đầu vào giúp | **05/12 (zero-shot):** I1 không giúp (−0,44); I3 giúp ở ngoài LLM (I3-c +1,10) nhưng không giúp trong LLM (I3-a −0,07) | **06/12:** P2-c (I3 khi đã train) không khác; đợt 2 = I2 (9 đặc trưng), TP-vi, I3-CTC (PREREG_P2B) |
+| C4: LoRA ít đủ dùng (train tiếp adapter của Thực = TPinit, PREREG_P2C) | **P0b KHÔNG ĐẠT:** hiệu chỉnh lấp 56%, còn +2,49 → có lý do để train thật | P2 (mốc: 42,3 hiệu chỉnh, 44,8 đầu đọc tuyến tính) |
 | C5: khác biệt do tiếng Việt chứ không do chuyển miền | Mốc IEMOCAP của Thực (4 phương pháp × 5 fold, cùng công thức) | P3 (L1 trên IEMOCAP); thêm một bộ tiếng Việt thứ hai |
 | **C0: benchmark train trên ViSEC** (bảng chính) | **06/12 (seed 42):** T 35,2 · TP 41,0 · TPI3 41,7 macro-F1; giọng giúp vững (P2-a +5,8; bỏ speaker 0 +3,2); trừ thanh mức câu không khác (P2-c) | Chạy trên 3 tài khoản Kaggle; seed 7; notebook v3 của Thực để khớp lịch lr |
-| **C6: căn chỉnh âm tiết đủ tốt** cho đặc trưng mức âm tiết | **05/12: mốc PhoWhisper cho R²(thanh) của độ dốc F0 = 0,007, tức không đủ** | MFA tiếng Việt (PREREG_ALIGN) |
+| **C6: căn chỉnh âm tiết đủ tốt** cho đặc trưng mức âm tiết | 05/12: mốc PhoWhisper R²(thanh) độ dốc = 0,007, không đủ. **06/12: CTC wav2vec2, 8 câu local 0,28** | Chạy toàn bộ theo PREREG_ALIGN (ngưỡng 0,10) |
 
 ## 3. Các mốc
 

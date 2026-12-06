@@ -2,7 +2,11 @@
   train_T_visec_kaggle.ipynb     Text-SFT (R1)              -> tài khoản 1
   train_TP_visec_kaggle.ipynb    SpeechCue (R2)             -> tài khoản 2
   train_TPI3_visec_kaggle.ipynb  SpeechCue đã trừ thanh (I3) -> tài khoản 3
-Chạy: python make_notebook_train.py [--seed 7] [T TP TPI3]   (mặc định seed 42, cả 3 run; seed khác 42 -> tên file có _s{seed})
+  train_TPvi_visec_kaggle.ipynb  SpeechCue, prompt + mô tả tiếng Việt (P2B)  -> tài khoản 1
+  train_TPI2_visec_kaggle.ipynb  SpeechCue + mô tả mịn 9 đặc trưng (P2B)     -> tài khoản 2
+  train_TPinit_visec_kaggle.ipynb   "LoRA ít": train TIẾP adapter IEMOCAP fold_5 của Thực trên ViSEC (P2C)
+  train_TPI3ctc_visec_kaggle.ipynb  I3 trên mốc âm tiết CTC (P2B-f; CHỈ khi PREREG_ALIGN đạt; input = output notebook align)
+Chạy: python make_notebook_train.py [--seed 7] [T TP TPI3 TPvi TPI2]   (mặc định seed 42, cả 5 run; seed khác 42 -> tên file có _s{seed})
 
 Quy tắc khoá trước: docs/layers/PREREG_P2.md. Mỗi notebook: 5 fold V1, GPU0 chạy fold 0,2,4 và GPU1 chạy fold 1,3 (tuần tự trên
 mỗi GPU). Có canh giờ: không bắt đầu fold mới nếu có thể vượt 11 giờ. Fold nào chưa xong thì chạy lại version sau: thêm output
@@ -20,6 +24,14 @@ RUNS = {
     "TP": dict(title="SpeechCue (R2): lời + mô tả giọng 5 mức", train_cond="TP", eval_conds="T,TP,TPs", pitch="raw", account="2"),
     "TPI3": dict(title="SpeechCue đã trừ thanh (I3): pitch sau khi trừ khuôn thanh điệu", train_cond="TP",
                  eval_conds="T,TP,TPs", pitch="tone_residual", account="3"),
+    "TPvi": dict(title="SpeechCue, prompt + mô tả giọng tiếng Việt (P2B-a)", train_cond="TP", eval_conds="T,TP,TPs", pitch="raw",
+                 account="1", bextra="--lang vi", prereg="PREREG_P2B"),
+    "TPI2": dict(title="SpeechCue + mô tả mịn: 9 đặc trưng (P2B-c)", train_cond="TP", eval_conds="T,TP,TPs", pitch="raw",
+                 account="2", bextra="--desc rich", prereg="PREREG_P2B"),
+    "TPinit": dict(title="LoRA ít: train tiếp adapter SpeechCueLLM (IEMOCAP fold_5) của Thực trên ViSEC (P2C)", train_cond="TP",
+                   eval_conds="T,TP,TPs", pitch="raw", account="3", init=True, prereg="PREREG_P2C"),
+    "TPI3ctc": dict(title="SpeechCue đã trừ thanh, mốc âm tiết CTC (P2B-f, chỉ chạy khi ALIGN đạt)", train_cond="TP",
+                    eval_conds="T,TP,TPs", pitch="tone_residual", account="3", bextra="--syl_align AUTO", prereg="PREREG_ALIGN"),
 }
 
 
@@ -42,7 +54,7 @@ def build(run, seed):
         md(f"""
 # P2 — Train LoRA trên ViSEC: **{run}**, seed {seed} — {R['title']} (Kaggle GPU T4 x2)
 
-Quy tắc quyết định khoá trước: `docs/layers/PREREG_P2.md`. Dự kiến chạy ở **tài khoản Kaggle {R['account']}**; 3 notebook (T, TP, TPI3) chạy song song trên 3 tài khoản.
+Quy tắc quyết định khoá trước: `docs/layers/{R.get('prereg', 'PREREG_P2')}.md`. Dự kiến chạy ở **tài khoản Kaggle {R['account']}**.
 
 **Cài đặt:**
 - Accelerator: **GPU T4 x2**
@@ -71,11 +83,13 @@ Quy tắc quyết định khoá trước: `docs/layers/PREREG_P2.md`. Dự kiế
 # 0. Cấu hình (không sửa nếu không có lý do; mọi thay đổi phải ghi vào WORKLOG)
 RUN = %r
 TRAIN_COND, EVAL_CONDS, PITCH = %r, %r, %r
+BEXTRA = %r   # tham số builder thêm: '--lang vi' (TPvi), '--desc rich' (TPI2)
+INIT = %r     # True = train tiếp adapter của Thực (TPinit, P2C); False = LoRA mới
 SEED = %d
 GPU_FOLDS = {0: [0, 2, 4], 1: [1, 3]}
 BUDGET_H = 11.0          # Kaggle cắt ở 12 giờ; chừa 1 giờ để gộp + đóng gói
 import time; T_NB = time.time()
-""" % (run, R["train_cond"], R["eval_conds"], R["pitch"], seed)),
+""" % (run, R["train_cond"], R["eval_conds"], R["pitch"], R.get("bextra", ""), R.get("init", False), seed)),
         code("""
 # 1. Thư viện + kiểm GPU
 !pip -q install -U "peft>=0.17" bitsandbytes accelerate praat-parselmouth soundfile
@@ -103,6 +117,13 @@ ASR_P, FOLDS_P = one('asr_orig.jsonl'), one('v1_folds.csv')
 TMPL = sorted(glob.glob('/kaggle/input/**/tokenizer/chat_template.jinja', recursive=True), key=lambda p: ('fold_5' not in p, p))
 assert TMPL, 'DỪNG: không thấy chat_template.jinja (adapter_fold_5/tokenizer) của Thực'
 TMPL = TMPL[0]
+ADAPTER_P = sorted([os.path.dirname(p) for p in glob.glob('/kaggle/input/**/adapter_config.json', recursive=True)],
+                   key=lambda p: ('fold_5' not in p, p))
+INIT_ARG = ''
+if INIT:
+    assert ADAPTER_P and 'fold_5' in ADAPTER_P[0], 'DỪNG: không thấy adapter_fold_5 của Thực trong input'
+    INIT_ARG = f'--init_adapter "{ADAPTER_P[0]}"'
+    print('TRAIN TIẾP từ adapter:', ADAPTER_P[0])
 RUN_DIR = f'/kaggle/working/runs/{RUN}_s{SEED}'
 os.makedirs(RUN_DIR, exist_ok=True)
 for d in glob.glob(f'/kaggle/input/**/runs/{RUN}_s{SEED}/fold*/DONE.json', recursive=True):
@@ -119,21 +140,34 @@ print('base model cached')
         wf(SRC / "train" / "aggregate.py"),
         code("""
 # 4. Dựng prompt 4 nhãn ViSEC + KIỂM HỢP LỆ
-!cd /kaggle/working && python l1_build_inputs.py --parquet data/visec_hf_mirror.parquet --asr "$ASR_P" --folds "$FOLDS_P" --out tr_inputs --nproc 4 --labels visec4 --pitch $PITCH 2>&1 | grep -E "I3:|logistic|pass2 ok|examples:|clips used|rror" | tail -12
+if '--syl_align AUTO' in BEXTRA:   # TPI3ctc: cần output notebook align_ctc làm input
+    BEXTRA = BEXTRA.replace('AUTO', one('syllables_ctc.parquet')); print('mốc âm tiết:', BEXTRA)
+!cd /kaggle/working && python l1_build_inputs.py --parquet data/visec_hf_mirror.parquet --asr "$ASR_P" --folds "$FOLDS_P" --out tr_inputs --nproc 4 --labels visec4 --pitch $PITCH $BEXTRA 2>&1 | grep -E "I3:|logistic|pass2 ok|examples:|clips used|mô tả:|rror" | tail -14
 import pandas as pd
 EX = pd.read_parquet('/kaggle/working/tr_inputs/examples.parquet')
 assert EX.uid.nunique() >= 4900, f'DỪNG: chỉ có {EX.uid.nunique()} câu'
 assert set(EX.gold) == {'happy', 'sad', 'neutral', 'angry'} and (EX.labels == 'visec4').all() and (EX.pitch == PITCH).all()
 assert EX.prompt.str.contains('<happy, sad, neutral, angry>').all() and not EX.prompt.str.contains('excited').any()
 print(EX[EX.cond == 'T'].groupby('fold').gold.value_counts().unstack())
+if '--lang vi' in BEXTRA:
+    assert (EX.lang == 'vi').all() and not EX.prompt.str.contains('Please select|Speech Descriptions').any(), 'DỪNG: prompt còn câu tiếng Anh'
+if '--desc rich' in BEXTRA:
+    pr = pd.read_csv('/kaggle/working/tr_inputs/prosody.csv', encoding='utf-8-sig')
+    nan = pr[['u_f0_range', 'u_f0_end', 'u_voiced', 'u_hnr']].isna().mean()
+    print('NaN đặc trưng I2:', nan.round(3).to_dict()); assert (nan <= 0.05).all(), 'DỪNG: đặc trưng I2 thiếu > 5%'
+    assert (EX.desc_kind == 'rich').all()
+print(EX[EX.cond == 'TP'].prompt.iloc[0])
 print('INPUTS OK')
 """),
         code("""
 # 5. CHẠY THỬ: 3 bước train + chấm 16 câu (GPU0). Lỗi ở đây = dừng trước khi tốn giờ GPU
-!cd /kaggle/working && rm -rf runs_smoke && CUDA_VISIBLE_DEVICES=0 python sft_lora.py --inputs tr_inputs --out runs_smoke --train_cond $TRAIN_COND --eval_conds $EVAL_CONDS --test_fold 1 --chat_template "$TMPL" --seed $SEED --max_steps 3 --limit_eval 16 --no_val_eval --no_save_adapter --gen_check 4 --log_every 1 2>&1 | grep -v -i warn | tail -25
+!cd /kaggle/working && rm -rf runs_smoke && CUDA_VISIBLE_DEVICES=0 python sft_lora.py --inputs tr_inputs --out runs_smoke --train_cond $TRAIN_COND --eval_conds $EVAL_CONDS --test_fold 1 --chat_template "$TMPL" $INIT_ARG --seed $SEED --max_steps 3 --limit_eval 16 --no_val_eval --no_save_adapter --gen_check 4 --log_every 1 2>&1 | grep -v -i warn | tail -25
 s = json.load(open('/kaggle/working/runs_smoke/fold1/metrics.json'))
 print(json.dumps(s['info'], ensure_ascii=False)[:600])
 assert s['info']['sec_per_step'] > 0 and all(v['n'] == 16 for v in s['results'].values()), 'DỪNG: chạy thử hỏng'
+if INIT:
+    c = s['info'].get('init_adapter_cfg') or {}
+    assert c.get('r') == 16 and c.get('lora_alpha') == 32, f'DỪNG: adapter Thực chưa được nạp đúng: {c}'
 print(f"SMOKE OK — {s['info']['sec_per_step']:.1f} s/bước, GPU {s['info']['gpu_gib']:.1f} GiB")
 """),
         code("""
@@ -151,7 +185,7 @@ def worker(gpu, folds):
         t = time.time()
         cmd = (f'cd /kaggle/working && CUDA_VISIBLE_DEVICES={gpu} PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True '
                f'python sft_lora.py --inputs tr_inputs --out runs/{RUN}_s{SEED} --train_cond {TRAIN_COND} --eval_conds {EVAL_CONDS} '
-               f'--test_fold {k} --chat_template "{TMPL}" --seed {SEED} --gen_check 16 --log_every 10 '
+               f'--test_fold {k} --chat_template "{TMPL}" {INIT_ARG} --seed {SEED} --gen_check 16 --log_every 10 '
                f'> runs/{RUN}_s{SEED}_fold{k}.log 2>&1')
         rc = subprocess.run(cmd, shell=True).returncode
         last = time.time() - t
@@ -202,5 +236,5 @@ if "--seed" in argv:
     i = argv.index("--seed")
     SEED_ARG = int(argv[i + 1])
     argv = argv[:i] + argv[i + 2:]
-for r in (argv or RUNS):
+for r in (argv or [k for k in RUNS if k != "TPI3ctc"]):  # TPI3ctc: chỉ dựng khi gọi tên (sau khi ALIGN đạt)
     build(r, SEED_ARG)

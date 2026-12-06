@@ -1,6 +1,64 @@
 # HANDOFF — FeelingVnmeseInvest
 
-## ▶ TRẠNG THÁI HIỆN TẠI — 06/12/2026 tối (P2 seed 42 xong: giọng giúp, trừ thanh không khác)
+## ▶ TRẠNG THÁI HIỆN TẠI — 06/12/2026 khuya (đã có code + notebook cho đợt 2: seed 7, TP-vi, I2, căn chỉnh CTC)
+
+**Đọc trước:**
+- `docs/layers/PREREG_P2B.md` (TP-vi, I2, P2B-f).
+- `docs/layers/PREREG_ALIGN.md` (căn chỉnh âm tiết CTC).
+- `docs/DINH_HUONG_PAPER_2026-12-05.md` mục 9.
+
+**Mới nhất (07/12 rạng sáng): "LoRA ít" theo hướng của Thực = TPinit (`docs/layers/PREREG_P2C.md`).**
+- Train tiếp adapter IEMOCAP fold_5 của Thực trên ViSEC, mọi thứ khác giống run TP.
+- Notebook: `train_TPinit[_s7]`. Đã thêm vào runbook: tài khoản 3 chạy `TPinit`, tài khoản 1 chạy `TPinit_s7`.
+- Kiểm local: train tiếp từ adapter tí hon chạy được; adapter fp16 được nâng lên fp32. Adapter thật của Thực lưu ở F32, 448 tensor (32 layer × 7 module × A/B).
+
+**Trả lời câu hỏi của Trí (06/12):**
+- L1/P0/I1/I3 **đúng** hướng "giữ nguyên adapter + lưu layer đầu/giữa/cuối" (11 layer, adapter chỉ chạy suy luận).
+- P2 là LoRA mới, **không** lưu layer: đây là baseline cho bài Scopus, thêm vào chứ không thay hướng của Thực.
+- Bước "LoRA ít" của Thực trước đó chưa làm; giờ là TPinit.
+- Còn mở: (a) mổ layer trên adapter đã train trên ViSEC.
+
+**Đã làm (06/12 khuya):**
+- **Builder** `l1_build_inputs.py`:
+  - `--lang vi`: hướng dẫn + mô tả giọng tiếng Việt, nhãn giữ tiếng Anh.
+  - `--desc rich`: thêm khoảng cao độ, hướng cao độ cuối câu, HNR, mức ngắt nghỉ.
+  - `--syl_align`: I3 dùng mốc âm tiết CTC.
+  - Builder luôn tính 9 đặc trưng và log mốc logistic 5 so với 9.
+  - **Bản mặc định ra examples y hệt bản cũ** (đã kiểm), nên seed 7 vẫn so được với seed 42.
+- **`src/visec/v1d_ctc_align.py`**: wav2vec2 CTC tiếng Việt + Viterbi tự viết (numpy) → `syllables_ctc.parquet`. **`v1c` nhận nhiều bảng** để so trên cùng tập câu.
+- **`src/train/feat_baseline.py`**: P2B-e (logistic 9 so với 5 đặc trưng, có CI).
+- Thử local, **8 câu, chỉ để kiểm code**: R²(thanh) của độ dốc F0 âm tiết là CTC 0,28, PhoWhisper −0,05. Độ dốc trung bình: sắc +2,6, huyền −4,2, nặng −3,2. Đã ghi rõ trong PREREG_ALIGN.
+- **Notebook:** `train_{T,TP,TPI3,TPvi,TPI2}[_s7]`, `train_TPI3ctc[_s7]` (có điều kiện), `align_ctc_visec_kaggle.ipynb`. Tất cả hợp lệ cú pháp.
+
+**Việc của Trí:**
+1. Commit + push (lệnh ở cuối).
+2. **Chạy đợt 2 trên 3 tài khoản.** Notebook nào cần input gì, accelerator nào, gửi lại zip nào: xem **`docs/KAGGLE_RUNBOOK.md`**.
+
+| Tài khoản | Chạy lần lượt (mỗi cái khoảng 3 giờ, trừ align) | Gửi lại |
+|---|---|---|
+| **1** | `train_T_s7` → `train_TPvi` → `train_TPvi_s7` | `p2_T_s7_results.zip`, `p2_TPvi_s42_results.zip`, `p2_TPvi_s7_results.zip` |
+| **2** | `train_TP_s7` → `train_TPI2` → `train_TPI2_s7` | `p2_TP_s7_…`, `p2_TPI2_s42_…`, `p2_TPI2_s7_…` |
+| **3** | `align_ctc` (GPU T4 x1, khoảng 30 phút) → `train_TPI3_s7` | `align_ctc.zip`, `p2_TPI3_s7_…` |
+
+- Input của mọi notebook: dataset `kaggle-upload-l1`. Notebook `align_ctc` chỉ cần dataset này.
+- `train_TPI3ctc` (+ `_s7`) **chỉ chạy khi Claude báo ALIGN đạt**. Notebook này cần thêm input là output của notebook `align_ctc`.
+
+3. Hỏi Thực: số IEMOCAP lấy bằng sinh chữ hay chấm điểm. Hỏi cô: chốt Interspeech; đồng ý TP-vi, I2.
+
+**Việc tiếp của Claude (khi có zip):**
+1. `align_ctc.zip`: so với PhoWhisper bằng `v1c --syllables`, đọc theo PREREG_ALIGN → báo có chạy TPI3ctc không.
+2. Seed 7: gộp 2 seed (`aggregate.py --runs X_s42+X_s7 --pred_col pred_greedy`) → **kết luận cuối P2**.
+3. TPvi, TPI2: đọc P2B-a..e (P2B-e: `feat_baseline.py --prosody` trên prosody.csv của TPI2).
+4. Nháp bài 4 trang.
+
+**Lệnh commit + push** (chạy trong `đề tài 3\`):
+```
+git add -A
+git commit -m "Round 2: Vietnamese prompt (TPvi), rich descriptions (I2), CTC syllable alignment (v1d), PREREG_P2B/ALIGN, notebooks"
+git push
+```
+
+## ▷ TRẠNG THÁI TRƯỚC ĐÓ — 06/12/2026 tối (P2 seed 42 xong: giọng giúp, trừ thanh không khác)
 
 **Đọc trước:** `docs/layers/KET_QUA_P2_2026-12-06.md`; hướng tiếp ở `docs/DINH_HUONG_PAPER_2026-12-05.md` **mục 9**.
 

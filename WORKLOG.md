@@ -184,3 +184,58 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
   - Kiểm local bằng tiny model + gộp 2 seed. 6 notebook hợp lệ cú pháp.
 - **Bẫy khi test:** trong Git Bash, đường dẫn `/d/...` đứng sau dấu `+` trong một tham số không được đổi sang dạng Windows. Dùng `D:/...` khi gộp seed ở máy.
 - Kết quả ở `results/P2/`; đọc kết quả ở `docs/layers/KET_QUA_P2_2026-12-06.md`; hướng tiếp ở DINH_HUONG mục 9.
+
+## 2026-12-06 khuya — Đợt 2: TP-vi, I2, căn chỉnh âm tiết CTC (code + PREREG + notebook)
+
+**Trạng thái:** `EXECUTED` (code, kiểm local, PREREG_P2B, PREREG_ALIGN, notebook); `PENDING` (chạy trên Kaggle).
+
+- **Builder:**
+  - `--lang vi`: khuôn speechcue bằng tiếng Việt, mô tả tiếng Việt ("Người nói nói với cao độ …"), câu không có mô tả là "Không có mô tả giọng nói cho câu này.". Nhãn giữ `<happy, sad, neutral, angry>`.
+  - `--desc rich`: thêm câu từ 4 đặc trưng mới: khoảng cao độ p90 − p10; độ dốc ở 30% khung hữu thanh cuối; tỉ lệ khung hữu thanh; HNR (cc). Chuẩn hoá như cũ.
+  - `--syl_align`: hàm `syl_spans` dùng chung cho mốc PhoWhisper và mốc CTC.
+  - Kiểm: bản mặc định ra examples **y hệt** `t_tr_inputs` cũ (`equals` = True). 4 biến thể dựng được 40 câu. `sft_lora` chạy được trên bản vi + rich (prompt trung vị 216 token).
+- **I2, lý do chọn:** P0a + I3-c cho thấy chia mịn chính 5 đặc trưng gần như không thêm thông tin (37,6 so với 37,2). Vậy I2 thêm *chiều mới*, không thêm mức.
+- **`v1d_ctc_align.py`:**
+  - `nguyenvulebinh/wav2vec2-base-vietnamese-250h` (vocab 112, blank = `<pad>`, delim `|`; CC-BY-NC-SA).
+  - Viterbi CTC chuẩn bằng numpy (lỗi đầu: tràn `int8` khi backtrack, đã sửa bằng `int()`).
+  - 8 câu local: phủ vocab 100%, 0 câu lỗi, âm tiết trung vị 0,10 s (CTC chỉ bắt phần lõi), 92% âm tiết có ≥ 3 điểm hữu thanh.
+  - V1c trên 8 câu: R²(thanh) độ dốc CTC 0,283, PhoWhisper −0,052. I3 với mốc CTC: R² khuôn thanh 0,276, PhoWhisper −0,038. **Chỉ là kiểm code**; ngưỡng ALIGN (≥ 0,10 + dấu sắc/huyền/nặng) đặt theo lý thuyết.
+- **`feat_baseline.py`** (P2B-e) và **`v1c --syllables a b`** (so trên câu chung).
+- **PREREG_P2B:**
+  - P2B-a TPvi − TP; P2B-c TPI2 − TP (chính); P2B-e 9 so với 5 ngoài LLM; P2B-f TPI3ctc (có điều kiện).
+  - Ghi rõ là thí nghiệm theo sau, thêm sau khi xem P2.
+- **PREREG_ALIGN:** ALIGN-a R²(thanh) độ dốc ≥ 0,10; ALIGN-b sắc > 0, huyền < 0, nặng < 0. Không đạt thì thử `wav2vec2-large-vi-vlsp2020` một lần, rồi mới tới MFA.
+- **Notebook:**
+  - `make_notebook_train.py` thêm run TPvi, TPI2, TPI3ctc (`BEXTRA`; TPI3ctc tự tìm `syllables_ctc.parquet`, chỉ dựng khi gọi tên).
+  - `make_notebook_align.py` → `align_ctc_visec_kaggle.ipynb`.
+  - 15 notebook mới/cập nhật đều hợp lệ cú pháp.
+- **Chia việc đợt 2:**
+
+| Tài khoản | Chạy lần lượt (mỗi cái khoảng 3 giờ, trừ align) | Gửi lại |
+|---|---|---|
+| **1** | `train_T_s7` → `train_TPvi` → `train_TPvi_s7` | `p2_T_s7_results.zip`, `p2_TPvi_s42_results.zip`, `p2_TPvi_s7_results.zip` |
+| **2** | `train_TP_s7` → `train_TPI2` → `train_TPI2_s7` | `p2_TP_s7_…`, `p2_TPI2_s42_…`, `p2_TPI2_s7_…` |
+| **3** | `align_ctc` (GPU T4 x1, khoảng 30 phút) → `train_TPI3_s7` | `align_ctc.zip`, `p2_TPI3_s7_…` |
+
+- Input của mọi notebook: dataset `kaggle-upload-l1`. Notebook `align_ctc` chỉ cần dataset này.
+- `train_TPI3ctc` (+ `_s7`) **chỉ chạy khi Claude báo ALIGN đạt**. Notebook này cần thêm input là output của notebook `align_ctc`.
+
+## 2026-12-07 rạng sáng — Kiểm lại hướng của Thực; thêm "LoRA ít" = TPinit (P2C)
+
+**Trạng thái:** `EXECUTED` (trả lời, code, PREREG_P2C, notebook); `PENDING` (chạy).
+
+- **Trí hỏi có làm đúng "lưu layer đầu/giữa/cuối + giữ nguyên adapter để chạy tiếng Việt" không. Đã kiểm code + kết quả:**
+  - L1 dùng adapter fold_5 ở chế độ `eval()` + `inference_mode`, không train.
+  - Lưu layer 0, 2, 4, 8, 12, 16, 20, 24, 28, 31, 32; cả adapter và base; T/TP/TPs/P (`results/L1/report.txt`).
+  - P0, I1, I3 dùng cùng adapter.
+  - **P2 khác hướng:** LoRA mới, không lưu layer. Lẽ ra phải báo rõ từ lúc làm.
+  - Bước "LoRA ít" của Thực chưa làm.
+- **P2C / TPinit:**
+  - `sft_lora.py --init_adapter`: nâng tham số train lên fp32 nếu adapter lưu ở fp16/bf16; ghi `init_adapter_cfg` vào DONE.json; xoá bản sao `_init_adapter` sau khi nạp.
+  - Kiểm local: tiny adapter (fp32 và fp16) chạy được, DONE.json có cấu hình. Adapter thật của Thực: F32, 448 tensor, peft 0.21.2.
+  - `make_notebook_train.py`: run `TPinit` (`INIT=True`, tự tìm `adapter_fold_5` trong dataset, smoke DỪNG nếu r/α không phải 16/32). 14 notebook train hợp lệ cú pháp.
+  - `PREREG_P2C.md`:
+    - P2C-a `TPinit:TP − TP:TP` (chính); P2C-b voice; P2C-c so với zero-shot; P2C-d hiệu của hiệu;
+    - kiểm hợp lệ: loss bước đầu của TPinit phải thấp hơn của TP.
+  - Runbook: tài khoản 3 + `TPinit`, tài khoản 1 + `TPinit_s7`.
+- **Còn mở:** (a) mổ layer trên adapter P2/TPinit (L1 trên adapter đã train), để so trước và sau khi học tiếng Việt.

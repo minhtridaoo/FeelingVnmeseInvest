@@ -36,6 +36,8 @@ Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [
 - Trừ thanh ở mức câu không khác (+0,7, CI chứa 0).
 - Nhãn `sad` của LLaMA-3 (`>s`) làm greedy lệch: F1 của `sad` tụt khoảng 20 điểm.
 
+**Đợt 2 (06/12, sẵn sàng chạy):** seed 7; prompt tiếng Việt (TP-vi); mô tả mịn 9 đặc trưng (I2); căn chỉnh âm tiết bằng CTC (`v1d`), rồi I3-CTC. Quy tắc ở `docs/layers/PREREG_P2B.md` và `PREREG_ALIGN.md`.
+
 **Kết quả P0 + I1 + I3 (05/12, đủ):** [`docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`](docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md)
 - LLM chưa tích hợp giọng hơn phép ghép thẳng (P0a).
 - Hiệu giọng không vững khi bỏ speaker 0 (P0d).
@@ -49,7 +51,7 @@ Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [
 |---|---|
 | `src/visec/` | V0 kiểm dữ liệu, V1a ASR PhoWhisper, V1b thanh điệu–F0 (G1), V2 làm phẳng F0 → ASR (G2) |
 | `src/layers/` | L1: dựng prompt + đặc trưng Praat (`--format desc_first` = I1, `--pitch tone_residual` = I3), dump hidden, probe. P0: `p0_checks.py` (cũng so khuôn I1/I3 với L1 qua `--alt_name`) |
-| `src/train/` | P2: `sft_lora.py` (QLoRA trên ViSEC, chấm điểm nhãn), `aggregate.py` (bảng chính + hiệu ghép cặp) |
+| `src/train/` | P2: `sft_lora.py` (QLoRA trên ViSEC, chấm điểm nhãn + greedy), `aggregate.py` (bảng chính + hiệu ghép cặp, gộp seed), `feat_baseline.py` (P2B-e) |
 | `notebooks/` | Notebook Kaggle: `v1a_*` (ASR), `l1_*` (mổ layer), `p0_i1_*` (P0 + I1), `i3_*` (I3), `train_{T,TP,TPI3}_*` (P2). File `make_notebook_*.py` đóng script vào notebook |
 | `docs/vietnamese/` | Đề xuất hướng tiếng Việt (có đoạn LaTeX sửa đề cương của Thực), 7 điểm ViSEC, kết quả V1/V2 |
 | `docs/layers/` | PREREG_L1, PREREG_P0, PREREG_I3, PREREG_P2, kết quả L1, P0/I1/I3, plan L2, hướng dẫn chạy L1 |

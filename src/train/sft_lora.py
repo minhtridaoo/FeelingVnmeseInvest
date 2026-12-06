@@ -232,6 +232,14 @@ if args.init_adapter:
         json.dump({k: v for k, v in cfg.items() if k not in extra}, open(dst / "adapter_config.json", "w"), indent=1)
         src = dst
     model = PeftModel.from_pretrained(base, str(src), is_trainable=True)
+    # P2C (TPinit): adapter IEMOCAP của Thực có thể lưu ở fp16/bf16 -> nâng tham số train lên fp32 (train fp16 + GradScaler)
+    for p_ in model.parameters():
+        if p_.requires_grad and p_.dtype != torch.float32:
+            p_.data = p_.data.float()
+    INIT_CFG = {k: cfg.get(k) for k in ("r", "lora_alpha", "lora_dropout", "target_modules", "base_model_name_or_path")}
+    log(f"train TIẾP từ adapter {args.init_adapter}: {INIT_CFG}")
+    if src.name == "_init_adapter":
+        shutil.rmtree(src, ignore_errors=True)  # đã nạp vào bộ nhớ; không để bản sao 160 MB trong output mỗi fold
 else:
     model = get_peft_model(base, LoraConfig(r=args.r, lora_alpha=args.alpha, lora_dropout=args.dropout,
                                             target_modules=TARGETS, bias="none", task_type="CAUSAL_LM",
@@ -410,6 +418,7 @@ info = dict(test_fold=K, val_fold=VAL, train_folds=tr_folds, train_cond=TRAIN_CO
             hparams={k: getattr(args, k) for k in ("lr", "epochs", "batch", "grad_accum", "warmup", "weight_decay", "r",
                                                     "alpha", "dropout", "init_adapter", "base", "tiny_model", "debug_train_head")},
             score_map={l: [SCORE[l][0], tok.convert_ids_to_tokens([SCORE[l][1]])[0]] for l in LABELS},
+            init_adapter_cfg=(INIT_CFG if args.init_adapter else None),
             gen_check=gen_info, gpu_gib=(torch.cuda.max_memory_allocated() / 2**30 if dev == "cuda" else 0.0),
             versions=dict(torch=torch.__version__, transformers=transformers.__version__))
 json.dump(dict(info=info, results=RES), open(OUT / "metrics.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
