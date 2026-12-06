@@ -51,6 +51,9 @@ ap.add_argument("--format", choices=["orig", "desc_first"], default="orig",
                 help="orig = khuôn train của Thực; desc_first = dòng mô tả đặt TRƯỚC hội thoại (P1-I1)")
 ap.add_argument("--pitch", choices=["raw", "tone_residual"], default="raw",
                 help="raw = F0 của cả câu (như Thực); tone_residual = F0 sau khi trừ khuôn thanh điệu (P1-I3)")
+ap.add_argument("--labels", choices=["iemocap5", "visec4"], default="iemocap5",
+                help="danh sách nhãn trong câu hỏi: iemocap5 = 5 nhãn adapter IEMOCAP đã học (zero-shot, L1/P0/I3); "
+                     "visec4 = 4 nhãn ViSEC (train trên ViSEC, P2/S6)")
 args = ap.parse_args()
 OUT = Path(args.out)
 OUT.mkdir(parents=True, exist_ok=True)
@@ -64,7 +67,7 @@ def P(*a):
 
 
 # ------------------------------------------------------------------ chép nguyên văn từ notebook v3 của Thực (cell 3)
-LABELS = ["happy", "sad", "neutral", "angry", "excited"]
+LABELS = ["happy", "sad", "neutral", "angry", "excited"] if args.labels == "iemocap5" else ["happy", "sad", "neutral", "angry"]
 UFEATS = ["u_f0_mean", "u_f0_std", "u_int_mean", "u_int_std", "u_rate"]
 LEVEL = ["very low", "low", "moderate", "high", "very high"]
 K_BINS = 5
@@ -425,7 +428,7 @@ for _, r in UF.iterrows():
         q0 = prompt.index("Please select the emotional label of " + tl) + len('Please select the emotional label of Speaker_0:"')
         q1 = q0 + len(txt)
         assert prompt[t0:t1] == txt and prompt[q0:q1] == txt and prompt[d0:d1] == dline and d1 < q0
-        ex.append(dict(uid=r.uid, cond=cond, fmt=args.format, prompt=prompt, text_c0=t0, text_c1=t1, text2_c0=q0, text2_c1=q1,
+        ex.append(dict(uid=r.uid, cond=cond, fmt=args.format, labels=args.labels, pitch=args.pitch, prompt=prompt, text_c0=t0, text_c1=t1, text2_c0=q0, text2_c1=q1,
                        desc_c0=d0, desc_c1=d1,
                        has_text=cond != "P", has_desc=(cond != "T") and dline != NO_UTT_LINE,
                        gold=r.emotion, speaker_id=int(r.speaker_id), group=r.group, fold=int(r.fold), accent=r.accent))

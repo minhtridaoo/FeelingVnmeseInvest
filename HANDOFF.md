@@ -1,6 +1,92 @@
 # HANDOFF — FeelingVnmeseInvest
 
-## ▶ TRẠNG THÁI HIỆN TẠI — 05/12/2026 (đầu ngày: chưa chạy gì mới)
+## ▶ TRẠNG THÁI HIỆN TẠI — 05/12/2026 tối (P0 + I3 xong; khung train trên ViSEC sẵn sàng; mục tiêu Interspeech 2027)
+
+**Đọc trước:**
+- `docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`: kết quả.
+- `docs/DINH_HUONG_PAPER_2026-12-05.md` **mục 8**: Scopus, chia 3 tài khoản, lịch.
+- `docs/layers/PREREG_P2.md`: quy tắc của phần train.
+
+**Kết quả P0 + I3** (zero-shot, adapter IEMOCAP; đọc theo PREREG):
+- P0a: LLM chưa tích hợp giọng hơn phép ghép thẳng.
+- P0b: KHÔNG ĐẠT (hiệu chỉnh lấp 56%).
+- P0c: r = 64.
+- **P0d: KHÔNG ĐỨNG VỮNG.** Bỏ speaker 0 thì CI > 0 chỉ ở 1/3 layer, nên mọi kết luận về giọng phải ghi "phụ thuộc speaker 0".
+- I1: −0,44, không đạt.
+- I3-a: −0,07; I3-b: +1,71 nhưng CI chứa 0; **I3-c (ngoài LLM): +1,10 [+0,03; +2,24], đạt**. Nghĩa là thông tin có trong đặc trưng, nhưng 5 mức chữ không chở được.
+- → Phần zero-shot đã khép; **bảng chính phải là train trên ViSEC**.
+
+**Mục tiêu Scopus (đã tra 05/12):**
+- **Interspeech 2027, hạn 09/02/2027.** ISCA ghi là được index ở Scopus.
+- Lùi: O-COCOSDA / SoICT / KSE / RIVF / MAPR 2027 (chưa có CFP), rồi tạp chí Scopus.
+- ACIIDS 2027 đã lỡ (hạn 14/11/2026).
+- Trước khi nộp phải tra lại trên Scopus Sources.
+
+**Đã làm tối 05/12:**
+- Chép kết quả vào `results/P0/`, `results/I3/`.
+- Sửa cell 8 của notebook P0/I3: thư mục `*_scores` rỗng vì IPython thay `$d/$v/$c` trong dòng `!`.
+- Builder thêm `--labels visec4`.
+- **`src/train/sft_lora.py`** (QLoRA theo công thức Thực, chấm điểm nhãn + gen_check) và **`src/train/aggregate.py`** (bảng chính + hiệu ghép cặp bootstrap theo nhóm, bản bỏ speaker 0, gộp seed).
+- **3 notebook**: `notebooks/train_{T,TP,TPI3}_visec_kaggle.ipynb`.
+- Kiểm local bằng mô hình tí hon:
+  - mọi nhánh chạy được;
+  - học thuộc thì loss 11,8 → 0,2;
+  - chấm điểm khớp sinh chữ 12/12 (kể cả `sad` = `>s`);
+  - gộp 5 fold và 2 seed chạy được.
+  - **Chưa chạy trên GPU thật**, nên chưa biết thời gian mỗi fold.
+
+**Việc của Trí (theo thứ tự):**
+1. Commit + push (lệnh ở cuối).
+2. **Chia dataset `kaggle-upload-l1` cho tài khoản 2 và 3**, hoặc upload lại `đề tài 2\ViSEC_VN\kaggle_upload_L1.zip` ở mỗi tài khoản.
+3. **Mỗi tài khoản 1 notebook** (New Notebook → File → Import Notebook):
+   - tài khoản 1 → `notebooks/train_T_visec_kaggle.ipynb`;
+   - tài khoản 2 → `train_TP_…`;
+   - tài khoản 3 → `train_TPI3_…`.
+   Cài đặt: GPU T4 x2, Internet bật, Add Input dataset trên. Bấm thẳng **Save Version → Save & Run All**.
+4. Theo dõi log cell 5 (`SMOKE OK — x s/bước`) để biết sớm tốc độ. Xong thì tải `p2_{T,TP,TPI3}_results.zip` gửi Claude.
+5. Gửi Thực (`docs/messages/GUI_THUC_L1_2026-12-04.md`), thêm: xin **notebook train v3** (để khớp lịch lr, weight decay) và rows R2 IEMOCAP có lời.
+6. **Hỏi cô:** chốt Interspeech 2027 làm mục tiêu chính; A/B; giấy phép ViSEC.
+
+**Việc tiếp của Claude:**
+1. Đọc 3 zip theo PREREG_P2 (gộp chéo run bằng `aggregate.py`, chạy local được vì nhẹ).
+2. Ước lại ngân sách GPU từ `sec_per_step`, rồi lên lịch seed 7.
+3. `PREREG_ALIGN.md` + MFA trên Kaggle CPU.
+4. I2 (mô tả mịn) nếu P2-a "không thấy".
+
+**Lệnh commit + push** (chạy trong `đề tài 3\`):
+```
+git add -A
+git commit -m "P0+I3 results, Scopus plan, P2 training (sft_lora, aggregate, 3 Kaggle notebooks, PREREG_P2)"
+git push
+```
+
+## ▷ TRẠNG THÁI TRƯỚC ĐÓ — 05/12/2026 chiều (P0 + I3 đang chạy; định hướng lại paper)
+
+**Đọc trước:** `docs/DINH_HUONG_PAPER_2026-12-05.md`.
+
+**Đang chạy:**
+- P0: `ojanek/l1-layers-visec-kaggle-2` RUNNING từ khoảng 10:43 UTC.
+- I3: chạy trên tài khoản 2; Claude không xem được.
+
+**Kết luận chính hôm nay:**
+1. **Drive `NCKH]` của Thực:** 4 phương pháp (Text-SFT, SpeechCue, VowelPrompt, InstructERC) × 5 fold, LoRA r16 trên LLaMA-3-8B, IEMOCAP. WF1 lần lượt 75,87 / 77,38 / 77,67 / 76,88. Giọng giúp +1,5–1,8 khi đã train. Kèm `_fold_data` (đặc trưng câu và nguyên âm) và IEMOCAP gốc (tar 17,7 GB; `emoeval.zip` chỉ có nhãn, không có lời).
+2. **Pipeline hiện tại chưa đủ cho một paper:** mọi số tiếng Việt đều là zero-shot từ adapter tiếng Anh. Phải thêm **bảng chính train trên ViSEC** (cùng công thức của Thực), đặt cạnh IEMOCAP. L1/P0/I1/I3 thành phần phân tích.
+3. **Căn chỉnh âm tiết bằng PhoWhisper hỏng:** R²(thanh) của độ dốc F0 âm tiết = 0,007, thanh sắc có độ dốc trung bình 0,02 (`src/visec/v1c_syllable_tone_slope.py`).
+   - Cần MFA tiếng Việt trước mọi đặc trưng mức âm tiết.
+   - **I3 âm tính thì chưa được kết luận** "trừ thanh vô ích". Ghi chú này viết trước khi có kết quả I3; quy tắc PREREG_I3 giữ nguyên.
+
+**Việc của Trí:**
+1. Đợi P0 + I3 xong, gửi `p0_results.zip`, `i3_results.zip`.
+2. Xin Thực: notebook train v3, rows R2 IEMOCAP có lời, adapter seed khác nếu có. Ghép vào tin nhắn L1 (`docs/messages/GUI_THUC_L1_2026-12-04.md`).
+3. Hỏi cô: A/B; đồng ý hướng "train trên ViSEC + trừ thanh"; nơi nộp.
+4. Commit + push.
+
+**Việc tiếp của Claude:**
+1. Đọc P0/I3.
+2. `PREREG_ALIGN.md` + script MFA tiếng Việt.
+3. Khi có notebook v3: `src/train/` + notebook train trên ViSEC + `PREREG_P2.md`.
+
+## ▷ TRẠNG THÁI TRƯỚC ĐÓ — 05/12/2026 (đầu ngày: chưa chạy gì mới)
 
 **Kiểm lúc đầu phiên (Kaggle API + git):**
 - `l1-layers-visec-kaggle-2` (P0) vẫn ERROR từ 04/12 10:39 UTC, **chưa chạy lại**. I3 chưa chạy.

@@ -158,7 +158,13 @@ print('P0 OK' if P0_OK else 'P0 HỎNG — xem p0_results/p0_checks.log. i1_hs v
 from IPython.display import Image, display
 if os.path.exists('/kaggle/working/p0_results/fig_p0a_fusion.png'):
     display(Image('/kaggle/working/p0_results/fig_p0a_fusion.png'))
-!cd /kaggle/working && for d in {HS_I1}/*/*; do v=$(basename $(dirname $d)); c=$(basename $d); mkdir -p p0_results/i1_scores/$v/$c && cp $d/shard*_DONE.json $d/shard*_final.npy $d/shard*_lens.npy $d/shard*_index.csv p0_results/i1_scores/$v/$c/; done
+import glob, shutil  # chép bằng Python: dòng ! bị IPython thay $d/$v/$c bằng biến Python → thư mục rỗng (lỗi 05/12)
+for d in sorted(glob.glob(os.path.join(HS_I1, '*', '*'))):
+    v, c = os.path.basename(os.path.dirname(d)), os.path.basename(d)
+    dst = os.path.join('/kaggle/working/p0_results/i1_scores', v, c); os.makedirs(dst, exist_ok=True)
+    for pat in ('shard*_DONE.json', 'shard*_final.npy', 'shard*_lens.npy', 'shard*_index.csv'):
+        for f in glob.glob(os.path.join(d, pat)): shutil.copy(f, dst)
+print('đã chép điểm nhãn:', len(glob.glob('/kaggle/working/p0_results/i1_scores/*/*/*')), 'file')
 !cd /kaggle/working && cp i1_inputs/build_report.txt p0_results/i1_build_report.txt && cp i1_smoke/gen_check_shard0.csv p0_results/i1_gen_check.csv && cp i1_hs_dump*.log p0_results/ 2>/dev/null; zip -qr p0_results.zip p0_results && ls -la p0_results.zip
 print('ALL OK — tải /kaggle/working/p0_results.zip' if P0_OK else 'P0 HỎNG — tải p0_results.zip (có p0_checks.log) gửi Claude')
 """),

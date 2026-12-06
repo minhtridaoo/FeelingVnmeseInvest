@@ -20,7 +20,9 @@ S0 Dữ liệu ─► S1 ASR ─► S2 Thanh điệu × F0 (G1, G2) ────
 | **S5-I1** Mô tả đặt trước lời | như S3 | cùng notebook với P0 (`--format desc_first`) | trong `p0_results.zip` | ⏳ Chờ chạy |
 | **S5-I3** Pitch trừ khuôn thanh | như S3; hidden L1 (adapter) làm mốc | `notebooks/i3_visec_kaggle.ipynb`: builder `--pitch tone_residual` + `p0_checks.py --alt_name I3 --alt_conds TP,TPs,P --only_alt`. Quy tắc: `docs/layers/PREREG_I3.md` | `i3_results.zip` | ⏳ **Chờ chạy** (code + notebook xong, kiểm tí hon) |
 | S5-I2 Mô tả mịn hơn | | (chưa viết) | | 📋 |
-| S6 LoRA ít (P2): hiệu chỉnh → đầu đọc → LoRA r4@L24–31 → r16 | khuôn tốt nhất từ S5 | (chưa viết; khung viết **sau P0** vì P0b quyết định có cần LoRA) | | 📋 |
+| **S2d** Căn chỉnh âm tiết (mới 05/12) | `v1_syllables.parquet` | `src/visec/v1c_syllable_tone_slope.py` (kiểm); MFA tiếng Việt (chưa viết) | R²(thanh) của độ dốc F0 | 🔴 Mốc PhoWhisper cho R² = 0,007, không đủ → **cần MFA** trước I3-MFA / theo âm tiết |
+| S6 **Train trên ViSEC** (bảng chính): đợt 1 = T, TP, TPI3; 5 fold V1; seed 42, sau đó seed 7 | `tr_inputs` (`l1_build_inputs.py --labels visec4`) + chat_template của Thực | `src/train/sft_lora.py`, `src/train/aggregate.py`, `notebooks/train_{T,TP,TPI3}_visec_kaggle.ipynb` | `p2_{run}_results.zip`: metrics, preds, bảng + hiệu ghép cặp | 🟡 **05/12:** code + PREREG_P2 xong, đã kiểm local; chờ chạy trên 3 tài khoản |
+| S6-ref Mốc IEMOCAP (Thực) | Drive `NCKH]` | (của Thực) | Text 75,87 · SpeechCue 77,38 · VowelPrompt 77,67 · InstructERC 76,88 WF1 | ✅ |
 | S7 Đối chứng tiếng Anh: L1 trên IEMOCAP S5 | rows R2 của Thực | (chưa viết) | | 📋 |
 | S8 Viết paper | mọi bước trên | | | 📋 |
 

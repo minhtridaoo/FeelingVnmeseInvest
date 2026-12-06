@@ -26,14 +26,16 @@
 4. **Nút thắt ở đầu vào:** dòng mô tả chở đúng 5 mức đặc trưng. Probe khi chỉ có giọng đạt 37,5, bằng logistic trên 5 con số (37,6).
 5. Đầu ra thấp hơn biểu diễn 6 điểm, nghi do lệch nhãn (dự đoán quá nhiều neutral, bỏ sad).
 
+**Định hướng paper (05/12):** [`docs/DINH_HUONG_PAPER_2026-12-05.md`](docs/DINH_HUONG_PAPER_2026-12-05.md). Kết quả chính sẽ là train trên ViSEC, đặt cạnh mốc IEMOCAP của Thực; phần zero-shot là phân tích.
+
 Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [`ROADMAP.md`](ROADMAP.md) (bản trực quan: [`docs/roadmap.html`](docs/roadmap.html)). Việc đang làm: [`HANDOFF.md`](HANDOFF.md).
 
-**Kết quả P0 lần 1 (04/12, một phần):**
-- P0a: LLM không tích hợp hơn phép ghép thẳng lời + 5 đặc trưng.
-- P0b: hiệu chỉnh lệch nhãn chỉ lấp 56% khoảng hở giữa probe và đầu ra; còn +2,49 điểm.
-- P0c: bộ đọc hạng 64 đạt gần mức đầy đủ.
-- P0d và I1 chờ chạy lại.
-- Xem `docs/layers/KET_QUA_P0_2026-12-04_mot_phan.md`.
+**Kết quả P0 + I1 + I3 (05/12, đủ):** [`docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`](docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md)
+- LLM chưa tích hợp giọng hơn phép ghép thẳng (P0a).
+- Hiệu giọng không vững khi bỏ speaker 0 (P0d).
+- Đổi vị trí mô tả không giúp (I1).
+- Pitch trừ thanh chỉ giúp ở ngoài LLM, +1,1 (I3-c).
+- → Bảng chính = train trên ViSEC (`docs/layers/PREREG_P2.md`, 3 notebook `notebooks/train_*`). Mục tiêu: Interspeech 2027 (hạn 09/02/2027).
 
 ## Cấu trúc
 
@@ -41,13 +43,14 @@ Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [
 |---|---|
 | `src/visec/` | V0 kiểm dữ liệu, V1a ASR PhoWhisper, V1b thanh điệu–F0 (G1), V2 làm phẳng F0 → ASR (G2) |
 | `src/layers/` | L1: dựng prompt + đặc trưng Praat (`--format desc_first` = I1, `--pitch tone_residual` = I3), dump hidden, probe. P0: `p0_checks.py` (cũng so khuôn I1/I3 với L1 qua `--alt_name`) |
-| `notebooks/` | Notebook Kaggle: `v1a_*` (ASR), `l1_*` (mổ layer), `p0_i1_*` (P0 + I1), `i3_*` (I3). File `make_notebook_*.py` đóng script vào notebook |
+| `src/train/` | P2: `sft_lora.py` (QLoRA trên ViSEC, chấm điểm nhãn), `aggregate.py` (bảng chính + hiệu ghép cặp) |
+| `notebooks/` | Notebook Kaggle: `v1a_*` (ASR), `l1_*` (mổ layer), `p0_i1_*` (P0 + I1), `i3_*` (I3), `train_{T,TP,TPI3}_*` (P2). File `make_notebook_*.py` đóng script vào notebook |
 | `docs/vietnamese/` | Đề xuất hướng tiếng Việt (có đoạn LaTeX sửa đề cương của Thực), 7 điểm ViSEC, kết quả V1/V2 |
-| `docs/layers/` | PREREG_L1, PREREG_P0, PREREG_I3, kết quả L1, plan L2, hướng dẫn chạy L1 |
+| `docs/layers/` | PREREG_L1, PREREG_P0, PREREG_I3, PREREG_P2, kết quả L1, P0/I1/I3, plan L2, hướng dẫn chạy L1 |
 | `docs/messages/` | Tin nhắn đã/sẽ gửi Thực |
 | `docs/history/` | Bản trích WORKLOG chung của lab, 03–04/12 |
 | `results/visec_v0_v2/` | Báo cáo V0/V1/V2, lời ASR (`asr_orig.jsonl`, `asr_flat.jsonl`), fold V1, log Kaggle lần 4 |
-| `results/L1/` | Bảng, hình, log của L1 |
+| `results/L1/`, `results/P0/`, `results/I3/` | Bảng, hình, log của L1, P0 (+I1), I3 |
 | `data/` | **Không đưa vào git.** Xem `data/README.md` |
 
 **Ngoài repo (`.gitignore`):**

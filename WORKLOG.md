@@ -104,3 +104,58 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
   - `ROADMAP.md` thêm sơ đồ mermaid ở đầu. Cập nhật C2, C4 bằng P0a, P0b; cập nhật trạng thái M1, M2.
 - Thư mục push Kaggle cho P0 (notebook mới + metadata của `-2`) chuyển vào `_local_test/kaggle_push_p0/` (gitignore). Dọn thư mục tạm `%TEMP%\fvi_i3`.
 - README thêm tóm tắt kết quả P0 lần 1 và link roadmap.
+
+## 2026-12-05 chiều — Đọc Drive của Thực, đánh giá pipeline, định hướng lại paper
+
+**Trạng thái:** `EXECUTED` (đọc Drive, đo V1c, viết định hướng, cập nhật roadmap); `PROPOSED` (định hướng mới, chờ Trí/cô duyệt); `PENDING` (P0, I3 đang chạy).
+
+- Kaggle API: P0 (`-2`) RUNNING từ khoảng 10:43 UTC. L1 COMPLETE (04/12). I3 ở tài khoản 2, không xem được.
+- **Drive `NCKH]`:**
+  - 4 phương pháp × 5 fold (LoRA r16, LLaMA-3-8B, IEMOCAP 5 nhãn; test 1 session, val 1, train 3; A100, 28/11).
+  - WF1: Text-SFT 75,87 ± 3,91; SpeechCue 77,38 ± 3,88; VowelPrompt 77,67 ± 3,03; InstructERC 76,88 ± 3,77. SpeechCue hơn Text ở cả 5 fold.
+  - `_fold_data`: `utt_norm` (10.039 câu), `vowels_norm` (142k nguyên âm, MFA), câu minh hoạ IERC.
+  - `iemocap/`: tar 17,7 GB + `emoeval.zip` (nhãn, không có lời).
+- **V1c (mới, `src/visec/v1c_syllable_tone_slope.py`):** trên 35.996 âm tiết, R² cross-fit của độ dốc F0 theo thanh = 0,007 (thanh × vùng 0,020; cảm xúc −0,001). Độ dốc trung bình của thanh sắc = 0,02.
+  - Nghĩa là mốc thời gian PhoWhisper không khớp âm tiết. Cần MFA trước I3-MFA và mô tả theo âm tiết.
+  - Ghi trước khi có kết quả I3. Quy tắc PREREG_I3 giữ nguyên, chỉ thêm giới hạn khi diễn giải.
+- **Đánh giá:** pipeline hiện tại chỉ cho phần phân tích; thiếu bảng chính train trên ViSEC.
+- **Đề xuất:** khung RQ1–RQ3, bảng chính 6 cấu hình × 2 bộ dữ liệu, giai đoạn A → E, phương án lùi "benchmark + phân tích". Xem `docs/DINH_HUONG_PAPER_2026-12-05.md`.
+- Cập nhật ROADMAP (tên mới, RQ, C0/C6, M2/M3), PIPELINE (S2d, S6, S6-ref), `docs/roadmap.html`, README.
+
+## 2026-12-05 tối — Đọc P0 + I3, định hướng Scopus, khung train trên ViSEC
+
+**Trạng thái:** `EXECUTED` (đọc kết quả, sửa notebook, viết và kiểm local code train, PREREG_P2); `PROPOSED` (Interspeech 2027, chia 3 tài khoản); `PENDING` (chạy train trên Kaggle).
+
+- **Kết quả:** `docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`. File gốc ở `results/P0/`, `results/I3/`.
+  - P0a chưa tích hợp; P0b không đạt (56%); P0c r64.
+  - **P0d không đứng vững**: bỏ speaker 0, TP − TPs = +1,30 / **+1,77** / +1,51 ở L4 / L16 / L32; CI > 0 chỉ ở L16.
+  - I1 −0,44, không đạt. I3-a −0,07; I3-b +1,71 (CI chứa 0); **I3-c +1,10 [+0,03; +2,24], đạt**.
+  - Đọc gộp: nút thắt ở cách mã hoá giọng thành chữ, và ở việc chưa train trên tiếng Việt.
+- **Lỗi notebook:** thư mục `*_scores/` trong zip rỗng (cell 8). Nguyên nhân: IPython thay `$d/$v/$c` của vòng `for` bash trong dòng `!` bằng biến Python. Đã sửa sang Python (glob + shutil) ở `make_notebook_p0.py`, `make_notebook_i3.py`. Bài học: không viết biến shell `$x` trong dòng `!` của notebook.
+- **Scopus (tra web 05/12):**
+  - Interspeech 2027: hạn 09/02/2027 (trang chính thức), ISCA ghi được index ở Scopus.
+  - ACIIDS 2027 đã đóng (14/11/2026).
+  - SoICT, KSE, RIVF, MAPR, O-COCOSDA 2027 chưa có CFP.
+  - Ghi ở DINH_HUONG mục 8, kèm lịch 9 tuần và cách chia 3 tài khoản (T / TP / TPI3).
+- **Code mới:**
+  - `l1_build_inputs.py --labels visec4`.
+  - `src/train/sft_lora.py`:
+    - QLoRA nf4, công thức của Thực; loss chỉ trên câu trả lời;
+    - chấm điểm nhãn sau `<answer>` (T/TP/TPs × test/val), hiệu chỉnh logistic trên val (kết quả phụ), gen_check;
+    - có DONE.json để chạy tiếp được;
+    - cờ chỉ để kiểm: `--debug_train_head`, `--debug_eval_train`.
+  - `src/train/aggregate.py`: macro-F1/WF1 (gộp out-of-fold và trung bình qua fold), bản bỏ speaker 0, hiệu ghép cặp bootstrap theo `group`, gộp seed bằng trung bình softmax.
+  - `notebooks/make_notebook_train.py` → 3 notebook:
+    - GPU0 chạy fold 0, 2, 4; GPU1 chạy fold 1, 3;
+    - canh giờ 11 giờ; dùng lại fold đã xong;
+    - cell 6–7 hỏng cũng không làm version ERROR.
+- **Kiểm local (tiny model, CPU nhẹ):**
+  - Chỉ-LoRA trên model tí hon không học được: loss 11,76 → 11,34. Đã chứng minh đây là giới hạn của model chứ không phải lỗi: gradient của LoRA có ở cả hai chế độ checkpointing; train toàn bộ thì loss xuống 0,01.
+  - Thêm `--debug_train_head` thì loss 11,8 → 0,2, gen_check khớp 12/12.
+  - Các nhánh `--init_adapter`, trộn `T,TP`, `--val_fold -1`, gộp 5 fold × 2 seed đều chạy được.
+  - Cả 5 notebook hợp lệ cú pháp.
+- **`docs/layers/PREREG_P2.md`**, khoá trước khi chạy:
+  - P2-a (TP − T, chính), P2-b (TP − TPs), P2-c (TPI3 − TP, chính), P2-d/e/f chỉ mô tả;
+  - kiểm hợp lệ (5/5 fold, gen_check ≥ 90%, loss giảm);
+  - seed 42 cho kết luận sơ bộ, kết luận cuối trên trung bình 2 seed;
+  - bảng đọc kết quả gồm cả phương án lùi.

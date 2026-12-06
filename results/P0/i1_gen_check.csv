@@ -1,0 +1,9 @@
+﻿uid,gold,gen,scored,raw
+00000,happy,angry,angry,<answer>angry</answer><|eot_id|>
+00001,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00002,angry,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00003,happy,happy,happy,<answer>happy</answer><|eot_id|>
+00004,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00005,angry,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00006,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00007,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>

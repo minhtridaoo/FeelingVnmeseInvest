@@ -92,7 +92,7 @@
 <div class="wrap">
   <header>
     <h1>Roadmap — FeelingVnmeseInvest</h1>
-    <p>Giọng nói trong LLM nhận diện cảm xúc tiếng Việt · cập nhật 05/12/2026 · nguồn: ROADMAP.md, PIPELINE.md, HANDOFF.md</p>
+    <p>Giọng nói trong LLM nhận diện cảm xúc tiếng Việt · cập nhật 05/12/2026 (định hướng lại: train trên ViSEC là bảng chính) · nguồn: ROADMAP.md, PIPELINE.md, docs/DINH_HUONG_PAPER_2026-12-05.md</p>
   </header>
 
   <div class="legend">
@@ -106,12 +106,11 @@
   <section class="today">
     <h2>Việc của Trí bây giờ</h2>
     <ol>
-      <li><b>Commit + push</b> bản sửa lỗi P0d <span class="t">— 1 phút</span></li>
-      <li><b>Kaggle: chạy lại P0</b> trên notebook <code>l1-layers-visec-kaggle-2</code>, bấm thẳng Save Version <span class="t">— khoảng 40 phút</span></li>
-      <li><b>Kaggle: chạy I3</b> (<code>i3_visec_kaggle.ipynb</code>), song song trên tài khoản 2 hoặc sau P0 <span class="t">— 1,5–2 giờ</span></li>
-      <li><b>Gửi tin nhắn cho Thực</b> (L1, kèm link repo) <span class="t">— 5 phút</span></li>
-      <li><b>Gửi lại cho Claude</b> <code>p0_results.zip</code> và <code>i3_results.zip</code></li>
-      <li><b>Hỏi cô:</b> tiếng Việt là trục chính (A) hay nhánh phụ (B)?</li>
+      <li><b>Commit + push</b> <span class="t">— 1 phút</span></li>
+      <li><b>Chia dataset</b> <code>kaggle-upload-l1</code> cho tài khoản 2, 3 (hoặc upload lại zip)</li>
+      <li><b>Chạy 3 notebook train song song:</b> tk1 <code>train_T</code> · tk2 <code>train_TP</code> · tk3 <code>train_TPI3</code> (Save Version thẳng) → gửi 3 zip <code>p2_*_results.zip</code></li>
+      <li><b>Gửi Thực</b> tin nhắn L1 + xin notebook train v3, rows R2 IEMOCAP có lời</li>
+      <li><b>Hỏi cô:</b> chốt <b>Interspeech 2027 (hạn 09/02/2027, Scopus)</b> · A/B · giấy phép ViSEC</li>
     </ol>
   </section>
 
@@ -126,31 +125,36 @@
         <p>14,8% lỗi chỉ đổi thanh; 62,8% đổi về thanh ngang.</p></div>
       <div class="card done"><h3><span class="code">G1</span>Phần F0 do thanh có mang cảm xúc? <span class="badge b-no">không đạt</span></h3>
         <p>Gần mức may rủi.</p></div>
+      <div class="card done"><h3><span class="code">REF</span>Mốc IEMOCAP của Thực</h3>
+        <p>Text 75,9 · InstructERC 76,9 · SpeechCue 77,4 · VowelPrompt 77,7 WF1 (5 fold). Giọng +1,5–1,8 khi đã train.</p></div>
       <div class="card done"><h3><span class="code">L1</span>Mổ layer SpeechCueLLM</h3>
         <p>LLM đọc được mô tả giọng (+3 điểm), không mất ở cuối. <b>Nút thắt ở đầu vào.</b></p></div>
     </div>
 
     <div class="col c-now">
-      <div class="phase">2 · Kiểm rẻ + sửa đầu vào</div>
-      <span class="here">Bạn đang ở đây</span>
-      <div class="card now"><h3><span class="code">P0</span>4 phép kiểm rẻ <span class="badge b-run">chạy lại</span></h3>
+      <div class="phase">2 · Kiểm rẻ + sửa đầu vào (zero-shot) — đã khép 05/12</div>
+      <div class="card now"><h3><span class="code">P0</span>4 phép kiểm rẻ <span class="badge b-no">xong</span></h3>
         <p>a. ghép thẳng · b. hiệu chỉnh nhãn · c. probe hạng thấp · d. bỏ speaker 0</p>
-        <p class="res">Lần 1: a = LLM chưa hơn ghép thẳng; b = KHÔNG ĐẠT (còn +2,5); c = r64. d hỏng → đã sửa.</p></div>
-      <div class="card now"><h3><span class="code">I1</span>Mô tả đặt trước lời <span class="badge b-run">chạy cùng P0</span></h3>
-        <p>Token lời "thấy" được giọng.</p></div>
-      <div class="card now"><h3><span class="code">I3</span>Pitch trừ khuôn thanh <span class="badge b-run">chờ chạy</span></h3>
-        <p>Bỏ phần F0 do thanh, giữ ngữ điệu. Dự đoán: hiệu nhỏ (≤ 1 điểm).</p></div>
+        <p class="res">a = LLM chưa hơn ghép thẳng; b = KHÔNG ĐẠT (lấp 56%); c = r64; <b>d = KHÔNG ĐỨNG VỮNG</b> (bỏ speaker 0: 1/3 layer).</p></div>
+      <div class="card now"><h3><span class="code">I1</span>Mô tả đặt trước lời <span class="badge b-no">không đạt</span></h3>
+        <p>Token lời "thấy" được giọng.</p><p class="res">−0,44 [−1,69; +0,28] @L32.</p></div>
+      <div class="card now"><h3><span class="code">I3</span>Pitch trừ khuôn thanh <span class="badge b-ok">chỉ ngoài LLM</span></h3>
+        <p>Bỏ phần F0 do thanh, giữ ngữ điệu. Dự đoán: hiệu nhỏ (≤ 1 điểm).</p>
+        <p class="res">I3-c (logistic) +1,10 đạt; I3-a −0,07, I3-b +1,71 (CI chứa 0) không đạt → 5 mức chữ không chở được. Dùng mốc PhoWhisper (xem A2).</p></div>
+      <div class="card now"><h3><span class="code">A2</span>Căn chỉnh MFA <span class="badge b-no">mới · cần làm</span></h3>
+        <p>Mốc PhoWhisper: thanh chỉ giải thích 0,7% độ dốc F0 âm tiết → căn chỉnh hỏng. Cần MFA trước mọi đặc trưng mức âm tiết.</p></div>
       <div class="gate"><b>Quyết định:</b> đọc P0 + I1 + I3 theo PREREG → chọn khuôn đầu vào tốt nhất, và có cần LoRA hay không.</div>
     </div>
 
     <div class="col c-next">
-      <div class="phase">3 · Giải pháp</div>
-      <div class="card next"><h3><span class="code">I2</span>Mô tả mịn hơn</h3>
-        <p>Nếu đặc trưng có tin mà 5 mức chữ không chở được (theo I3).</p></div>
-      <div class="card next"><h3><span class="code">P2</span>LoRA ít trên ViSEC</h3>
-        <p>5 fold V1 · chọn layer và hạng · ≥ 2 seed · đo cả TP − TPs.</p>
-        <p class="res">Mốc phải vượt: hiệu chỉnh 42,3 · đầu đọc tuyến tính 44,8.</p></div>
-      <div class="gate"><b>Quyết định:</b> LoRA có vượt đầu đọc tuyến tính không? Có giữ được đóng góp của giọng không?</div>
+      <div class="phase">3 · Train trên ViSEC (bảng chính)</div>
+      <span class="here">Bạn đang ở đây</span>
+      <div class="card next"><h3><span class="code">B</span>Mốc: Text-SFT, SpeechCue <span class="badge b-run">sẵn sàng chạy</span></h3>
+        <p>Công thức train của Thực, QLoRA trên T4 x2, 5 fold V1, seed 42 rồi seed 7. Code + 3 notebook + PREREG_P2 đã kiểm local.</p></div>
+      <div class="card next"><h3><span class="code">C</span>Của mình: đã trừ thanh</h3>
+        <p>SpeechCue trừ thanh (I3/I3-MFA) · mô tả theo âm tiết thô và đã trừ thanh (MFA) · InstructERC.</p>
+        <p class="res">So với IEMOCAP cùng công thức; đo TP − T, TP − TPs sau khi train.</p></div>
+      <div class="gate"><b>Quyết định:</b> giọng có giúp tiếng Việt khi đã train không (RQ1)? Bản trừ thanh có hơn không (RQ2)? Không hơn → phương án lùi "benchmark + phân tích".</div>
     </div>
 
     <div class="col c-later">
@@ -177,8 +181,8 @@
   <h2 class="sec">Các mốc</h2>
   <div class="ms">
     <div class="m m-now"><span class="k">M1</span><p>P0 + I1 đọc xong theo PREREG_P0</p><p class="when">Đang làm: P0a–c có số, chờ P0d + I1</p></div>
-    <div class="m m-now"><span class="k">M2</span><p>I3 (+ I2 nếu cần): chọn khuôn đầu vào tốt nhất</p><p class="when">I3 chờ chạy</p></div>
-    <div class="m"><span class="k">M3</span><p>P2 LoRA ít, ≥ 2 seed, 5 fold → bảng chính</p><p class="when">Sau M1–M2</p></div>
+    <div class="m"><span class="k">M2</span><p>I3 + căn chỉnh MFA: chọn khuôn đầu vào tốt nhất</p><p class="when">I3 xong (chỉ I3-c đạt) · MFA chưa làm</p></div>
+    <div class="m m-now"><span class="k">M3</span><p>Train trên ViSEC: 6 cấu hình × 5 fold × ≥ 2 seed → bảng chính</p><p class="when">Đợt 1 (T, TP, TPI3 × 5 fold) sẵn sàng chạy trên 3 tài khoản · mục tiêu Interspeech 09/02/2027</p></div>
     <div class="m"><span class="k">M4</span><p>Đối chứng: PSOLA, tiếng Anh, bộ dữ liệu thứ hai</p><p class="when">Song song với M3</p></div>
     <div class="m"><span class="k">M5</span><p>Bản nháp paper + hình → gửi cô và Thực</p><p class="when">Sau M3–M4</p></div>
   </div>
@@ -188,6 +192,7 @@
     <tr><th>Khẳng định</th><th>Bằng chứng hiện có</th><th>Mức</th><th>Còn thiếu</th></tr>
     <tr><td>C1 · Làm phẳng F0 phá lời tiếng Việt theo thanh điệu</td><td>V2 (G2)</td><td class="lvl s">Mạnh</td><td>PSOLA giữ F0; tiếng Anh; lời chuẩn</td></tr>
     <tr><td>C2 · LLM dùng mô tả giọng, nhưng mô tả là nút thắt</td><td>L1 (H1, H3; P ≈ 5 đặc trưng); P0a (LLM ≤ ghép thẳng)</td><td class="lvl m">Vừa</td><td>P0d; nhiều adapter/seed</td></tr>
+    <tr><td><b>C0 · Benchmark train trên ViSEC</b> (bảng chính)</td><td>—</td><td class="lvl n">Chưa có</td><td>Notebook v3 của Thực → B, C</td></tr>
     <tr><td>C3 · Sửa đầu vào giúp</td><td>—</td><td class="lvl n">Chưa có</td><td>I1, I3, I2</td></tr>
     <tr><td>C4 · LoRA ít đủ dùng</td><td>P0b: còn +2,5 sau hiệu chỉnh → cần train thật</td><td class="lvl n">Mới có lý do</td><td>P2</td></tr>
     <tr><td>C5 · Khác biệt do tiếng Việt, không do chuyển miền</td><td>—</td><td class="lvl n">Chưa có</td><td>P3; bộ dữ liệu thứ hai</td></tr>

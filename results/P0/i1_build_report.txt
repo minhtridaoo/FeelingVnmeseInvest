@@ -1,0 +1,29 @@
+folds: 4999 clips, 145 groups, emotions {'neutral': 1505, 'angry': 1465, 'sad': 1056, 'happy': 973}
+asr ok rows: 5280
+clips used: 4999; empty text after cleaning: 0 (bị loại)
+text length (chars) median: 31.0 | n_syl median: 8.0
+speakers: 147; dùng ngưỡng mặc định 50-700 Hz (<200 khung hữu thanh): 7
+pass2 ok 4999 / 4999; NaN per feature: {'u_f0_mean': 0, 'u_f0_std': 0, 'u_int_mean': 0, 'u_int_std': 0, 'u_rate': 0}
+speakers with >= 10 clips (z theo người nói): 76; clips z toàn cục: 302
+no description (all features NaN): 0
+bin counts: {'u_f0_mean': [1000, 1000, 999, 1000, 1000], 'u_f0_std': [1000, 1000, 999, 1000, 1000], 'u_int_mean': [1000, 1000, 999, 1000, 1000], 'u_int_std': [1000, 1000, 999, 1000, 1000], 'u_rate': [999, 1001, 996, 1003, 1000]}
+mean z by emotion (kiểm chiều: angry/happy phải cao hơn sad về volume/pitch):
+         u_f0_mean_z  u_f0_std_z  u_int_mean_z  u_int_std_z  u_rate_z
+emotion                                                              
+angry           0.63        0.14          0.27         0.22      0.28
+happy          -0.15        0.06          0.05        -0.06     -0.24
+neutral        -0.41       -0.05         -0.07        -0.13      0.04
+sad            -0.32       -0.06         -0.15        -0.11     -0.30
+mốc logistic trên 5 đặc trưng (z, pitch=raw): macro-F1 37.6
+mốc logistic trên 5 đặc trưng (5 mức, pitch=raw): macro-F1 37.2
+donor level: {'same_speaker': 4842, 'same_accent': 157} | donor desc == own desc: 11
+examples: 19996 rows = 4999 clips x 4 conds
+sample TP prompt:
+Now you are an expert in sentiment and emotional analysis.
+Speech Descriptions of Speaker_0:
+The speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.
+The following conversation noted between '### ###' involves several speakers.
+### Speaker_0:"hay thiệt công nhận ông ông thu hoài ông bị hay quá." ###
+Please select the emotional label of Speaker_0:"hay thiệt công nhận ông ông thu hoài ông bị hay quá." based on the context and the acoustic features.
+Please output ONLY ONE label from <happy, sad, neutral, angry, excited>.
+Output the emotion label prediction in <answer> </answer> tags.
