@@ -1,6 +1,42 @@
 # HANDOFF — FeelingVnmeseInvest
 
-## ▶ TRẠNG THÁI HIỆN TẠI — 05/12/2026 tối (P0 + I3 xong; khung train trên ViSEC sẵn sàng; mục tiêu Interspeech 2027)
+## ▶ TRẠNG THÁI HIỆN TẠI — 06/12/2026 tối (P2 seed 42 xong: giọng giúp, trừ thanh không khác)
+
+**Đọc trước:** `docs/layers/KET_QUA_P2_2026-12-06.md`; hướng tiếp ở `docs/DINH_HUONG_PAPER_2026-12-05.md` **mục 9**.
+
+**Kết quả P2 (seed 42, sơ bộ; greedy macro-F1, 5 fold):**
+- Text 35,2 · SpeechCue 41,0 · đã trừ thanh 41,7.
+- **P2-a (RQ1): giọng giúp, vững:** +5,82 [+1,71; +7,08]; bỏ speaker 0 +3,20 [+1,16; +5,10]. WF1 +7,0, so với IEMOCAP +1,5.
+- P2-b: tráo mô tả tụt 12,5 điểm, nên mô hình dùng nội dung mô tả.
+- **P2-c (RQ2): trừ thanh không khác:** +0,71 [−0,26; +3,02]. Bỏ speaker 0 +1,81 với CI > 0, nhưng chỉ là kết quả phụ.
+- gen_check 88% < 90%: lệch do `sad` = `>s`; greedy làm F1 của `sad` tụt khoảng 20 điểm. Theo quy tắc, kết quả chính = greedy dựng lại từ điểm (khớp sinh chữ 239/240). Chấm điểm nhãn là kết quả phụ (cao hơn 4–5 điểm, cùng chiều).
+
+**Code đã cập nhật (06/12):**
+- `sft_lora.py` ghi thêm `pred_greedy` và gen_check cho cả hai cách.
+- `aggregate.py`: `--pred_col pred_greedy`; F1 nhanh (khoảng 10 phút → 9 giây, kết quả giống hệt); báo rõ khi thư mục run rỗng.
+- `make_notebook_train.py --seed 7` → `notebooks/train_{T,TP,TPI3}_s7_visec_kaggle.ipynb`; zip mới tên là `p2_{run}_s{seed}_results.zip`.
+- Kết quả đã chép ở `results/P2/`.
+
+**Việc của Trí:**
+1. Commit + push (lệnh ở cuối).
+2. **Chạy seed 7:** tk1 `train_T_s7`, tk2 `train_TP_s7`, tk3 `train_TPI3_s7` (input như lần trước, Save Version thẳng, mỗi cái khoảng 3 giờ). Gửi 3 zip `p2_*_s7_results.zip`.
+3. Hỏi Thực: số IEMOCAP lấy từ sinh chữ hay chấm điểm.
+4. Hỏi cô: chốt Interspeech; đồng ý thêm prompt tiếng Việt (TP-vi) và mô tả mịn (I2).
+
+**Việc tiếp của Claude:**
+1. Gộp 2 seed (`aggregate.py --runs A_s42+A_s7 --pred_col pred_greedy`) → kết luận cuối P2.
+2. TP-vi + I2 + phụ lục PREREG (khi Trí đồng ý).
+3. PREREG_ALIGN + MFA.
+4. Nháp bài 4 trang.
+
+**Lệnh commit + push** (chạy trong `đề tài 3\`):
+```
+git add -A
+git commit -m "P2 seed 42 results (greedy primary), greedy decoding in sft_lora/aggregate, seed-7 notebooks, next-step plan"
+git push
+```
+
+## ▷ TRẠNG THÁI TRƯỚC ĐÓ — 05/12/2026 tối (P0 + I3 xong; khung train trên ViSEC sẵn sàng; mục tiêu Interspeech 2027)
 
 **Đọc trước:**
 - `docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`: kết quả.

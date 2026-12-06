@@ -2,7 +2,7 @@
   train_T_visec_kaggle.ipynb     Text-SFT (R1)              -> tài khoản 1
   train_TP_visec_kaggle.ipynb    SpeechCue (R2)             -> tài khoản 2
   train_TPI3_visec_kaggle.ipynb  SpeechCue đã trừ thanh (I3) -> tài khoản 3
-Chạy: python make_notebook_train.py   (viết cả 3 vào notebooks/)
+Chạy: python make_notebook_train.py [--seed 7] [T TP TPI3]   (mặc định seed 42, cả 3 run; seed khác 42 -> tên file có _s{seed})
 
 Quy tắc khoá trước: docs/layers/PREREG_P2.md. Mỗi notebook: 5 fold V1, GPU0 chạy fold 0,2,4 và GPU1 chạy fold 1,3 (tuần tự trên
 mỗi GPU). Có canh giờ: không bắt đầu fold mới nếu có thể vượt 11 giờ. Fold nào chưa xong thì chạy lại version sau: thêm output
@@ -36,11 +36,11 @@ def wf(path):
     return code(f"%%writefile /kaggle/working/{path.name}\n" + path.read_text(encoding="utf-8"))
 
 
-def build(run):
+def build(run, seed):
     R = RUNS[run]
     cells = [
         md(f"""
-# P2 — Train LoRA trên ViSEC: **{run}** — {R['title']} (Kaggle GPU T4 x2)
+# P2 — Train LoRA trên ViSEC: **{run}**, seed {seed} — {R['title']} (Kaggle GPU T4 x2)
 
 Quy tắc quyết định khoá trước: `docs/layers/PREREG_P2.md`. Dự kiến chạy ở **tài khoản Kaggle {R['account']}**; 3 notebook (T, TP, TPI3) chạy song song trên 3 tài khoản.
 
@@ -59,23 +59,23 @@ Quy tắc quyết định khoá trước: `docs/layers/PREREG_P2.md`. Dự kiế
 | 1–3 | Cài thư viện, tải ViSEC, tìm input, tải trước LLaMA | khoảng 10 phút |
 | 4 | Dựng prompt (`--labels visec4`, pitch={R['pitch']}) + kiểm hợp lệ | khoảng 5–10 phút |
 | 5 | **Chạy thử**: 3 bước train + chấm 16 câu trên GPU0 | khoảng 5–10 phút |
-| 6 | Train + chấm 5 fold: GPU0 chạy fold 0, 2, 4; GPU1 chạy fold 1, 3 | **chưa đo**: lần đầu xem `sec_per_step` trong log |
-| 7 | Gộp 5 fold (bảng + hiệu ghép cặp) và đóng gói `p2_{run}_results.zip` | dưới 5 phút |
+| 6 | Train + chấm 5 fold: GPU0 chạy fold 0, 2, 4; GPU1 chạy fold 1, 3 | **đo 06/12 (seed 42):** 11–14 s/bước; mỗi fold train 25–50 phút + chấm 4–30 phút; cả notebook khoảng 2,5–3 giờ |
+| 7 | Gộp 5 fold (bảng + hiệu ghép cặp) và đóng gói `p2_{run}_s{seed}_results.zip` | dưới 5 phút |
 
 - **Bấm thẳng Save Version → Save & Run All được.** Cell 1–5 tự `DỪNG` nếu sai.
 - Cell 6 **canh giờ**: không bắt đầu fold mới nếu có thể vượt khoảng 11 giờ. Fold chưa xong thì chạy version sau, với input là output của version này.
 - Cell 6 và 7 hỏng cũng **không** làm version ERROR, để các fold đã xong và adapter vẫn được lưu ở output.
-- Cuối log phải có `ALL OK` (đủ 5 fold) hoặc `CHƯA ĐỦ FOLD`. Tải `p2_{run}_results.zip` gửi Claude.
+- Cuối log phải có `ALL OK` (đủ 5 fold) hoặc `CHƯA ĐỦ FOLD`. Tải `p2_{run}_s{seed}_results.zip` gửi Claude.
 """),
         code("""
 # 0. Cấu hình (không sửa nếu không có lý do; mọi thay đổi phải ghi vào WORKLOG)
 RUN = %r
 TRAIN_COND, EVAL_CONDS, PITCH = %r, %r, %r
-SEED = 42
+SEED = %d
 GPU_FOLDS = {0: [0, 2, 4], 1: [1, 3]}
 BUDGET_H = 11.0          # Kaggle cắt ở 12 giờ; chừa 1 giờ để gộp + đóng gói
 import time; T_NB = time.time()
-""" % (run, R["train_cond"], R["eval_conds"], R["pitch"])),
+""" % (run, R["train_cond"], R["eval_conds"], R["pitch"], seed)),
         code("""
 # 1. Thư viện + kiểm GPU
 !pip -q install -U "peft>=0.17" bitsandbytes accelerate praat-parselmouth soundfile
@@ -170,9 +170,11 @@ print('fold đã xong:', DONE_FOLDS)
         code("""
 # 7. Gộp + đóng gói kết quả nhỏ (adapter KHÔNG vào zip; vẫn nằm ở output /kaggle/working/runs)
 C = [] if RUN == 'T' else ['--contrast', f'{RUN}_s{SEED}:TP - {RUN}_s{SEED}:T', '--contrast', f'{RUN}_s{SEED}:TP - {RUN}_s{SEED}:TPs']
-args_ = ['python', 'aggregate.py', '--runs', RUN_DIR, '--out', f'/kaggle/working/p2_{RUN}_results/agg'] + C + ([] if len(DONE_FOLDS) == 5 else ['--allow_partial'])
+args_ = ['python', 'aggregate.py', '--runs', RUN_DIR, '--out', f'/kaggle/working/p2_{RUN}_s{SEED}_results/agg'] + C + ([] if len(DONE_FOLDS) == 5 else ['--allow_partial'])
 r = subprocess.run(args_, cwd='/kaggle/working', capture_output=True, text=True); print(r.stdout[-6000:], r.stderr[-2000:])
-R_OUT = f'/kaggle/working/p2_{RUN}_results'
+args_[args_.index('--out') + 1] += '_greedy'  # bản chính theo PREREG_P2 (06/12): như sinh chữ greedy
+r = subprocess.run(args_ + ['--pred_col', 'pred_greedy'], cwd='/kaggle/working', capture_output=True, text=True); print(r.stdout[-6000:], r.stderr[-2000:])
+R_OUT = f'/kaggle/working/p2_{RUN}_s{SEED}_results'
 for fd in sorted(glob.glob(RUN_DIR + '/fold*')):
     dst = os.path.join(R_OUT, 'runs', f'{RUN}_s{SEED}', os.path.basename(fd)); os.makedirs(dst, exist_ok=True)
     for f in glob.glob(fd + '/*'):
@@ -182,17 +184,23 @@ for f in glob.glob(f'/kaggle/working/runs/{RUN}_s{SEED}_fold*.log'):
     shutil.copy(f, R_OUT)
 shutil.copy('/kaggle/working/tr_inputs/build_report.txt', R_OUT + '/build_report.txt')
 shutil.copy('/kaggle/working/tr_inputs/prosody.csv', R_OUT + '/prosody.csv')
-shutil.make_archive(R_OUT, 'zip', '/kaggle/working', f'p2_{RUN}_results')
-print('ALL OK — tải /kaggle/working/p2_%s_results.zip' % RUN if len(DONE_FOLDS) == 5 else
+shutil.make_archive(R_OUT, 'zip', '/kaggle/working', f'p2_{RUN}_s{SEED}_results')
+print(f'ALL OK — tải /kaggle/working/p2_{RUN}_s{SEED}_results.zip' if len(DONE_FOLDS) == 5 else
       f'CHƯA ĐỦ FOLD ({DONE_FOLDS}) — chạy version sau, input = output version này; vẫn tải zip gửi Claude')
 """),
     ]
     nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                                        "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
-    out = HERE / f"train_{run}_visec_kaggle.ipynb"
+    out = HERE / (f"train_{run}_visec_kaggle.ipynb" if seed == 42 else f"train_{run}_s{seed}_visec_kaggle.ipynb")
     out.write_text(json.dumps(nb, ensure_ascii=False, indent=1), encoding="utf-8")
     print("wrote", out, len(cells), "cells")
 
 
-for r in (sys.argv[1:] or RUNS):
-    build(r)
+argv = sys.argv[1:]
+SEED_ARG = 42
+if "--seed" in argv:
+    i = argv.index("--seed")
+    SEED_ARG = int(argv[i + 1])
+    argv = argv[:i] + argv[i + 2:]
+for r in (argv or RUNS):
+    build(r, SEED_ARG)

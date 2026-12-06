@@ -161,6 +161,18 @@ assert len(set(a_t)) == len(a_t) and len(set(b_t)) == len(b_t) and gt not in b_t
 IDX_A = torch.tensor([SCORE[l][1] if SCORE[l][0] == "A" else 0 for l in LABELS])
 IDX_B = torch.tensor([SCORE[l][1] for l in LABELS])
 IS_A = torch.tensor([SCORE[l][0] == "A" for l in LABELS])
+IS_A_NP = IS_A.numpy()
+
+
+def greedy_pred(s):
+    """Nhãn mà sinh chữ greedy sẽ ra (06/12: chấm điểm khớp sinh chữ chỉ 88%, vì 'sad' đi token '>s' khác nhánh '>').
+    Bước 1 greedy: chọn giữa '>' (mọi nhãn kiểu A) và token riêng của nhãn kiểu B. p('>') ~ 1 - tổng p(B) khi khối xác
+    suất dồn vào nhãn (kiểm 06/12: tổng 4 nhãn >= 0,97). Bước 2: argmax trong các nhãn kiểu A."""
+    p = np.exp(s)
+    pB = np.where(IS_A_NP, 0.0, p)
+    p_gt = 1.0 - pB.sum(1)
+    a_best = np.where(IS_A_NP, s, -np.inf).argmax(1)
+    return np.array(LABELS)[np.where(pB.max(1) > p_gt, pB.argmax(1), a_best)]
 
 
 def label_scores(lp_ans, lp_gt):
@@ -348,12 +360,15 @@ for sp, f in splits:
         pred = np.array(LABELS)[s.argmax(1)]
         SC[(sp, c)] = (sub, s)
         RES[f"{sp}/{c}"] = metrics(sub.gold.values, pred)
+        pred_g = greedy_pred(s)
+        RES[f"{sp}/{c}/greedy"] = metrics(sub.gold.values, pred_g)
         np.save(OUT / f"scores_{sp}_{c}.npy", s)
-        pd.DataFrame({"uid": sub.uid, "speaker_id": sub.speaker_id, "group": sub.group, "gold": sub.gold, "pred": pred,
+        pd.DataFrame({"uid": sub.uid, "speaker_id": sub.speaker_id, "group": sub.group, "gold": sub.gold, "pred": pred, "pred_greedy": pred_g,
                       **{f"s_{l}": s[:, i] for i, l in enumerate(LABELS)}}).to_csv(
             OUT / f"preds_{sp}_{c}.csv", index=False, encoding="utf-8-sig")
         m = RES[f"{sp}/{c}"]
-        log(f"EVAL {sp}/{c}: n={m['n']} WF1 {m['wf1']:.2f} | macro-F1 {m['mf1']:.2f} | acc {m['acc']:.2f} | pred {m['pred_dist']}")
+        log(f"EVAL {sp}/{c}: n={m['n']} WF1 {m['wf1']:.2f} | macro-F1 {m['mf1']:.2f} | acc {m['acc']:.2f} | pred {m['pred_dist']}"
+            f" || greedy macro-F1 {RES[f'{sp}/{c}/greedy']['mf1']:.2f}")
 # phụ: hiệu chỉnh nhãn (logistic đa lớp trên điểm nhãn), fit ở val cùng điều kiện, áp lên test
 if ("val", EVAL_CONDS[0]) in SC:
     from sklearn.linear_model import LogisticRegression
@@ -369,7 +384,7 @@ eval_sec = time.time() - t1
 gen_info = None
 if args.gen_check:
     sub, s = SC[("train" if args.debug_eval_train else "test", EVAL_CONDS[-1] if has_voice else "T")]
-    agree, rows = 0, []
+    agree, agree_g, rows = 0, 0, []
     for j, r in enumerate(sub.head(args.gen_check).itertuples()):
         p = p_ids_of(r.prompt)
         x = torch.tensor([p], device=dev)
@@ -380,11 +395,13 @@ if args.gen_check:
         mm = re.search(r"<answer>\s*([A-Za-z]+)\s*</answer>", txt)
         gl = mm.group(1).lower() if mm else "MALFORMED"
         sc = LABELS[int(s[j].argmax())]
+        gr = greedy_pred(s[j:j + 1])[0]
         agree += gl == sc
-        rows.append(dict(uid=r.uid, gold=r.gold, gen=gl, scored=sc, raw=txt))
+        agree_g += gl == gr
+        rows.append(dict(uid=r.uid, gold=r.gold, gen=gl, scored=sc, greedy=gr, raw=txt))
     pd.DataFrame(rows).to_csv(OUT / "gen_check.csv", index=False, encoding="utf-8-sig")
-    gen_info = dict(agree=agree, n=len(rows))
-    log(f"GEN_CHECK khớp {agree}/{len(rows)}")
+    gen_info = dict(agree=agree, agree_greedy=agree_g, n=len(rows))
+    log(f"GEN_CHECK chấm điểm khớp {agree}/{len(rows)} | greedy dựng lại khớp {agree_g}/{len(rows)}")
 
 info = dict(test_fold=K, val_fold=VAL, train_folds=tr_folds, train_cond=TRAIN_CONDS, eval_conds=EVAL_CONDS,
             labels=LABELS, seed=args.seed, n_train=len(TR), steps=total, train_min=round(train_sec / 60, 2),

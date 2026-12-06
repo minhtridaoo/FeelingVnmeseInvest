@@ -30,6 +30,12 @@
 
 Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [`ROADMAP.md`](ROADMAP.md) (bản trực quan: [`docs/roadmap.html`](docs/roadmap.html)). Việc đang làm: [`HANDOFF.md`](HANDOFF.md).
 
+**Kết quả P2, train trên ViSEC (06/12, seed 42, sơ bộ):** [`docs/layers/KET_QUA_P2_2026-12-06.md`](docs/layers/KET_QUA_P2_2026-12-06.md)
+- Macro-F1: Text 35,2 → SpeechCue 41,0 → đã trừ thanh 41,7 (greedy).
+- **Giọng giúp, và vững** (+5,8; bỏ speaker 0 +3,2); WF1 +7,0, so với IEMOCAP +1,5.
+- Trừ thanh ở mức câu không khác (+0,7, CI chứa 0).
+- Nhãn `sad` của LLaMA-3 (`>s`) làm greedy lệch: F1 của `sad` tụt khoảng 20 điểm.
+
 **Kết quả P0 + I1 + I3 (05/12, đủ):** [`docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`](docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md)
 - LLM chưa tích hợp giọng hơn phép ghép thẳng (P0a).
 - Hiệu giọng không vững khi bỏ speaker 0 (P0d).

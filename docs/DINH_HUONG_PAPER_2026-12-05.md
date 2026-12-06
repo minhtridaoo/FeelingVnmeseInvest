@@ -203,3 +203,39 @@ Chi tiết ở `docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`. Tóm lại, phần 
 | 28/12–11/01 | Bảng phụ (bỏ speaker 0, PSOLA G2), hình; nháp 4 trang |
 | 11/01–31/01 | Cô và Thực đọc, sửa; kiểm lại Scopus/hạn nộp |
 | 09/02 | Nộp Interspeech |
+
+## 9. Sau P2 seed 42 (06/12/2026): hướng đi tiếp
+
+**Trạng thái:** `PROPOSED`. Kết quả ở `docs/layers/KET_QUA_P2_2026-12-06.md`.
+
+### 9.1 Đang ở đâu
+
+- Đã có **bảng chính sơ bộ** trên tiếng Việt: Text 35,2 → SpeechCue 41,0 → đã trừ thanh 41,7 macro-F1 (greedy).
+- **RQ1 đã có câu trả lời (sơ bộ): giọng giúp, và vững** (+5,8; bỏ speaker 0 +3,2). Hiệu lớn hơn tiếng Anh nhiều lần (WF1 +7,0 so với +1,5).
+- **RQ2: trừ thanh mức câu không khác** (+0,7, CI chứa 0). Khớp G1. Còn mở với căn chỉnh tốt hơn (MFA) và mô tả theo âm tiết.
+- Theo bảng đọc của PREREG_P2, câu chuyện của bài là **benchmark + phân tích**, kèm thử mô tả mịn / theo âm tiết.
+- Câu chuyện đề xuất cho Interspeech: *"Ở tiếng Việt, lời ASR ngắn mang ít cảm xúc, nên LLM dựa vào mô tả giọng nhiều hơn tiếng Anh nhiều lần. Nhưng mô tả 5 mức của cả câu là nút thắt (P0/I3), và trừ thanh ở mức câu không giúp (G1, P2-c)."*
+
+### 9.2 Việc tiếp, theo thứ tự ưu tiên
+
+| # | Việc | Ai | GPU | Vì sao |
+|---|---|---|---|---|
+| 1 | **Seed 7** cho T, TP, TPI3 (`notebooks/train_{T,TP,TPI3}_s7_visec_kaggle.ipynb`, mỗi tài khoản 1 cái) | Trí | khoảng 3 giờ mỗi tài khoản | PREREG_P2 bắt buộc; số trong bài = trung bình 2 seed |
+| 2 | **Prompt tiếng Việt** (TP-vi): hướng dẫn + mô tả giọng bằng tiếng Việt, cùng đặc trưng | Claude viết, Trí chạy | khoảng 3 giờ × 2 seed | Cô muốn "invest tiếng Việt"; reviewer sẽ hỏi "sao prompt tiếng Anh?" |
+| 3 | **I2: mô tả mịn hơn** (nhiều mức hơn, hoặc có thêm hình dạng đường F0 / ngắt nghỉ) | Claude viết, Trí chạy | khoảng 3 giờ × 2 seed | P0a + I3-c cho thấy 5 mức chữ là nút thắt. Đây là ứng viên phương pháp chính |
+| 4 | **MFA tiếng Việt** (PREREG_ALIGN) trên Kaggle CPU → I3-MFA + mô tả theo âm tiết (kiểu VowelPrompt) | Claude viết, Trí chạy | CPU | Chỉ cách này mới kiểm đúng được ý "trừ thanh" (RQ2) |
+| 5 | **Viết bản nháp 4 trang** (khung, bảng, hình) song song với 2–4 | Claude nháp, Trí sửa, cô và Thực đọc | — | Hạn 09/02/2027 |
+| 6 | Hỏi Thực: số IEMOCAP lấy từ sinh chữ hay chấm điểm? Có thể chấm lại cả hai cách trên `preds`/adapter của Thực không? | Trí | — | Để so ViSEC–IEMOCAP cho đúng (mục 5.3 của KET_QUA_P2) |
+
+- Mỗi hàng mới (2, 3, 4) cần một **phụ lục PREREG** viết trước khi chạy: quy tắc so với TP, cả bản đầy đủ lẫn bản bỏ speaker 0.
+- **Ngân sách:** mỗi cấu hình × seed tốn khoảng 3 giờ trên một tài khoản; 3 tài khoản chạy được khoảng 25–30 cấu hình × seed mỗi tuần. Đủ cho mục 1–4 trong 2 tuần.
+
+### 9.3 Lịch cập nhật
+
+| Tuần | Việc |
+|---|---|
+| 07/12 | Seed 7 (3 tài khoản). Claude: TP-vi + I2 + phụ lục PREREG; script MFA |
+| 14/12 | Chạy TP-vi, I2 (2 seed); MFA trên Kaggle CPU. Claude: nháp phần phương pháp + bảng |
+| 21/12 | Hàng mô tả theo âm tiết / I3-MFA nếu MFA đạt; chốt bảng chính |
+| 28/12–31/01 | Viết, hình, phân tích phụ (L1/P0 trên adapter đã train nếu kịp); cô và Thực đọc |
+| 09/02 | Nộp Interspeech 2027 |

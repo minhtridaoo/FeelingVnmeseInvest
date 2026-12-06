@@ -25,6 +25,7 @@ ap.add_argument("--contrast", action="append", default=[])
 ap.add_argument("--out", required=True)
 ap.add_argument("--n_boot", type=int, default=2000)
 ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--pred_col", default="pred", help="pred = chấm điểm nhãn; pred_greedy = như sinh chữ greedy (chính theo PREREG_P2 khi gen_check < 90%%)")
 ap.add_argument("--allow_partial", action="store_true", help="cho phép run thiếu fold (chỉ để xem tạm, không dùng cho quyết định)")
 args = ap.parse_args()
 OUT = Path(args.out)
@@ -38,8 +39,19 @@ def P(*a):
     print(s, flush=True)
 
 
+def greedy_from_scores(logp, labs, score_map):
+    """Nhãn mà sinh chữ greedy ra, từ điểm log 4 nhãn: nhãn kiểu B (token riêng, vd 'sad' = '>s') thắng nếu p(B) > p('>')
+    ~ 1 - tổng p(B); không thì argmax trong nhãn kiểu A. Kiểm 06/12: khớp sinh chữ thật 239/240."""
+    isA = np.array([score_map.get(l, ["A"])[0] == "A" for l in labs])
+    pr = np.exp(logp)
+    pB = np.where(isA, 0.0, pr)
+    a_best = np.where(isA, pr, -np.inf).argmax(1)
+    return np.array(labs)[np.where(pB.max(1) > 1.0 - pB.sum(1), pB.argmax(1), a_best)]
+
+
 def load(run_dir):
     run_dir = Path(run_dir)
+    assert run_dir.is_dir() and list(run_dir.glob("fold*/DONE.json")), f"không thấy fold nào đã xong trong {run_dir}"
     preds, infos = {}, []
     for fd in sorted(run_dir.glob("fold*")):
         if not (fd / "DONE.json").exists():
@@ -49,6 +61,10 @@ def load(run_dir):
         for f in fd.glob("preds_test_*.csv"):
             c = f.stem.replace("preds_test_", "")
             d = pd.read_csv(f, dtype={"uid": str}, encoding="utf-8-sig")
+            if args.pred_col == "pred_greedy":
+                d["pred"] = greedy_from_scores(d[[f"s_{l}" for l in info["labels"]]].values, info["labels"], info.get("score_map", {}))
+            elif args.pred_col != "pred":
+                d["pred"] = d[args.pred_col]
             d["fold"] = info["test_fold"]
             preds.setdefault(c, []).append(d)
     return {c: pd.concat(v, ignore_index=True) for c, v in preds.items()}, infos
@@ -71,6 +87,8 @@ def load_avg(spec):
         d = ds[0].copy()
         d[cols] = np.log(pr)
         d["pred"] = np.array(labs)[pr.argmax(1)]
+        if args.pred_col == "pred_greedy":  # greedy trên xác suất trung bình của các seed
+            d["pred"] = greedy_from_scores(np.log(pr), labs, loaded[0][1][0].get("score_map", {}))
         out[c] = d
     infos = loaded[0][1] + [dict(i, _extra=True) for L in loaded[1:] for i in L[1]]  # _extra: fold của seed sau
     name = Path(parts[0]).name + "+" + "+".join(Path(x).name.split("_")[-1] for x in parts[1:])
@@ -93,12 +111,31 @@ for r in args.runs:
     LABELS = LABELS or infos[0]["labels"]
 
 
+def _f1s(g, p):
+    """F1 từng lớp + số câu vàng mỗi lớp, tính bằng ma trận nhầm lẫn (nhanh hơn sklearn ~50x; cùng kết quả,
+    zero_division=0). Nhận mảng nhãn chữ hoặc mảng chỉ số lớp."""
+    K = len(LABELS)
+    if g.dtype.kind not in "iu":
+        g, p = LIDX(g), LIDX(p)
+    cm = np.bincount(g * K + p, minlength=K * K).reshape(K, K)
+    tp = np.diag(cm).astype(float)
+    den = cm.sum(0) + cm.sum(1)
+    f1 = np.divide(2 * tp, den, out=np.zeros(K), where=den > 0)
+    return f1, cm.sum(1)
+
+
+def LIDX(a):
+    m = {l: i for i, l in enumerate(LABELS)}
+    return np.array([m[x] for x in np.asarray(a)], dtype=np.int64)
+
+
 def mf1(g, p):
-    return 100 * f1_score(g, p, labels=LABELS, average="macro", zero_division=0)
+    return 100 * _f1s(np.asarray(g), np.asarray(p))[0].mean()
 
 
 def wf1(g, p):
-    return 100 * f1_score(g, p, labels=LABELS, average="weighted", zero_division=0)
+    f1, sup = _f1s(np.asarray(g), np.asarray(p))
+    return 100 * float((f1 * sup).sum() / max(sup.sum(), 1))
 
 
 rows = []
@@ -133,8 +170,8 @@ for spec in args.contrast:
     m = A.merge(B[["uid", "pred"]], on="uid", suffixes=("_a", "_b"))
     assert len(m) == len(A) == len(B), f"{spec}: hai vế không cùng tập câu ({len(A)} / {len(B)} / chung {len(m)})"
     for sub_name, sub in [("all", m), ("no_spk0", m[m.speaker_id != 0])]:
-        g = sub.gold.values
-        pa, pb = sub.pred_a.values, sub.pred_b.values
+        g = LIDX(sub.gold.values)
+        pa, pb = LIDX(sub.pred_a.values), LIDX(sub.pred_b.values)
         groups = sub.group.values
         ug = np.unique(groups)
         idx_of = {u: np.where(groups == u)[0] for u in ug}

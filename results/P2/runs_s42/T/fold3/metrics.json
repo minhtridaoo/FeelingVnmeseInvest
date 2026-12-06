@@ -1,0 +1,207 @@
+{
+ "info": {
+  "test_fold": 3,
+  "val_fold": 4,
+  "train_folds": [
+   0,
+   1,
+   2
+  ],
+  "train_cond": [
+   "T"
+  ],
+  "eval_conds": [
+   "T"
+  ],
+  "labels": [
+   "happy",
+   "sad",
+   "neutral",
+   "angry"
+  ],
+  "seed": 42,
+  "n_train": 3604,
+  "steps": 226,
+  "train_min": 41.75,
+  "eval_min": 4.01,
+  "total_min": 46.64,
+  "sec_per_step": 11.085,
+  "smoke": false,
+  "hparams": {
+   "lr": 0.0002,
+   "epochs": 1.0,
+   "batch": 4,
+   "grad_accum": 4,
+   "warmup": 0.03,
+   "weight_decay": 0.0,
+   "r": 16,
+   "alpha": 32,
+   "dropout": 0.05,
+   "init_adapter": "",
+   "base": "unsloth/llama-3-8b-Instruct",
+   "tiny_model": "",
+   "debug_train_head": false
+  },
+  "score_map": {
+   "happy": [
+    "A",
+    "happy"
+   ],
+   "sad": [
+    "B",
+    ">s"
+   ],
+   "neutral": [
+    "A",
+    "neutral"
+   ],
+   "angry": [
+    "A",
+    "ang"
+   ]
+  },
+  "gen_check": {
+   "agree": 14,
+   "n": 16
+  },
+  "gpu_gib": 11.692323684692383,
+  "versions": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2"
+  }
+ },
+ "results": {
+  "test/T": {
+   "n": 700,
+   "wf1": 35.48354896973602,
+   "mf1": 34.86424256979493,
+   "acc": 38.142857142857146,
+   "f1_per_class": {
+    "happy": 16.05,
+    "sad": 44.64,
+    "neutral": 36.32,
+    "angry": 42.44
+   },
+   "confusion": [
+    [
+     13,
+     40,
+     58,
+     29
+    ],
+    [
+     4,
+     100,
+     21,
+     33
+    ],
+    [
+     2,
+     110,
+     81,
+     56
+    ],
+    [
+     3,
+     40,
+     37,
+     73
+    ]
+   ],
+   "pred_dist": {
+    "sad": 290,
+    "neutral": 197,
+    "angry": 191,
+    "happy": 22
+   }
+  },
+  "val/T": {
+   "n": 695,
+   "wf1": 33.50278548,
+   "mf1": 32.199664708955275,
+   "acc": 35.97122302158273,
+   "f1_per_class": {
+    "happy": 13.66,
+    "sad": 43.18,
+    "neutral": 38.72,
+    "angry": 33.23
+   },
+   "confusion": [
+    [
+     11,
+     45,
+     63,
+     20
+    ],
+    [
+     6,
+     95,
+     19,
+     36
+    ],
+    [
+     4,
+     95,
+     91,
+     57
+    ],
+    [
+     1,
+     49,
+     50,
+     53
+    ]
+   ],
+   "pred_dist": {
+    "sad": 284,
+    "neutral": 223,
+    "angry": 166,
+    "happy": 22
+   }
+  },
+  "test/T/calibrated": {
+   "n": 700,
+   "wf1": 40.0738358473019,
+   "mf1": 37.93561676276907,
+   "acc": 42.857142857142854,
+   "f1_per_class": {
+    "happy": 21.23,
+    "sad": 40.82,
+    "neutral": 51.11,
+    "angry": 38.58
+   },
+   "confusion": [
+    [
+     19,
+     18,
+     97,
+     6
+    ],
+    [
+     4,
+     60,
+     73,
+     21
+    ],
+    [
+     10,
+     42,
+     172,
+     25
+    ],
+    [
+     6,
+     16,
+     82,
+     49
+    ]
+   ],
+   "pred_dist": {
+    "neutral": 424,
+    "sad": 136,
+    "angry": 101,
+    "happy": 39
+   }
+  }
+ }
+}

@@ -159,3 +159,28 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
   - kiểm hợp lệ (5/5 fold, gen_check ≥ 90%, loss giảm);
   - seed 42 cho kết luận sơ bộ, kết luận cuối trên trung bình 2 seed;
   - bảng đọc kết quả gồm cả phương án lùi.
+
+## 2026-12-06 — Đọc P2 seed 42 (train trên ViSEC), sửa cách giải mã, notebook seed 7, hướng tiếp
+
+**Trạng thái:** `EXECUTED` (kiểm hợp lệ, đọc theo PREREG_P2, sửa code, notebook seed 7); `PROPOSED` (TP-vi, I2, MFA, lịch); `PENDING` (seed 7).
+
+- 3 zip `p2_{T,TP,TPI3}_results.zip`: đủ 5/5 fold, loss giảm, mỗi notebook khoảng 2,5–3 giờ, 11–14 s/bước, GPU 11,9 GiB.
+- **Kiểm hợp lệ 2 không đạt:** gen_check 70–71/80 (< 90%).
+  - 27/28 câu lệch có dạng: chấm điểm ra `sad`, sinh chữ ra nhãn khác. Do `sad` = `>s` khác nhánh `>`; greedy chọn từng bước, chấm điểm chọn xác suất cả chuỗi.
+  - Theo quy tắc, chấm lại như sinh chữ: dựng greedy từ điểm đã lưu (p(`>`) ≈ 1 − p(`>s`), vì tổng 4 nhãn ≥ 0,97). Khớp sinh chữ thật 239/240.
+  - **Kết quả chính = greedy.** Đây là cách xử lý theo đúng quy tắc, không phải sửa sau khi xem số. Ghi lại vì sinh chữ được dựng từ điểm thay vì chạy lại thật.
+- **Kết quả (greedy, macro-F1):**
+  - T 35,20; TP 41,02; TPI3 41,73.
+  - P2-a +5,82 [+1,71; +7,08] (bỏ speaker 0 +3,20 [+1,16; +5,10]): **giúp, vững**.
+  - P2-b +12,54: dùng nội dung mô tả.
+  - P2-c +0,71 [−0,26; +3,02]: **không khác** (bỏ speaker 0 +1,81 [+0,38; +3,27] là phụ).
+  - P2-f +6,73.
+  - Chấm điểm (phụ) cùng chiều, cao hơn 4–5 điểm. Ô đọc: "Giúp × Không khác" → benchmark + phân tích, thử mô tả mịn / theo âm tiết.
+- Kiểm thêm: lời ViSEC gần như không lặp (4.917/4.999), trung vị 8 âm tiết. Vậy chỉ-lời yếu không phải do câu kịch bản.
+- **Code:**
+  - `sft_lora.py`: `greedy_pred`, cột `pred_greedy`, metrics `/greedy`, gen_check so cả hai cách.
+  - `aggregate.py`: `--pred_col`, `greedy_from_scores` (cả khi gộp seed), F1 bằng ma trận nhầm lẫn (khớp sklearn tuyệt đối, khoảng 10 phút → 9 giây), assert khi thư mục run rỗng.
+  - `make_notebook_train.py --seed N`; cell 7 gộp thêm `agg_greedy`.
+  - Kiểm local bằng tiny model + gộp 2 seed. 6 notebook hợp lệ cú pháp.
+- **Bẫy khi test:** trong Git Bash, đường dẫn `/d/...` đứng sau dấu `+` trong một tham số không được đổi sang dạng Windows. Dùng `D:/...` khi gộp seed ở máy.
+- Kết quả ở `results/P2/`; đọc kết quả ở `docs/layers/KET_QUA_P2_2026-12-06.md`; hướng tiếp ở DINH_HUONG mục 9.

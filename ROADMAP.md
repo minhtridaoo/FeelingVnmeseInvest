@@ -68,7 +68,7 @@ Câu chuyện bản 04/12, giữ làm khung:
 | C3: sửa đầu vào giúp | **05/12 (zero-shot):** I1 không giúp (−0,44); I3 giúp ở ngoài LLM (I3-c +1,10) nhưng không giúp trong LLM (I3-a −0,07) | I2; I3 khi đã train (P2-c); I3-MFA |
 | C4: LoRA ít đủ dùng | **P0b KHÔNG ĐẠT:** hiệu chỉnh lấp 56%, còn +2,49 → có lý do để train thật | P2 (mốc: 42,3 hiệu chỉnh, 44,8 đầu đọc tuyến tính) |
 | C5: khác biệt do tiếng Việt chứ không do chuyển miền | Mốc IEMOCAP của Thực (4 phương pháp × 5 fold, cùng công thức) | P3 (L1 trên IEMOCAP); thêm một bộ tiếng Việt thứ hai |
-| **C0: benchmark train trên ViSEC** (bảng chính) | **05/12:** code + 3 notebook (T / TP / TPI3) + PREREG_P2 sẵn sàng, đã kiểm local | Chạy trên 3 tài khoản Kaggle; seed 7; notebook v3 của Thực để khớp lịch lr |
+| **C0: benchmark train trên ViSEC** (bảng chính) | **06/12 (seed 42):** T 35,2 · TP 41,0 · TPI3 41,7 macro-F1; giọng giúp vững (P2-a +5,8; bỏ speaker 0 +3,2); trừ thanh mức câu không khác (P2-c) | Chạy trên 3 tài khoản Kaggle; seed 7; notebook v3 của Thực để khớp lịch lr |
 | **C6: căn chỉnh âm tiết đủ tốt** cho đặc trưng mức âm tiết | **05/12: mốc PhoWhisper cho R²(thanh) của độ dốc F0 = 0,007, tức không đủ** | MFA tiếng Việt (PREREG_ALIGN) |
 
 ## 3. Các mốc
@@ -77,7 +77,7 @@ Câu chuyện bản 04/12, giữ làm khung:
 |---|---|---|
 | M1 | P0 + I1 chạy xong, đọc theo PREREG_P0 | ✅ **05/12 tối:** xong. P0d không đứng vững, I1 không đạt |
 | M2 | I3 + I2 (sửa đầu vào, zero-shot) + **căn chỉnh MFA** | Chọn được khuôn tốt nhất; R²(thanh) của độ dốc F0 tăng rõ khi dùng MFA. **05/12 tối:** I3 xong (chỉ I3-c đạt); MFA chưa làm |
-| M3 | **Train trên ViSEC:** Text, SpeechCue, theo âm tiết, InstructERC + bản đã trừ thanh; 5 fold; ≥ 2 seed | Bảng chính của paper (đặt cạnh IEMOCAP). **05/12:** đợt 1 = T, TP, TPI3 × 5 fold, seed 42 (PREREG_P2) |
+| M3 | **Train trên ViSEC:** Text, SpeechCue, theo âm tiết, InstructERC + bản đã trừ thanh; 5 fold; ≥ 2 seed | Bảng chính của paper (đặt cạnh IEMOCAP). **06/12:** seed 42 xong (T, TP, TPI3); còn seed 7, TP-vi, I2, theo âm tiết (MFA) |
 | M4 | Các đối chứng: resyn, tiếng Anh (P3), bộ dữ liệu thứ hai | Đủ cho C1 và C5 |
 | M5 | Bản nháp paper + hình | Gửi cô và Thực đọc |
 

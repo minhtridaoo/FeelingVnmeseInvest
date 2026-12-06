@@ -1,0 +1,48 @@
+run T_s42: folds [0, 1, 2, 3, 4], conds ['T'], n_train/fold [2089, 3612, 3605, 3604, 2087], phút/fold [36.19, 45.86, 49.31, 46.64, 36.15], seed [42]
+run TP_s42: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087], phút/fold [50.94, 60.85, 54.7, 61.47, 51.02], seed [42]
+run TPI3_s42: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087], phút/fold [60.43, 59.11, 65.59, 59.65, 62.32], seed [42]
+
+=== BẢNG CHÍNH (test, out-of-fold) ===
+     run cond  subset    n  n_folds  mf1_pooled  wf1_pooled  acc_pooled  mf1_fold_mean  mf1_fold_sd  wf1_fold_mean  wf1_fold_sd
+   T_s42    T     all 4999        5       35.20       36.53       38.19          35.55         4.81          37.13         3.60
+   T_s42    T no_spk0 2782        4       38.22       39.21       40.44          36.95         4.23          38.08         3.34
+  TP_s42    T     all 4999        5       34.29       35.42       37.57          35.24         6.69          37.11         5.98
+  TP_s42    T no_spk0 2782        4       38.75       40.37       42.06          37.33         5.54          39.11         4.59
+  TP_s42   TP     all 4999        5       41.02       43.57       46.85          39.51         2.33          42.15         1.88
+  TP_s42   TP no_spk0 2782        4       41.41       42.81       44.61          40.11         2.19          41.66         1.78
+  TP_s42  TPs     all 4999        5       28.48       29.06       30.19          28.32         3.69          29.59         3.15
+  TP_s42  TPs no_spk0 2782        4       30.73       31.63       31.88          29.49         2.98          30.52         2.74
+TPI3_s42    T     all 4999        5       35.01       36.26       38.03          35.57         5.58          37.46         4.27
+TPI3_s42    T no_spk0 2782        4       38.75       40.05       41.23          37.67         3.51          39.08         2.59
+TPI3_s42   TP     all 4999        5       41.73       44.28       47.23          41.23         2.97          43.81         1.23
+TPI3_s42   TP no_spk0 2782        4       43.22       44.60       46.26          42.44         1.42          43.92         1.39
+TPI3_s42  TPs     all 4999        5       28.30       28.58       29.71          29.17         4.20          30.16         3.96
+TPI3_s42  TPs no_spk0 2782        4       31.73       32.52       32.71          30.95         1.58          31.83         1.54
+
+=== HIỆU GHÉP CẶP (bootstrap theo nhóm, CI 95%) ===
+                  contrast  subset metric    n  n_groups  diff  ci_lo  ci_hi  ci_excludes_0
+       TP_s42:TP - T_s42:T     all    mf1 4999       145  5.82   1.71   7.08           True
+       TP_s42:TP - T_s42:T     all    wf1 4999       145  7.04   2.20   9.23           True
+       TP_s42:TP - T_s42:T no_spk0    mf1 2782       144  3.20   1.16   5.10           True
+       TP_s42:TP - T_s42:T no_spk0    wf1 2782       144  3.59   1.52   5.52           True
+    TP_s42:TP - TP_s42:TPs     all    mf1 4999       145 12.54   8.67  13.82           True
+    TP_s42:TP - TP_s42:TPs     all    wf1 4999       145 14.51   8.77  16.98           True
+    TP_s42:TP - TP_s42:TPs no_spk0    mf1 2782       144 10.68   8.38  13.03           True
+    TP_s42:TP - TP_s42:TPs no_spk0    wf1 2782       144 11.17   8.32  14.44           True
+   TPI3_s42:TP - TP_s42:TP     all    mf1 4999       145  0.71  -0.26   3.02          False
+   TPI3_s42:TP - TP_s42:TP     all    wf1 4999       145  0.71  -0.29   2.98          False
+   TPI3_s42:TP - TP_s42:TP no_spk0    mf1 2782       144  1.81   0.38   3.27           True
+   TPI3_s42:TP - TP_s42:TP no_spk0    wf1 2782       144  1.80   0.36   3.29           True
+TPI3_s42:TP - TPI3_s42:TPs     all    mf1 4999       145 13.43   9.63  14.59           True
+TPI3_s42:TP - TPI3_s42:TPs     all    wf1 4999       145 15.70   9.77  18.42           True
+TPI3_s42:TP - TPI3_s42:TPs no_spk0    mf1 2782       144 11.49   8.99  13.99           True
+TPI3_s42:TP - TPI3_s42:TPs no_spk0    wf1 2782       144 12.09   9.14  15.78           True
+     TPI3_s42:TP - T_s42:T     all    mf1 4999       145  6.53   3.54   7.54           True
+     TPI3_s42:TP - T_s42:T     all    wf1 4999       145  7.75   3.90   9.35           True
+     TPI3_s42:TP - T_s42:T no_spk0    mf1 2782       144  5.01   3.00   6.94           True
+     TPI3_s42:TP - T_s42:T no_spk0    wf1 2782       144  5.39   3.42   7.40           True
+      TP_s42:TP - TP_s42:T     all    mf1 4999       145  6.73   0.79   8.89           True
+      TP_s42:TP - TP_s42:T     all    wf1 4999       145  8.15   0.36  12.01           True
+      TP_s42:TP - TP_s42:T no_spk0    mf1 2782       144  2.66   0.16   5.10           True
+      TP_s42:TP - TP_s42:T no_spk0    wf1 2782       144  2.43  -0.20   5.19          False
+AGG OK
