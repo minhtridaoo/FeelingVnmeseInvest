@@ -2,24 +2,32 @@
 
 Cập nhật 06/12/2026. File notebook nằm ở thư mục `notebooks/` của repo.
 
-## ▶ LỘ TRÌNH CHẠY GẦN NHẤT (cập nhật 07/12/2026 tối)
+## ▶ LƯỢT 3: LỘ TRÌNH CHẠY (cập nhật 07/12/2026 tối)
 
-Mỗi tài khoản chạy **lần lượt từ trái sang phải**. Xong cái nào thì gửi zip cho Claude; Claude cập nhật cây trạng thái và lộ trình. Notebook nằm ở `notebooks/`; **import bản mới nhất** (đã dựng lại 07/12 tối).
+**Import bản notebook mới nhất** trong `notebooks/` (đã dựng lại 07/12 tối). Mỗi tài khoản chạy **lần lượt từ trái sang phải**. Xong cái nào gửi zip cho Claude.
 
-| Tài khoản | Đang chạy | Tiếp 1 | Tiếp 2 | Tiếp 3 |
+| Tài khoản | 1 | 2 | 3 | Tổng |
 |---|---|---|---|---|
-| **1** | `train_TPvi_s7` | **`l3_TPvi`** ¹ | `train_TV` | `train_TV_s7` |
-| **2** | `train_TPI2_s7` | **`l3_TP`** ¹ | `train_TPsp` | `train_TPV` → `train_TPV_s7` → `train_TPsp_s7` |
-| **3** | (rảnh) → **`train_TPinit_s7`** | **`l3_TPinit`** ¹ | `train_TPviinit` ² → `train_TPviinit_s7` | `train_TPqwen` → `train_TPqwen_s7` (ưu tiên thấp) |
+| **1** | **`l3_TPvi`** ¹ (khoảng 1–1,5 giờ) | **`train_TPV`** (khoảng 3 giờ) | `train_TPV_s7` | khoảng 7,5 giờ |
+| **2** | **`l3_TP`** ¹ (khoảng 1–1,5 giờ) | **`train_TV`** | `train_TV_s7` | khoảng 7,5 giờ |
+| **3** | **`train_TPsp`** | `train_TPsp_s7` | `train_TPqwen` → `train_TPqwen_s7` (nếu còn quota) | 6–13 giờ |
 
-¹ **L3 cần thêm input:** output của notebook `train_{RUN}` (seed 42) **cùng tài khoản**: Add Input → Your Work → Notebooks. Nếu tài khoản đó không phải nơi đã chạy `train_{RUN}` thì đổi sang đúng tài khoản. GPU T4 x2, khoảng 1–1,5 giờ.
-² Chạy `TPviinit` **sau khi** Claude đọc xong seed 7 của TPvi và TPinit (theo PREREG_P3: gộp chỉ có ý nghĩa nếu hai hàng đó giữ được).
+**Input cho từng notebook:**
 
-**Input chung** của mọi `train_*`: chỉ dataset `kaggle-upload-l1`. TPqwen tự tải Qwen2.5-7B từ HuggingFace (Internet bật).
+| Notebook | Accelerator | Input cần Add | Gửi lại |
+|---|---|---|---|
+| `train_TPV`, `train_TPV_s7` | GPU **T4 x2**, Internet bật | dataset `kaggle-upload-l1` | `p2_TPV_s42_results.zip`, `p2_TPV_s7_results.zip` |
+| `train_TV`, `train_TV_s7` | GPU T4 x2, Internet bật | dataset `kaggle-upload-l1` | `p2_TV_s42…`, `p2_TV_s7…` |
+| `train_TPsp`, `train_TPsp_s7` | GPU T4 x2, Internet bật | dataset `kaggle-upload-l1` | `p2_TPsp_s42…`, `p2_TPsp_s7…` |
+| `train_TPqwen`, `train_TPqwen_s7` | GPU T4 x2, Internet bật (tải Qwen2.5-7B, khoảng 15 GB) | dataset `kaggle-upload-l1` | `p2_TPqwen…` |
+| **`l3_TPvi`** | GPU T4 x2, Internet bật | dataset `kaggle-upload-l1` **+ output của notebook `train_TPvi` (seed 42)** ¹ | `l3_TPvi_results.zip` |
+| **`l3_TP`** | GPU T4 x2, Internet bật | dataset `kaggle-upload-l1` **+ output của notebook `train_TP` (seed 42)** ¹ | `l3_TP_results.zip` |
 
-**Gửi lại:**
-- `p2_{RUN}_s{seed}_results.zip` cho mỗi notebook train;
-- `l3_{RUN}_results.zip` cho mỗi notebook L3.
+¹ **Cách thêm output notebook làm input:** trong notebook L3 → **Add Input → Your Work → Notebooks** → chọn notebook `train_TPvi` (hoặc `train_TP`) **bản seed 42**.
+- Notebook train đó phải nằm ở **cùng tài khoản** (theo lộ trình cũ: `train_TPvi` chạy ở tk1, `train_TP` ở tk2). Nếu bạn đã chạy ở tài khoản khác thì đổi L3 sang đúng tài khoản đó.
+- Bước 3 của notebook tự kiểm: DỪNG ngay nếu không thấy đủ 5 adapter `runs/{RUN}_s42/fold*/adapter`.
+
+**Hoãn (không chạy lượt này):** `train_TPviinit[_s7]` (TPinit không giúp nên gộp mất lý do), `l3_TPinit`, `train_TPI3ctc[_s7]` (đã dừng).
 
 ## Cách làm chung cho mọi notebook
 

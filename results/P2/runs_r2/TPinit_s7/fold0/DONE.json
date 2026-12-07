@@ -1,0 +1,94 @@
+{
+ "test_fold": 0,
+ "val_fold": 1,
+ "train_folds": [
+  2,
+  3,
+  4
+ ],
+ "train_cond": [
+  "TP"
+ ],
+ "eval_conds": [
+  "T",
+  "TP",
+  "TPs"
+ ],
+ "labels": [
+  "happy",
+  "sad",
+  "neutral",
+  "angry"
+ ],
+ "seed": 7,
+ "n_train": 2089,
+ "steps": 131,
+ "train_min": 27.7,
+ "eval_min": 27.13,
+ "total_min": 55.65,
+ "sec_per_step": 12.686,
+ "smoke": false,
+ "hparams": {
+  "lr": 0.0002,
+  "epochs": 1.0,
+  "batch": 4,
+  "grad_accum": 4,
+  "warmup": 0.03,
+  "weight_decay": 0.0,
+  "r": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "init_adapter": "/kaggle/input/datasets/ojanek/kaggle-upload-l1/kaggle_upload_L1/adapter_fold_5",
+  "base": "unsloth/llama-3-8b-Instruct",
+  "tiny_model": "",
+  "debug_train_head": false,
+  "answer_space": false,
+  "prosody_tokens": 0,
+  "prosody_mode": "replace",
+  "proj_lr": 0.001
+ },
+ "eot": "<|eot_id|>",
+ "score_map": {
+  "happy": [
+   "A",
+   "happy"
+  ],
+  "sad": [
+   "B",
+   ">s"
+  ],
+  "neutral": [
+   "A",
+   "neutral"
+  ],
+  "angry": [
+   "A",
+   "ang"
+  ]
+ },
+ "init_adapter_cfg": {
+  "r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "target_modules": [
+   "gate_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj",
+   "k_proj",
+   "o_proj",
+   "down_proj"
+  ],
+  "base_model_name_or_path": "unsloth/llama-3-8b-Instruct"
+ },
+ "gen_check": {
+  "agree": 14,
+  "agree_greedy": 16,
+  "n": 16
+ },
+ "gpu_gib": 11.785343647003174,
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2"
+ }
+}

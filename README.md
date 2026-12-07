@@ -32,6 +32,8 @@
 
 Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [`ROADMAP.md`](ROADMAP.md) (bản trực quan: [`docs/roadmap.html`](docs/roadmap.html)). Việc đang làm: [`HANDOFF.md`](HANDOFF.md).
 
+**Lượt 2 chốt (07/12, 2 seed):** prompt tiếng Việt **44,5** (+2,6 so với TP, vững); mô tả mịn và LoRA ít từ adapter Thực **không khác**. Xem `docs/layers/KET_QUA_P2B_P2C_2026-12-07.md`.
+
 **Đợt 3 (07/12, sẵn sàng chạy, `docs/layers/PREREG_P3.md`):** prompt tiếng Việt + adapter Thực; vector giọng vào thẳng LLM; mổ layer adapter đã train; nhãn có dấu cách; Qwen2.5. Lộ trình: `docs/KAGGLE_RUNBOOK.md`.
 
 **Trạng thái mọi phương pháp:** [`docs/TRANG_THAI_PHUONG_PHAP.md`](docs/TRANG_THAI_PHUONG_PHAP.md). **P2 cuối (07/12, 2 seed):** T 35,8 · TP 41,9 · TPI3 42,2; giọng +6,0 vững; trừ thanh mức câu không khác. Sơ bộ: prompt tiếng Việt +3,9. Nhánh âm tiết đã dừng ([`docs/HAN_CHE_BAI.md`](docs/HAN_CHE_BAI.md)).

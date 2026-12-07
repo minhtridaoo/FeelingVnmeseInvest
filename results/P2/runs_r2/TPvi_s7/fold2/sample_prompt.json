@@ -1,0 +1,8 @@
+{
+ "train_cond": [
+  "TP"
+ ],
+ "prompt": "Bây giờ bạn là chuyên gia phân tích cảm xúc.\nĐoạn hội thoại dưới đây nằm giữa '### ###' và có thể có nhiều người nói.\n### Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\" ###\nMô tả giọng nói của Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\":\nNgười nói nói với cao độ rất thấp với độ biến thiên rất thấp, âm lượng cao với độ biến thiên thấp, tốc độ nói chậm.\nHãy chọn nhãn cảm xúc của Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\" dựa trên ngữ cảnh và các đặc trưng âm học.\nChỉ trả lời ĐÚNG MỘT nhãn trong <happy, sad, neutral, angry>.\nĐặt nhãn dự đoán trong thẻ <answer> </answer>.",
+ "rendered": "<|begin_of_text|><|start_header_id|>user<|end_header_id|>\n\nBây giờ bạn là chuyên gia phân tích cảm xúc.\nĐoạn hội thoại dưới đây nằm giữa '### ###' và có thể có nhiều người nói.\n### Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\" ###\nMô tả giọng nói của Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\":\nNgười nói nói với cao độ rất thấp với độ biến thiên rất thấp, âm lượng cao với độ biến thiên thấp, tốc độ nói chậm.\nHãy chọn nhãn cảm xúc của Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\" dựa trên ngữ cảnh và các đặc trưng âm học.\nChỉ trả lời ĐÚNG MỘT nhãn trong <happy, sad, neutral, angry>.\nĐặt nhãn dự đoán trong thẻ <answer> </answer>.<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n<answer>happy</answer><|eot_id|>",
+ "target": "<answer>happy</answer><|eot_id|>"
+}

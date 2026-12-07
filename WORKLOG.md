@@ -346,3 +346,18 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - **`docs/layers/PREREG_P3.md`:** P3-a (cộng dồn), P3-b (vector so với chữ), **P3-c (chính)**, P3-d (L32 hiệu của hiệu), P3-e (khoảng cách chấm điểm − greedy ≤ 1, F1 sad +10), P3-f (mô tả).
   - Kiểm loss giờ so trung bình 10 bước đầu với 10 bước cuối (rút kinh nghiệm TPinit fold 2).
 - **Cây trạng thái** trong TRANG_THAI_PHUONG_PHAP; **lộ trình gần nhất** trong runbook (tk1 TPvi_s7 → l3_TPvi → TV…; tk2 TPI2_s7 → l3_TP → TPsp → TPV…; tk3 TPinit_s7 → l3_TPinit → TPviinit → TPqwen).
+
+## 2026-12-07 tối — Chốt lượt 2 (seed 7 của TPvi, TPI2, TPinit) + quyết định lượt 3
+
+**Trạng thái:** `EXECUTED` (kiểm hợp lệ, gộp 2 seed, đọc theo PREREG_P2B/P2C, quyết định lượt 3, cập nhật cây/runbook/harness); `PENDING` (lượt 3).
+
+- Hợp lệ seed 7: 5/5 fold; greedy 78/80, 78/80, 79/80; loss (TB 10 đầu → 10 cuối) giảm ở mọi fold; TPinit adapter r16/α32.
+- **Cuối** (`results/P2/agg_round2_final_2seed_greedy/`):
+  - TPvi 44,48 (P2B-a +2,61 [+0,40; +3,76], bỏ speaker 0 +1,37 [+0,07; +2,59] → **tốt hơn, vững**).
+  - TPI2 42,13 (P2B-c +0,26 → **không khác**).
+  - TPinit 42,69 (P2C-a +0,82 → **không khác**).
+  - Mô tả thêm: TPvi:T − TP:T +5,71 [+1,19; +7,94] → lợi chủ yếu nhờ prompt tiếng Việt, không riêng giọng.
+- Seed 7 riêng: TPvi +0,94, TPI2 −0,68, TPinit +0,43 (seed 42: +3,92, +1,83, +2,24) → 1 seed thổi phồng.
+- **Quyết định (dựa trên kết quả, ghi rõ):** hoãn TPviinit (P3-a) vì TPinit không giúp; hạ ưu tiên L3 TPinit. Giữ P3-b/c (TV/TPV, prompt tiếng Anh như đã khoá).
+- Lộ trình lượt 3: tk1 l3_TPvi → TPV → TPV_s7; tk2 l3_TP → TV → TV_s7; tk3 TPsp → TPsp_s7 → (TPqwen).
+- Ghi `docs/layers/KET_QUA_P2B_P2C_2026-12-07.md`; DINH_HUONG mục 11; cây trạng thái; runbook (bảng input từng notebook).

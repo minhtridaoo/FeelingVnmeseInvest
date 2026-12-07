@@ -1,43 +1,44 @@
 # Trạng thái các phương pháp — bảng sống
 
-**Cập nhật lần cuối: 07/12/2026 tối.** Claude cập nhật bảng này mỗi khi có kết quả hoặc quyết định mới, cùng với HANDOFF/WORKLOG.
+**Cập nhật lần cuối: 07/12/2026 tối (lượt 2 chốt).** Claude cập nhật bảng này mỗi khi có kết quả hoặc quyết định mới, cùng với HANDOFF/WORKLOG.
 
 Quy ước:
 - Số chính = macro-F1 (%) theo cách sinh chữ (greedy), test gộp 5 fold (4.999 câu ViSEC), CI 95% bootstrap theo nhóm.
 - "Sơ bộ" = mới 1 seed. "Cuối" = trung bình 2 seed, đúng PREREG.
 - Đoán bừa đều 4 lớp thì khoảng 25.
 
-## 🌳 Cây trạng thái (cập nhật 07/12/2026 tối — đợt 3 sẵn sàng chạy)
+## 🌳 Cây trạng thái (cập nhật 07/12/2026 tối — lượt 2 chốt, lượt 3 sẵn sàng)
 
 ```
 FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (ViSEC)
 ├── 1. Nền
-│   ├── V0 kiểm dữ liệu ............................ ✅
-│   ├── V1a lời PhoWhisper ......................... ✅
+│   ├── V0 kiểm dữ liệu · V1a lời PhoWhisper ....... ✅
 │   ├── G2 làm phẳng F0 phá lời theo thanh ......... ✅ ủng hộ mạnh
 │   └── G1 F0 do thanh mang cảm xúc? ............... ✅ không đạt
 ├── 2. Zero-shot (adapter IEMOCAP của Thực, giữ nguyên)
 │   ├── L1 mổ 11 layer ............................. ✅ nút thắt ở đầu vào
 │   ├── P0 kiểm rẻ ................................. ✅ không hơn ghép thẳng; không vững khi bỏ speaker 0
 │   └── I1 / I3 sửa đầu vào ........................ ✅ không qua được LLM
-├── 3. Train trên ViSEC (bảng chính, greedy macro-F1)
-│   ├── T chỉ lời .................................. ✅ 35,8 (2 seed)
+├── 3. Train trên ViSEC — bảng chính (greedy macro-F1, TRUNG BÌNH 2 SEED)
+│   ├── T chỉ lời .................................. ✅ 35,8
 │   ├── TP lời + giọng ............................. ✅ 41,9 · giọng +6,0 VỮNG
 │   ├── TPI3 trừ thanh mức câu ..................... ✅ 42,2 · không khác
-│   ├── TPvi prompt tiếng Việt ..................... 🟡 44,9 (s42) · s7 ĐANG CHẠY (tk1)
-│   ├── TPI2 mô tả mịn 9 đặc trưng ................. 🟡 42,9 (s42) · s7 ĐANG CHẠY (tk2)
-│   ├── TPinit LoRA ít (adapter Thực) .............. 🟡 43,3 (s42) · s7 CHẠY NGAY (tk3)
+│   ├── TPvi prompt tiếng Việt ..................... ✅ 44,5 · +2,6 so với TP, VỮNG ⭐ tốt nhất
+│   │      (chỉ lời cũng +5,7 → lợi chủ yếu nhờ hiểu hướng dẫn tiếng Việt)
+│   ├── TPI2 mô tả mịn 9 đặc trưng ................. ✅ 42,1 · không khác (ngoài LLM có tin mới +1,05)
+│   ├── TPinit LoRA ít (adapter Thực) .............. ✅ 42,7 · không khác (s42 +2,2 không lặp lại)
 │   └── TPI3ctc trừ thanh mức âm tiết .............. ⛔ dừng (ALIGN không đạt) → hạn chế
-├── 4. Đợt 3 (PREREG_P3; code + notebook xong, đã kiểm local)
-│   ├── P3-a TPviinit: TPvi + adapter Thực ......... 📦 sẵn sàng (chạy sau khi có s7 của TPvi/TPinit)
-│   ├── P3-b TV: vector giọng THAY chữ ............. 📦 sẵn sàng
-│   ├── P3-c TPV: chữ + vector giọng (chính) ....... 📦 sẵn sàng
-│   ├── P3-d L3: mổ layer adapter đã train ......... 📦 sẵn sàng (TP, TPinit, TPvi)
-│   ├── P3-e TPsp: nhãn có dấu cách (sửa "sad") .... 📦 sẵn sàng
-│   └── P3-f TPqwen: mô hình nền Qwen2.5-7B ........ 📦 sẵn sàng (ưu tiên thấp)
-└── 5. Viết bài Interspeech 2027 (hạn 09/02/2027) .. ⏳ bắt đầu khi có P3-a/P3-c
+├── 4. Lượt 3 (PREREG_P3)
+│   ├── P3-c TPV: chữ + vector giọng (CHÍNH) ....... 📦 chạy lượt 3 (tk1)
+│   ├── P3-b TV: vector giọng thay chữ ............. 📦 chạy lượt 3 (tk2)
+│   ├── P3-d L3 mổ layer: TPvi (tk1), TP (tk2) ..... 📦 chạy lượt 3
+│   ├── P3-e TPsp: nhãn có dấu cách ................ 📦 chạy lượt 3 (tk3)
+│   ├── P3-f TPqwen: Qwen2.5-7B .................... 📦 lượt 3 nếu còn quota (tk3)
+│   ├── P3-a TPviinit .............................. ⏸ hoãn (TPinit không giúp → gộp mất lý do)
+│   └── L3 cho TPinit .............................. ⏸ hoãn (ưu tiên thấp)
+└── 5. Viết bài Interspeech 2027 (hạn 09/02/2027) .. 🔧 bắt đầu nháp ngay (không cần GPU)
 ```
-Ký hiệu: ✅ xong · 🟡 sơ bộ / đang chạy · 📦 sẵn sàng chạy · 🔧 đang viết code · ⏳ chưa tới · ⛔ dừng
+Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàng chạy · 🔧 đang làm · ⏸ hoãn · ⛔ dừng
 
 ## A. Bảng chính: train LoRA trên ViSEC
 
@@ -47,15 +48,15 @@ Ký hiệu: ✅ xong · 🟡 sơ bộ / đang chạy · 📦 sẵn sàng chạy 
 | **TP** | Lời + mô tả giọng 5 mức (SpeechCue) | T | **41,9**; TP − T **+6,03** [+0,79; +8,23], bỏ speaker 0 +2,34 [+0,30; +4,22] | ✅ cuối | **P2-a: giọng giúp, VỮNG** | — |
 | TPs | (đối chứng) tráo mô tả của câu khác | TP | 29,8; TP − TPs +12,11 | ✅ cuối | **P2-b: dùng nội dung mô tả** | — |
 | **TPI3** | Mô tả giọng, pitch đã trừ thanh (mức câu) | TP | 42,2; +0,37 [−0,55; +1,79] | ✅ cuối | **P2-c: KHÔNG KHÁC** | — |
-| **TPinit** | "LoRA ít": train tiếp adapter IEMOCAP của Thực | TP | 43,3 (s42); +2,24 [+0,17; +3,70], bỏ speaker 0 +1,05 (CI chạm 0) | 🟡 sơ bộ | Đang nghiêng về "có lợi" | **seed 7** (`train_TPinit_s7`) |
-| **TPvi** | Prompt + mô tả giọng bằng **tiếng Việt** | TP | **44,9** (s42); **+3,92** [+0,45; +6,62], bỏ speaker 0 +1,29 [+0,17; +2,51] | 🟡 sơ bộ | Đang nghiêng về "tốt hơn" | **seed 7** (`train_TPvi_s7`) |
-| **TPI2** | Mô tả mịn: thêm khoảng cao độ, cuối câu lên/xuống, độ trong giọng, ngắt nghỉ | TP | 42,9 (s42); +1,83 [−0,53; +3,56] | 🟡 sơ bộ | Đang nghiêng về "không khác" | **seed 7** (`train_TPI2_s7`) |
+| **TPinit** | "LoRA ít": train tiếp adapter IEMOCAP của Thực | TP | 42,7; +0,82 [−0,25; +1,42] | ✅ cuối | **P2C-a: KHÔNG KHÁC** (s42 +2,24 không lặp lại) | — |
+| **TPvi** | Prompt + mô tả giọng bằng **tiếng Việt** | TP | **44,5**; **+2,61** [+0,40; +3,76], bỏ speaker 0 +1,37 [+0,07; +2,59]. Chỉ lời cũng +5,71 | ✅ cuối | **P2B-a: TỐT HƠN, VỮNG** ⭐ | — |
+| **TPI2** | Mô tả mịn: thêm khoảng cao độ, cuối câu lên/xuống, độ trong giọng, ngắt nghỉ | TP | 42,1; +0,26 [−0,82; +0,78] | ✅ cuối | **P2B-c: KHÔNG KHÁC** → vector giọng (P3) | — |
 | P2B-e | (ngoài LLM) logistic 9 đặc trưng so với 5 | — | +1,05 [+0,28; +2,64]; bỏ speaker 0 +1,59 | ✅ | **Có thông tin mới** (thông tin có, nhưng qua chữ thì LLM chưa dùng thêm) | — |
 | TPI3ctc | Trừ thanh **mức âm tiết** (mốc CTC) | TP | — | ⛔ **dừng** | Điều kiện ALIGN không đạt → không chạy | Ghi vào hạn chế |
 
 **So với tiếng Anh (WF1, cùng công thức):** giọng thêm **+7,2** trên ViSEC (bỏ speaker 0 +2,6), so với +1,5 trên IEMOCAP (Thực). Chỉ lời: 36,9 (ViSEC) so với 75,9 (IEMOCAP).
 
-**Dao động theo seed:** từng seed riêng lệch tới khoảng ±1,7 điểm. Ví dụ seed 7 riêng: TP − T = +4,96 (CI chạm 0), TPI3 − TP = +1,74. Vì vậy chỉ kết luận trên trung bình 2 seed.
+**Dao động theo seed:** từng seed riêng lệch tới khoảng ±1,7 điểm. Ở lượt 2, cả 3 hàng đều có số seed 42 lớn hơn seed 7 (TPvi +3,9 so với +0,9; TPinit +2,2 so với +0,4; TPI2 +1,8 so với −0,7). Ví dụ seed 7 riêng: TP − T = +4,96 (CI chạm 0), TPI3 − TP = +1,74. Vì vậy chỉ kết luận trên trung bình 2 seed.
 
 ## B. Phân tích, chưa train (adapter IEMOCAP giữ nguyên)
 

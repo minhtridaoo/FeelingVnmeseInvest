@@ -263,3 +263,34 @@ Chi tiết ở `docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`. Tóm lại, phần 
 **Khuyên:** làm **1 + 3 ngay** (rẻ, chắc). Làm **2** song song (Claude code + test local trước). 4–6 để cho bản mở rộng sau Interspeech.
 - Mỗi hướng cần phụ lục PREREG trước khi chạy.
 - 1 và 2 chỉ chạy **sau khi** có seed 7 của TPvi/TPinit, để biết hàng nào thật sự đạt.
+
+
+## 11. Plan tiếp theo sau lượt 2 (07/12/2026 tối)
+
+**Bảng chính đã chốt** (2 seed, greedy macro-F1):
+
+| T | TP | TPI3 | TPI2 | TPinit | **TPvi** |
+|---|---|---|---|---|---|
+| 35,8 | 41,9 | 42,2 | 42,1 | 42,7 | **44,5** |
+
+**Câu chuyện của bài (đã có số):**
+1. Ở tiếng Việt, giọng giúp LLM nhiều hơn tiếng Anh (+6,0 macro-F1 / +7,2 WF1, so với +1,5 WF1 IEMOCAP), và vững khi bỏ speaker 0.
+2. Thanh điệu: làm phẳng F0 phá lời (G2); trừ thanh ở mức câu không giúp (P2-c); mức âm tiết chưa căn chỉnh được (hạn chế).
+3. Viết mô tả giọng bằng chữ là nút thắt: mô tả mịn không giúp (P2B-c) dù đặc trưng có thông tin mới (P2B-e); LLM không hơn ghép thẳng (P0a).
+4. Prompt tiếng Việt giúp, chủ yếu nhờ hiểu hướng dẫn (+5,7 cả khi chỉ có lời).
+5. Chuyển giao từ adapter tiếng Anh không giúp (P2C-a).
+
+**Lượt 3 (đang chờ chạy):**
+- TPV / TV (vector giọng): trả lời ý 3. Nếu TPV có lợi, đây là **đóng góp phương pháp**.
+- L3: trả lời RQ3 (hình phân tích).
+- TPsp: một đoạn phương pháp về thiên lệch do tách token.
+- TPqwen: bảng phụ.
+
+**Song song, không cần GPU (Claude làm ngay khi Trí đồng ý):**
+- Nháp bài 4 trang Interspeech: khung, phần phương pháp, bảng chính, related work (cần đọc pitch-fusion ICASSP 2024, arXiv 2604.01711), hạn chế (đã có `HAN_CHE_BAI.md`).
+- Hình: sơ đồ hệ thống (từ `pipeline_bai_toan.html`), cột bảng chính, đường L3 theo layer (khi có).
+
+**Sau lượt 3:**
+- Nếu TPV có lợi: phụ lục PREREG cho **TPVvi** (vector + prompt tiếng Việt), 2 seed, làm hàng "ours (best)".
+- Nếu không: bài là benchmark + phân tích, đóng góp = TPvi + phát hiện "chữ là nút thắt" + G2.
+- Chốt bảng, hình; gửi cô và Thực đọc trước khoảng 15/01/2027; nộp 09/02/2027.

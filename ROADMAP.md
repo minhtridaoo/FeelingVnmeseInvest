@@ -70,7 +70,7 @@ Câu chuyện bản 04/12, giữ làm khung:
 | C5: khác biệt do tiếng Việt chứ không do chuyển miền | Mốc IEMOCAP của Thực (4 phương pháp × 5 fold, cùng công thức) | P3 (L1 trên IEMOCAP); thêm một bộ tiếng Việt thứ hai |
 | **C7: vector giọng vào thẳng LLM** (TV/TPV, PREREG_P3) | 07/12: code + kiểm tổng hợp (vector được dùng) | Chạy TV, TPV × 2 seed |
 | **C8: sau khi học tiếng Việt, giọng nằm ở đâu** (L3) | 07/12: code + notebook | Chạy l3_TP/TPinit/TPvi |
-| **C0: benchmark train trên ViSEC** (bảng chính) | ✅ **07/12, CUỐI (2 seed):** T 35,8 · TP 41,9 · TPI3 42,2; P2-a +6,0 vững (bỏ speaker 0 +2,3); P2-c không khác. Sơ bộ: TPvi 44,9 (+3,9), TPinit 43,3, TPI2 42,9 | Chạy trên 3 tài khoản Kaggle; seed 7; notebook v3 của Thực để khớp lịch lr |
+| **C0: benchmark train trên ViSEC** (bảng chính) | ✅ **07/12, CUỐI (2 seed):** T 35,8 · TP 41,9 · TPI3 42,2 · TPI2 42,1 · TPinit 42,7 · **TPvi 44,5** (+2,6 vững; chỉ lời cũng +5,7); P2-a +6,0 vững; P2-c, P2B-c, P2C-a không khác | Chạy trên 3 tài khoản Kaggle; seed 7; notebook v3 của Thực để khớp lịch lr |
 | ~~C6: căn chỉnh âm tiết đủ tốt~~ ⛔ **dừng 07/12** | PhoWhisper 0,007; CTC base 0,041; CTC large 0,025 (ngưỡng 0,10) → không đạt | Ghi vào hạn chế (HAN_CHE_BAI mục 1) |
 
 ## 3. Các mốc

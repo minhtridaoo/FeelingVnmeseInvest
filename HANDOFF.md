@@ -1,6 +1,40 @@
 # HANDOFF — FeelingVnmeseInvest
 
-## ▶ TRẠNG THÁI HIỆN TẠI — 07/12/2026 tối (đợt 3 = PREREG_P3: code + 27 notebook sẵn sàng; lộ trình mới)
+## ▶ TRẠNG THÁI HIỆN TẠI — 07/12/2026 tối (lượt 2 CHỐT; lượt 3 sẵn sàng chạy)
+
+**Xem:**
+- `docs/TRANG_THAI_PHUONG_PHAP.md` (🌳 cây);
+- `docs/KAGGLE_RUNBOOK.md` (▶ lượt 3: lộ trình + input từng notebook);
+- `docs/layers/KET_QUA_P2B_P2C_2026-12-07.md`;
+- DINH_HUONG mục 11 (plan).
+
+**Lượt 2 chốt (2 seed, greedy macro-F1):**
+- **TPvi 44,5, tốt hơn TP +2,61 [+0,40; +3,76], vững**; nhưng chỉ lời cũng +5,71, nên lợi chủ yếu nhờ hướng dẫn tiếng Việt.
+- TPI2 42,1 (+0,26, **không khác**).
+- TPinit 42,7 (+0,82, **không khác**; số s42 +2,24 không lặp lại).
+- Seed 42 thổi phồng cả 3 hàng.
+
+**Quyết định lượt 3:**
+- Chạy TPV (chính), TV, L3 (TPvi, TP), TPsp; TPqwen nếu còn quota.
+- **Hoãn TPviinit** (TPinit không giúp nên gộp mất lý do) và L3 cho TPinit.
+
+**Việc của Trí:**
+1. Commit + push.
+2. Chạy lượt 3 theo runbook: tk1 `l3_TPvi` → `train_TPV` → `_s7`; tk2 `l3_TP` → `train_TV` → `_s7`; tk3 `train_TPsp` → `_s7` → (`TPqwen`).
+3. Gửi zip.
+
+**Claude:**
+- Đọc zip theo PREREG_P3; tự cập nhật cây + harness.
+- Có thể bắt đầu **nháp bài** ngay (không cần GPU).
+
+**Lệnh commit + push** (trong `đề tài 3\`):
+```
+git add -A
+git commit -m "Round 2 final (2 seeds): TPvi better, TPI2/TPinit no difference; round-3 schedule; status tree; plan"
+git push
+```
+
+## ▷ TRẠNG THÁI TRƯỚC ĐÓ — 07/12/2026 tối (đợt 3 = PREREG_P3: code + 27 notebook sẵn sàng; lộ trình mới)
 
 **Xem trước:**
 - `docs/TRANG_THAI_PHUONG_PHAP.md` (🌳 cây trạng thái + bảng số);
