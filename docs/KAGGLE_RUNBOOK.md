@@ -4,6 +4,8 @@ Cập nhật 06/12/2026. File notebook nằm ở thư mục `notebooks/` của r
 
 ## ▶ LƯỢT 3: LỘ TRÌNH CHẠY (cập nhật 07/12/2026 tối)
 
+> **08/12/2026: đã về và đã đọc** l3_TPvi, l3_TP, TV ×2, TPV ×2, TPsp ×2 (`docs/layers/KET_QUA_P3_2026-12-08.md`). **Còn lại:** `train_TPqwen` (đang chạy, tk ojanek) → `train_TPqwen_s7`. TPVvi **không** chạy (P3-c không có lợi). TPspvi: chờ Trí quyết (cần phụ lục PREREG).
+
 **Import bản notebook mới nhất** trong `notebooks/` (đã dựng lại 07/12 tối). Mỗi tài khoản chạy **lần lượt từ trái sang phải**. Xong cái nào gửi zip cho Claude.
 
 | Tài khoản | 1 | 2 | 3 | Tổng |

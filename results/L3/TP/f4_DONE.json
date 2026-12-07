@@ -1,0 +1,21 @@
+{
+ "variant": "f4",
+ "adapter": "/kaggle/input/notebooks/hqnhuu/tp-visec/runs/TP_s42/fold4/adapter",
+ "n": {
+  "T": 2912,
+  "TP": 2912,
+  "TPs": 2912
+ },
+ "layers": [
+  0,
+  4,
+  8,
+  12,
+  16,
+  20,
+  24,
+  28,
+  32
+ ],
+ "sec": 1366.6
+}

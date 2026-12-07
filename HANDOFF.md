@@ -1,6 +1,33 @@
 # HANDOFF — FeelingVnmeseInvest
 
-## ▶ BẮT ĐẦU SESSION MỚI — 08/12/2026 03:05 (session cũ đầy context; đọc mục này trước tiên)
+## ▶ TRẠNG THÁI HIỆN TẠI — 08/12/2026 (lượt 3 ĐÃ ĐỌC; chi tiết `docs/layers/KET_QUA_P3_2026-12-08.md`)
+
+**Lượt 3 đủ 2 seed** (zip ở `results/results full/`; `TPV_s7` về 03:22). Mọi run hợp lệ theo PREREG_P3 (5/5 fold, gen_check greedy ≥ 15/16, loss giảm, K=4, 4 token giữ chỗ; TPsp score_map toàn kiểu A, chấm điểm 16/16; L3 6/6). `prosody_projector.pt` không kiểm được vì zip không có `adapter/`.
+
+| Mã | greedy macro-F1 | So với TP [CI 95%] | Kết luận PREREG_P3 |
+|---|---|---|---|
+| **P3-c TPV** (chữ + vector, chính) | 39,08 | **−2,79 [−4,32; −1,42]** | **không có lợi (kém hơn)** |
+| P3-b TV (vector thay chữ) | 35,62 | −6,24 [−8,26; −1,75] | **vector kém hơn chữ** (có dùng vector: TV:TP − TV:TPs +11,97) |
+| P3-e TPsp (nhãn có dấu cách) | **46,01** | +4,15 [+1,57; +5,47], bỏ speaker 0 +2,64 | **sửa được lệch** (chấm điểm − greedy 0,00; F1 sad 23,8 → 40,2) |
+| P3-d L3 (L32, hiệu của hiệu) | — | TP +0,34 [−2,34; +2,00]; TPvi +0,10 [−2,51; +1,22] | **không** mạnh hơn sau train |
+
+- Câu chuyện: **"LLM dùng chữ tốt hơn vector khi dữ liệu ít; kết quả âm"** → **không** viết TPVvi; bài = **benchmark + phân tích** (Interspeech, hạn 09/02/2027).
+- TPsp: chỉ lời cũng +5,25 → lợi chủ yếu do giải mã; TPsp − TPvi +1,53 [+0,04; +2,64] (chọn sau, chỉ mô tả).
+- Đã cập nhật: `docs/layers/KET_QUA_P3_2026-12-08.md` (mới), `docs/TRANG_THAI_PHUONG_PHAP.md` (cây + bảng A2), WORKLOG, harness lab. Gộp: `results/P2/agg_round3_final_2seed_greedy/`, `agg_round3_final_2seed_score/`, `agg_round3_tpsp_extra_greedy/`. Runs: `results/P2/runs_r3/`, L3: `results/L3/`.
+- Báo cáo bản mới: `BAO_CAO_TIEN_DO_2026-12-08.md` + `docs/BAO_CAO_TIEN_DO_2026-12-08.html/.pdf` (bản 07/12 giữ nguyên). Runbook đã ghi chú. `roadmap.html`/`pipeline_bai_toan.html` không có số lượt 3 nên không đổi. **Slide chưa cập nhật** (vẫn bản 07/12).
+
+**Còn chạy / chờ:** `train_TPqwen` (s42, tk `ojanek`); `train_TPqwen_s7` chưa chạy.
+
+**Trí cần quyết:** có chạy **TPspvi** (dấu cách + prompt tiếng Việt, 2 seed) không? Cần phụ lục PREREG ghi rõ "đề xuất sau khi xem số".
+
+**Chưa commit** (Trí chạy trong `đề tài 3\`):
+```
+git add -A
+git commit -m "Round 3 (P3) read: TV/TPV negative, TPsp fixes sad bias, L3 no change; results + status docs"
+git push
+```
+
+## ▷ BẮT ĐẦU SESSION (bản 08/12/2026 03:05; bước 1–4 đã làm, xem mục ▶ ở trên)
 
 ### 0. Đọc theo thứ tự (khoảng 10 phút)
 1. `BAO_CAO_TIEN_DO_2026-12-07.md`: toàn cảnh đề tài, đủ 10 mục, mọi số có nguồn.

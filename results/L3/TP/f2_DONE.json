@@ -1,0 +1,21 @@
+{
+ "variant": "f2",
+ "adapter": "/kaggle/input/notebooks/hqnhuu/tp-visec/runs/TP_s42/fold2/adapter",
+ "n": {
+  "T": 1394,
+  "TP": 1394,
+  "TPs": 1394
+ },
+ "layers": [
+  0,
+  4,
+  8,
+  12,
+  16,
+  20,
+  24,
+  28,
+  32
+ ],
+ "sec": 621.6
+}

@@ -1,0 +1,21 @@
+{
+ "variant": "zs",
+ "adapter": "/kaggle/input/datasets/ojanek/kaggle-upload-l1/kaggle_upload_L1/adapter_fold_5",
+ "n": {
+  "T": 4999,
+  "TP": 4999,
+  "TPs": 4999
+ },
+ "layers": [
+  0,
+  4,
+  8,
+  12,
+  16,
+  20,
+  24,
+  28,
+  32
+ ],
+ "sec": 2386.3
+}

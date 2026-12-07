@@ -1,0 +1,9 @@
+{
+ "train_cond": [
+  "TP"
+ ],
+ "prompt": "Now you are an expert in sentiment and emotional analysis.\nThe following conversation noted between '### ###' involves several speakers.\n### Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\" ###\nSpeech Descriptions of Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\":\nThe speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.\nPlease select the emotional label of Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\" based on the context and the acoustic features.\nPlease output ONLY ONE label from <happy, sad, neutral, angry>.\nOutput the emotion label prediction in <answer> </answer> tags.",
+ "prosody_tokens": 0,
+ "rendered": "<|begin_of_text|><|start_header_id|>user<|end_header_id|>\n\nNow you are an expert in sentiment and emotional analysis.\nThe following conversation noted between '### ###' involves several speakers.\n### Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\" ###\nSpeech Descriptions of Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\":\nThe speaker speaks with very low pitch with very low variation, high volume with low variation, low speaking rate.\nPlease select the emotional label of Speaker_0:\"hay thiệt công nhận ông ông thu hoài ông bị hay quá.\" based on the context and the acoustic features.\nPlease output ONLY ONE label from <happy, sad, neutral, angry>.\nOutput the emotion label prediction in <answer> </answer> tags.<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n<answer> happy</answer><|eot_id|>",
+ "target": "<answer> happy</answer><|eot_id|>"
+}

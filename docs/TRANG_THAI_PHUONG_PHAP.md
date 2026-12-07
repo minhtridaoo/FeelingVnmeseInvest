@@ -1,13 +1,13 @@
 # Trạng thái các phương pháp — bảng sống
 
-**Cập nhật lần cuối: 07/12/2026 tối (lượt 2 chốt).** Claude cập nhật bảng này mỗi khi có kết quả hoặc quyết định mới, cùng với HANDOFF/WORKLOG.
+**Cập nhật lần cuối: 08/12/2026 (lượt 3 đọc xong: TV, TPV, TPsp, L3).** Claude cập nhật bảng này mỗi khi có kết quả hoặc quyết định mới, cùng với HANDOFF/WORKLOG.
 
 Quy ước:
 - Số chính = macro-F1 (%) theo cách sinh chữ (greedy), test gộp 5 fold (4.999 câu ViSEC), CI 95% bootstrap theo nhóm.
 - "Sơ bộ" = mới 1 seed. "Cuối" = trung bình 2 seed, đúng PREREG.
 - Đoán bừa đều 4 lớp thì khoảng 25.
 
-## 🌳 Cây trạng thái (cập nhật 08/12/2026 03:05 — lượt 3: zip đã về, chờ session mới đọc)
+## 🌳 Cây trạng thái (cập nhật 08/12/2026 — lượt 3 đã đọc; chi tiết `docs/layers/KET_QUA_P3_2026-12-08.md`)
 
 ```
 FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (ViSEC)
@@ -23,19 +23,22 @@ FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (Vi
 │   ├── T chỉ lời .................................. ✅ 35,8
 │   ├── TP lời + giọng ............................. ✅ 41,9 · giọng +6,0 VỮNG
 │   ├── TPI3 trừ thanh mức câu ..................... ✅ 42,2 · không khác
-│   ├── TPvi prompt tiếng Việt ..................... ✅ 44,5 · +2,6 so với TP, VỮNG ⭐ tốt nhất
+│   ├── TPvi prompt tiếng Việt ..................... ✅ 44,5 · +2,6 so với TP, VỮNG ⭐ (tốt nhất theo PREREG)
 │   │      (chỉ lời cũng +5,7 → lợi chủ yếu nhờ hiểu hướng dẫn tiếng Việt)
 │   ├── TPI2 mô tả mịn 9 đặc trưng ................. ✅ 42,1 · không khác (ngoài LLM có tin mới +1,05)
 │   ├── TPinit LoRA ít (adapter Thực) .............. ✅ 42,7 · không khác (s42 +2,2 không lặp lại)
 │   └── TPI3ctc trừ thanh mức âm tiết .............. ⛔ dừng (ALIGN không đạt) → hạn chế
 ├── 4. Lượt 3 (PREREG_P3)
-│   ├── P3-c TPV: chữ + vector giọng (CHÍNH) ....... 🟡 s42 đã về (chưa đọc) · thiếu s7
-│   ├── P3-b TV: vector giọng thay chữ ............. 🟡 s42 + s7 đã về (chưa đọc)
-│   ├── P3-d L3 mổ layer: TPvi, TP ................. 🟡 cả hai đã về (chưa đọc)
-│   ├── P3-e TPsp: nhãn có dấu cách ................ 🟡 s42 + s7 đã về (chưa đọc)
+│   ├── P3-c TPV: chữ + vector giọng (CHÍNH) ....... ✅ 39,1 · −2,8 so với TP → KHÔNG có lợi (kém hơn)
+│   ├── P3-b TV: vector giọng thay chữ ............. ✅ 35,6 · −6,2 → vector KÉM HƠN chữ (vẫn dùng vector: TP−TPs +12)
+│   ├── P3-d L3 mổ layer: TPvi, TP ................. ✅ L32 +0,3 / +0,1, CI chứa 0 → train KHÔNG làm giọng trong biểu diễn mạnh hơn
+│   ├── P3-e TPsp: nhãn có dấu cách ................ ✅ 46,0 · khoảng cách chấm điểm−greedy 0, sad +16 → SỬA ĐƯỢC LỆCH
+│   │      (+4,2 so với TP, vững; nhưng chỉ lời cũng +5,3 → lợi do giải mã; cao nhất hiện có, chọn sau)
 │   ├── P3-f TPqwen: Qwen2.5-7B .................... 🟡 s42 ĐANG CHẠY (tk ojanek, 08/12)
 │   ├── P3-a TPviinit .............................. ⏸ hoãn (TPinit không giúp → gộp mất lý do)
 │   └── L3 cho TPinit .............................. ⏸ hoãn (ưu tiên thấp)
+├── → Quyết định P3: không TPVvi; bài = BENCHMARK + PHÂN TÍCH (kết quả âm cho vector giọng)
+│   └── TPspvi (dấu cách + prompt Việt) ............ ❓ chờ Trí quyết (cần phụ lục PREREG, đề xuất sau khi xem số)
 └── 5. Viết bài Interspeech 2027 (hạn 09/02/2027) .. 🔧 bắt đầu nháp ngay (không cần GPU)
 ```
 Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàng chạy · 🔧 đang làm · ⏸ hoãn · ⛔ dừng
@@ -58,6 +61,18 @@ Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàn
 
 **Dao động theo seed:** từng seed riêng lệch tới khoảng ±1,7 điểm. Ở lượt 2, cả 3 hàng đều có số seed 42 lớn hơn seed 7 (TPvi +3,9 so với +0,9; TPinit +2,2 so với +0,4; TPI2 +1,8 so với −0,7). Ví dụ seed 7 riêng: TP − T = +4,96 (CI chạm 0), TPI3 − TP = +1,74. Vì vậy chỉ kết luận trên trung bình 2 seed.
 
+## A2. Lượt 3 (PREREG_P3, 2 seed, greedy macro-F1; nguồn `results/P2/agg_round3_final_2seed_greedy/`)
+
+| Mã | Phương pháp | So với | Kết quả | Trạng thái | Kết luận theo PREREG |
+|---|---|---|---|---|---|
+| **TPV** (P3-c, chính) | giữ mô tả chữ + 4 token vector giọng | TP | 39,1; **−2,79** [−4,32; −1,42], bỏ speaker 0 −2,95 | ✅ cuối | **Không có lợi (kém hơn)** |
+| **TV** (P3-b) | 4 token vector giọng **thay** mô tả chữ | TP | 35,6; **−6,24** [−8,26; −1,75]; TV:TP − TV:TPs +11,97 | ✅ cuối | **Vector kém hơn chữ**; mô hình có dùng vector |
+| **TPsp** (P3-e) | đích `<answer> {nhãn}</answer>` có dấu cách | TP | **46,0**; khoảng cách chấm điểm − greedy 0,00 (TP 3,70); F1 sad 23,8 → 40,2; TPsp − TP +4,15 [+1,57; +5,47], bỏ speaker 0 +2,64 | ✅ cuối | **Sửa được lệch** (hiệu macro chỉ mô tả) |
+| L3 (P3-d) | probe theo layer, adapter đã train so với chưa train | — | L32 hiệu của hiệu: TP +0,34 [−2,34; +2,00]; TPvi +0,10 [−2,51; +1,22] | ✅ | **Không** mạnh hơn |
+| TPqwen (P3-f) | Qwen2.5-7B-Instruct | TP | — | 🟡 s42 đang chạy, s7 chưa | chỉ mô tả |
+
+Câu chuyện theo PREREG_P3: P3-c không có lợi + P3-b kém hơn → **"LLM dùng chữ tốt hơn vector khi dữ liệu ít; kết quả âm"** → không viết TPVvi; bài benchmark + phân tích. TPsp: chỉ lời cũng +5,25 → lợi chủ yếu nhờ giải mã đúng nhãn `sad`; TPsp − TPvi +1,53 [+0,04; +2,64] (chọn sau, chỉ mô tả).
+
 ## B. Phân tích, chưa train (adapter IEMOCAP giữ nguyên)
 
 | Mã | Câu hỏi | Kết quả | Trạng thái |
@@ -77,5 +92,6 @@ Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàn
 
 ## D. Việc đang chạy / chờ
 
-- Seed 7: `train_TPvi_s7`, `train_TPI2_s7`, `train_TPinit_s7` → khi có đủ thì chốt P2B-a, P2B-c, P2C-a.
+- `train_TPqwen` (s42) đang chạy ở tk `ojanek`; `train_TPqwen_s7` chưa chạy → P3-f (chỉ mô tả).
+- Chờ Trí quyết: có chạy TPspvi (2 seed, cần phụ lục PREREG) không.
 - Hướng mới: DINH_HUONG mục 10 → đã triển khai thành **đợt 3 (PREREG_P3)**; lộ trình chạy ở `docs/KAGGLE_RUNBOOK.md`.

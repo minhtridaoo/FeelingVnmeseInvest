@@ -1,0 +1,21 @@
+{
+ "variant": "f3",
+ "adapter": "/kaggle/input/notebooks/brendanninh/train-tpvi-visec-kaggle/runs/TPvi_s42/fold3/adapter",
+ "n": {
+  "T": 1395,
+  "TP": 1395,
+  "TPs": 1395
+ },
+ "layers": [
+  0,
+  4,
+  8,
+  12,
+  16,
+  20,
+  24,
+  28,
+  32
+ ],
+ "sec": 826.4
+}

@@ -1,0 +1,80 @@
+{
+ "test_fold": 2,
+ "val_fold": 3,
+ "train_folds": [
+  0,
+  1,
+  4
+ ],
+ "train_cond": [
+  "TP"
+ ],
+ "eval_conds": [
+  "T",
+  "TP",
+  "TPs"
+ ],
+ "labels": [
+  "happy",
+  "sad",
+  "neutral",
+  "angry"
+ ],
+ "seed": 7,
+ "n_train": 3605,
+ "steps": 226,
+ "train_min": 46.66,
+ "eval_min": 12.98,
+ "total_min": 60.55,
+ "sec_per_step": 12.388,
+ "smoke": false,
+ "hparams": {
+  "lr": 0.0002,
+  "epochs": 1.0,
+  "batch": 4,
+  "grad_accum": 4,
+  "warmup": 0.03,
+  "weight_decay": 0.0,
+  "r": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "init_adapter": "",
+  "base": "unsloth/llama-3-8b-Instruct",
+  "tiny_model": "",
+  "debug_train_head": false,
+  "answer_space": true,
+  "prosody_tokens": 0,
+  "prosody_mode": "replace",
+  "proj_lr": 0.001
+ },
+ "eot": "<|eot_id|>",
+ "score_map": {
+  "happy": [
+   "A",
+   "Ġhappy"
+  ],
+  "sad": [
+   "A",
+   "Ġsad"
+  ],
+  "neutral": [
+   "A",
+   "Ġneutral"
+  ],
+  "angry": [
+   "A",
+   "Ġangry"
+  ]
+ },
+ "init_adapter_cfg": null,
+ "gen_check": {
+  "agree": 16,
+  "agree_greedy": 16,
+  "n": 16
+ },
+ "gpu_gib": 11.941593647003174,
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2"
+ }
+}

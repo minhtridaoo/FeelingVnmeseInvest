@@ -1,0 +1,62 @@
+run TP+s7: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087, 2089, 3612, 3605, 3604, 2087], phút/fold [50.94, 60.85, 54.7, 61.47, 51.02, 56.73, 63.82, 61.84, 64.54, 56.59], seed [7, 42]
+run TV_s42+s7: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087, 2089, 3612, 3605, 3604, 2087], phút/fold [54.07, 59.6, 57.67, 60.3, 54.84, 48.87, 55.56, 52.26, 56.37, 48.57], seed [7, 42]
+run TPsp_s42+s7: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087, 2089, 3612, 3605, 3604, 2087], phút/fold [55.94, 55.74, 61.15, 56.11, 55.89, 55.5, 61.33, 60.55, 61.9, 55.66], seed [7, 42]
+run TPV_s42+s7: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087, 2089, 3612, 3605, 3604, 2087], phút/fold [51.68, 58.34, 55.69, 58.7, 52.0, 57.7, 71.62, 62.56, 72.37, 57.58], seed [7, 42]
+
+=== BẢNG CHÍNH (test, out-of-fold) ===
+        run cond  subset    n  n_folds  mf1_pooled  wf1_pooled  acc_pooled  mf1_fold_mean  mf1_fold_sd  wf1_fold_mean  wf1_fold_sd
+      TP+s7    T     all 4999        5       38.29       38.45       39.83          39.90         5.26          40.65         5.56
+      TP+s7    T no_spk0 2782        4       42.07       43.25       44.00          41.46         4.54          42.69         3.70
+      TP+s7   TP     all 4999        5       45.57       47.07       47.79          44.10         2.39          45.49         3.47
+      TP+s7   TP no_spk0 2782        4       43.68       44.47       45.18          43.31         1.85          44.09         1.72
+      TP+s7  TPs     all 4999        5       33.75       33.25       33.13          33.58         1.50          33.58         2.04
+      TP+s7  TPs no_spk0 2782        4       34.21       34.48       34.08          33.69         1.71          33.92         2.19
+  TV_s42+s7    T     all 4999        5       33.47       33.97       36.41          34.91         7.94          35.70         8.35
+  TV_s42+s7    T no_spk0 2782        4       39.28       40.64       41.52          37.37         6.62          38.64         5.94
+  TV_s42+s7   TP     all 4999        5       40.27       42.61       44.87          39.08         6.84          41.68         5.82
+  TV_s42+s7   TP no_spk0 2782        4       40.85       42.57       44.32          39.43         7.84          41.28         6.64
+  TV_s42+s7  TPs     all 4999        5       27.63       27.99       30.11          28.68         3.87          29.78         4.32
+  TV_s42+s7  TPs no_spk0 2782        4       31.03       32.58       33.47          30.18         2.25          31.68         0.83
+TPsp_s42+s7    T     all 4999        5       39.54       39.60       40.15          40.81         3.48          41.24         3.80
+TPsp_s42+s7    T no_spk0 2782        4       42.20       42.92       43.24          41.92         2.82          42.63         2.51
+TPsp_s42+s7   TP     all 4999        5       46.01       47.47       48.07          44.48         2.47          45.87         3.64
+TPsp_s42+s7   TP no_spk0 2782        4       43.92       44.72       45.43          43.63         1.80          44.43         1.93
+TPsp_s42+s7  TPs     all 4999        5       33.79       33.32       33.29          33.38         1.50          33.48         1.69
+TPsp_s42+s7  TPs no_spk0 2782        4       33.62       34.05       33.72          33.24         1.69          33.65         1.90
+ TPV_s42+s7    T     all 4999        5       35.83       36.68       38.23          35.10         4.33          36.83         3.54
+ TPV_s42+s7    T no_spk0 2782        4       38.45       40.00       41.41          36.06         4.34          37.84         3.16
+ TPV_s42+s7   TP     all 4999        5       42.64       44.79       46.53          41.52         1.40          43.74         2.56
+ TPV_s42+s7   TP no_spk0 2782        4       41.80       43.18       44.50          41.43         1.60          42.81         1.75
+ TPV_s42+s7  TPs     all 4999        5       29.91       30.12       30.67          30.50         2.23          31.27         2.36
+ TPV_s42+s7  TPs no_spk0 2782        4       31.59       32.37       32.14          31.42         0.99          32.17         1.43
+
+=== HIỆU GHÉP CẶP (bootstrap theo nhóm, CI 95%) ===
+                      contrast  subset metric    n  n_groups  diff  ci_lo  ci_hi  ci_excludes_0
+       TV_s42+s7:TP - TP+s7:TP     all    mf1 4999       145 -5.30  -7.53  -0.67           True
+       TV_s42+s7:TP - TP+s7:TP     all    wf1 4999       145 -4.46  -6.46   0.25          False
+       TV_s42+s7:TP - TP+s7:TP no_spk0    mf1 2782       144 -2.83  -5.39  -0.15           True
+       TV_s42+s7:TP - TP+s7:TP no_spk0    wf1 2782       144 -1.90  -4.66   0.58          False
+  TV_s42+s7:TP - TV_s42+s7:TPs     all    mf1 4999       145 12.63   7.93  14.29           True
+  TV_s42+s7:TP - TV_s42+s7:TPs     all    wf1 4999       145 14.62   7.50  18.23           True
+  TV_s42+s7:TP - TV_s42+s7:TPs no_spk0    mf1 2782       144  9.83   7.47  12.38           True
+  TV_s42+s7:TP - TV_s42+s7:TPs no_spk0    wf1 2782       144  9.99   6.94  13.67           True
+     TPsp_s42+s7:TP - TP+s7:TP     all    mf1 4999       145  0.44  -0.52   1.10          False
+     TPsp_s42+s7:TP - TP+s7:TP     all    wf1 4999       145  0.40  -0.53   1.10          False
+     TPsp_s42+s7:TP - TP+s7:TP no_spk0    mf1 2782       144  0.23  -0.76   1.29          False
+     TPsp_s42+s7:TP - TP+s7:TP no_spk0    wf1 2782       144  0.25  -0.77   1.34          False
+      TPV_s42+s7:TP - TP+s7:TP     all    mf1 4999       145 -2.94  -4.24  -0.48           True
+      TPV_s42+s7:TP - TP+s7:TP     all    wf1 4999       145 -2.29  -3.30  -0.02           True
+      TPV_s42+s7:TP - TP+s7:TP no_spk0    mf1 2782       144 -1.88  -3.63   0.02          False
+      TPV_s42+s7:TP - TP+s7:TP no_spk0    wf1 2782       144 -1.29  -2.90   0.47          False
+TPV_s42+s7:TP - TPV_s42+s7:TPs     all    mf1 4999       145 12.73   8.13  14.53           True
+TPV_s42+s7:TP - TPV_s42+s7:TPs     all    wf1 4999       145 14.66   8.34  17.68           True
+TPV_s42+s7:TP - TPV_s42+s7:TPs no_spk0    mf1 2782       144 10.21   7.48  13.06           True
+TPV_s42+s7:TP - TPV_s42+s7:TPs no_spk0    wf1 2782       144 10.82   7.61  14.63           True
+  TPV_s42+s7:TP - TV_s42+s7:TP     all    mf1 4999       145  2.37  -0.80   3.96          False
+  TPV_s42+s7:TP - TV_s42+s7:TP     all    wf1 4999       145  2.17  -1.18   3.76          False
+  TPV_s42+s7:TP - TV_s42+s7:TP no_spk0    mf1 2782       144  0.94  -1.44   3.68          False
+  TPV_s42+s7:TP - TV_s42+s7:TP no_spk0    wf1 2782       144  0.61  -1.70   3.34          False
+          TP+s7:TP - TP+s7:TPs     all    mf1 4999       145 11.82   7.53  13.29           True
+          TP+s7:TP - TP+s7:TPs     all    wf1 4999       145 13.83   7.44  16.77           True
+          TP+s7:TP - TP+s7:TPs no_spk0    mf1 2782       144  9.47   7.06  11.94           True
+          TP+s7:TP - TP+s7:TPs no_spk0    wf1 2782       144  9.99   7.14  13.38           True

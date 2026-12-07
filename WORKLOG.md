@@ -397,3 +397,14 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - Zip lượt 3 đã về Downloads (08/12 02:50–02:55), **chưa đọc**: TV s42/s7, TPV s42, TPsp s42/s7, l3_TP, l3_TPvi. Còn thiếu TPV_s7, TPqwen (+ s7).
 - Phát hiện một phiên khác đã thêm `src/hf/push_hf.py`, `docs/HUONG_DAN_HUGGINGFACE.md`, mục WORKLOG 08/12 (cùng `.bak_20261208_hf`) → giữ nguyên.
 - HANDOFF: thêm mục "▶ BẮT ĐẦU SESSION MỚI" (đọc gì, số đã chốt, zip đang chờ, 6 bước đầu tiên + lệnh gộp mẫu, bẫy, lệnh git). `.bak`: `HANDOFF.md.bak_20261208_session`.
+
+## 2026-12-08 — Đọc lượt 3 (P3-b, P3-c, P3-d, P3-e) theo PREREG_P3
+
+**Trạng thái:** `EXECUTED`; `PENDING` (TPqwen; báo cáo HTML/PDF; quyết TPspvi).
+
+- Zip ở `results/results full/` (không còn ở Downloads); `TPV_s7` đã về (03:22) → P3-c đủ 2 seed. Giải nén vào `_local_test/unzip_p3/` (kiểm đường dẫn, `python -I`); chép runs → `results/P2/runs_r3/`, L3 → `results/L3/{TP,TPvi}/`.
+- Kiểm hợp lệ: đạt hết. Ghi chú: `prosody_projector.pt` không kiểm được từ zip; TV_s42 fold 0 không đoán `sad` câu nào (gộp vẫn ≥ 1%).
+- Kết quả (2 seed, greedy): TPV 39,08 (−2,79 [−4,32; −1,42]) → **không có lợi**; TV 35,62 (−6,24) → **vector kém hơn chữ**; TPsp 46,01 (+4,15; chấm điểm − greedy 0,00; sad +16,4) → **sửa được lệch**; L3 L32 hiệu của hiệu TP +0,34, TPvi +0,10 (CI chứa 0) → **không**.
+- So thêm (chỉ mô tả, sau khi xem số): TPsp:T − TP:T +5,25 [+1,77; +6,98]; TPsp − TPvi +1,53 [+0,04; +2,64].
+- Quyết định theo PREREG_P3: không TPVvi; bài benchmark + phân tích. Đề xuất (chờ Trí): TPspvi.
+- Ghi: `docs/layers/KET_QUA_P3_2026-12-08.md`; cập nhật `docs/TRANG_THAI_PHUONG_PHAP.md`, HANDOFF, harness lab (`.bak_20261208_p3`).

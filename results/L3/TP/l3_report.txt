@@ -1,0 +1,48 @@
+== probe macro-F1 theo layer (out-of-fold; học trên fold k+1, đoán fold k)
+layer           0     4     8     12    16    20    24    28    32
+kind    cond                                                      
+trained T     11.3  31.5  31.8  34.4  35.4  34.2  35.0  35.4  34.5
+        TP    11.3  32.7  35.1  38.7  39.4  38.9  39.5  39.6  39.4
+        TPs   11.3  31.6  33.6  37.2  35.8  36.7  35.7  36.3  35.6
+zs      T     11.3  30.6  31.7  33.8  36.1  34.7  34.0  36.1  34.7
+        TP    11.3  31.6  35.7  36.7  37.9  38.0  38.4  38.5  38.6
+        TPs   11.3  31.7  33.9  34.3  36.5  35.5  34.2  35.5  35.1
+
+== hiệu (CI 95% bootstrap theo nhóm)
+                          contrast  layer    n  diff    lo   hi
+                 trained: TP − TPs      0 4999  0.00  0.00 0.00
+               zero-shot: TP − TPs      0 4999  0.00  0.00 0.00
+P3-d: (TP−TPs) trained − zero-shot      0 4999  0.00  0.00 0.00
+     probe TP: trained − zero-shot      0 4999  0.00  0.00 0.00
+                 trained: TP − TPs      4 4999  1.06 -0.12 2.51
+               zero-shot: TP − TPs      4 4999 -0.08 -1.11 1.20
+P3-d: (TP−TPs) trained − zero-shot      4 4999  1.13  0.04 2.38
+     probe TP: trained − zero-shot      4 4999  1.03  0.13 2.03
+                 trained: TP − TPs      8 4999  1.57  0.55 3.46
+               zero-shot: TP − TPs      8 4999  1.80 -1.17 3.23
+P3-d: (TP−TPs) trained − zero-shot      8 4999 -0.23 -1.50 2.89
+     probe TP: trained − zero-shot      8 4999 -0.56 -1.38 1.55
+                 trained: TP − TPs     12 4999  1.55 -2.02 3.04
+               zero-shot: TP − TPs     12 4999  2.39 -1.14 3.85
+P3-d: (TP−TPs) trained − zero-shot     12 4999 -0.85 -2.44 1.38
+     probe TP: trained − zero-shot     12 4999  2.03  0.11 3.16
+                 trained: TP − TPs     16 4999  3.60  1.38 4.69
+               zero-shot: TP − TPs     16 4999  1.35 -0.37 3.12
+P3-d: (TP−TPs) trained − zero-shot     16 4999  2.25 -0.35 3.44
+     probe TP: trained − zero-shot     16 4999  1.49 -0.40 2.51
+                 trained: TP − TPs     20 4999  2.18 -1.08 3.47
+               zero-shot: TP − TPs     20 4999  2.57  1.13 4.54
+P3-d: (TP−TPs) trained − zero-shot     20 4999 -0.38 -3.64 0.92
+     probe TP: trained − zero-shot     20 4999  0.90 -1.80 1.99
+                 trained: TP − TPs     24 4999  3.78  0.85 5.25
+               zero-shot: TP − TPs     24 4999  4.14  2.41 5.16
+P3-d: (TP−TPs) trained − zero-shot     24 4999 -0.36 -2.75 1.05
+     probe TP: trained − zero-shot     24 4999  1.13 -1.52 2.41
+                 trained: TP − TPs     28 4999  3.24  0.14 4.44
+               zero-shot: TP − TPs     28 4999  3.08  0.96 4.14
+P3-d: (TP−TPs) trained − zero-shot     28 4999  0.16 -2.30 1.53
+     probe TP: trained − zero-shot     28 4999  1.02 -1.24 2.23
+                 trained: TP − TPs     32 4999  3.81  1.13 4.90
+               zero-shot: TP − TPs     32 4999  3.47  1.59 4.72
+P3-d: (TP−TPs) trained − zero-shot     32 4999  0.34 -2.34 2.00
+     probe TP: trained − zero-shot     32 4999  0.81 -1.73 2.11
