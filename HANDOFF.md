@@ -1,6 +1,37 @@
 # HANDOFF — FeelingVnmeseInvest
 
-## ▶ TRẠNG THÁI HIỆN TẠI — 07/12/2026 chiều muộn (P2 chốt cuối; dừng nhánh âm tiết; TPvi sơ bộ tốt nhất)
+## ▶ TRẠNG THÁI HIỆN TẠI — 07/12/2026 tối (đợt 3 = PREREG_P3: code + 27 notebook sẵn sàng; lộ trình mới)
+
+**Xem trước:**
+- `docs/TRANG_THAI_PHUONG_PHAP.md` (🌳 cây trạng thái + bảng số);
+- `docs/KAGGLE_RUNBOOK.md` (▶ lộ trình chạy gần nhất).
+
+**Đang chạy:** tk1 `train_TPvi_s7`, tk2 `train_TPI2_s7`. **tk3 chạy ngay `train_TPinit_s7`.**
+
+**Đã triển khai đợt 3 (`docs/layers/PREREG_P3.md`), kiểm local bằng mô hình tí hon:**
+- **P3-a `TPviinit`:** prompt tiếng Việt + train tiếp adapter của Thực.
+- **P3-b `TV` / P3-c `TPV`:** vector giọng vào thẳng LLM.
+  - `sft_lora --prosody_tokens 4 --prosody_mode replace|add`: 9 z → MLP → 4 token nhúng tại `<|reserved_special_token_10|>`, chuẩn RMS.
+  - Phép thử tổng hợp (vector chứa đáp án): test TP 38,5 so với TPs 17,5 so với chỉ lời 10,4 → vector đi vào mô hình thật.
+- **P3-d `L3`:** `src/layers/l3_trained_layers.py` (dump 5 adapter + chưa train; probe học fold k+1, đoán fold k; hiệu của hiệu có CI); notebook `l3_{TP,TPinit,TPvi}`.
+- **P3-e `TPsp`:** `--answer_space`, cả 4 nhãn cùng nhánh `>` (kiểm cả LLaMA-3 và Qwen).
+- **P3-f `TPqwen`:** `--base Qwen/Qwen2.5-7B-Instruct`; EOT/pad tự nhận (`<|im_end|>`); đã kiểm bằng Qwen2 tí hon.
+- Bản mặc định của `sft_lora` không đổi hành vi (cùng nhãn, cùng EOT/pad).
+
+**Việc của Trí:**
+1. Commit + push.
+2. Chạy theo lộ trình trong runbook. Gửi zip.
+
+**Claude:** đọc mỗi zip theo PREREG; cập nhật cây trạng thái + runbook + harness ngay khi có.
+
+**Lệnh commit + push** (trong `đề tài 3\`):
+```
+git add -A
+git commit -m "Round 3 (PREREG_P3): TPviinit, prosody vector tokens (TV/TPV), L3 trained-adapter layers, TPsp, TPqwen; notebooks; status tree; schedule"
+git push
+```
+
+## ▷ TRẠNG THÁI TRƯỚC ĐÓ — 07/12/2026 chiều muộn (P2 chốt cuối; dừng nhánh âm tiết; TPvi sơ bộ tốt nhất)
 
 **Bảng trạng thái mọi phương pháp: `docs/TRANG_THAI_PHUONG_PHAP.md`** (luôn cập nhật ở đây trước).
 - Hạn chế của bài: `docs/HAN_CHE_BAI.md`.

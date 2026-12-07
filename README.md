@@ -32,6 +32,8 @@
 
 Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [`ROADMAP.md`](ROADMAP.md) (bản trực quan: [`docs/roadmap.html`](docs/roadmap.html)). Việc đang làm: [`HANDOFF.md`](HANDOFF.md).
 
+**Đợt 3 (07/12, sẵn sàng chạy, `docs/layers/PREREG_P3.md`):** prompt tiếng Việt + adapter Thực; vector giọng vào thẳng LLM; mổ layer adapter đã train; nhãn có dấu cách; Qwen2.5. Lộ trình: `docs/KAGGLE_RUNBOOK.md`.
+
 **Trạng thái mọi phương pháp:** [`docs/TRANG_THAI_PHUONG_PHAP.md`](docs/TRANG_THAI_PHUONG_PHAP.md). **P2 cuối (07/12, 2 seed):** T 35,8 · TP 41,9 · TPI3 42,2; giọng +6,0 vững; trừ thanh mức câu không khác. Sơ bộ: prompt tiếng Việt +3,9. Nhánh âm tiết đã dừng ([`docs/HAN_CHE_BAI.md`](docs/HAN_CHE_BAI.md)).
 
 **Kết quả P2, train trên ViSEC (06/12, seed 42, sơ bộ):** [`docs/layers/KET_QUA_P2_2026-12-06.md`](docs/layers/KET_QUA_P2_2026-12-06.md)
@@ -55,7 +57,7 @@ Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [
 |---|---|
 | `src/visec/` | V0 kiểm dữ liệu, V1a ASR PhoWhisper, V1b thanh điệu–F0 (G1), V2 làm phẳng F0 → ASR (G2) |
 | `src/layers/` | L1: dựng prompt + đặc trưng Praat (`--format desc_first` = I1, `--pitch tone_residual` = I3), dump hidden, probe. P0: `p0_checks.py` (cũng so khuôn I1/I3 với L1 qua `--alt_name`) |
-| `src/train/` | P2: `sft_lora.py` (QLoRA trên ViSEC, chấm điểm nhãn + greedy), `aggregate.py` (bảng chính + hiệu ghép cặp, gộp seed), `feat_baseline.py` (P2B-e) |
+| `src/train/` | P2: `sft_lora.py` (QLoRA trên ViSEC, chấm điểm nhãn + greedy), `aggregate.py` (bảng chính + hiệu ghép cặp, gộp seed), `feat_baseline.py` (P2B-e). `src/layers/l3_trained_layers.py` (P3-d) |
 | `notebooks/` | Notebook Kaggle: `v1a_*` (ASR), `l1_*` (mổ layer), `p0_i1_*` (P0 + I1), `i3_*` (I3), `train_{T,TP,TPI3}_*` (P2). File `make_notebook_*.py` đóng script vào notebook |
 | `docs/vietnamese/` | Đề xuất hướng tiếng Việt (có đoạn LaTeX sửa đề cương của Thực), 7 điểm ViSEC, kết quả V1/V2 |
 | `docs/layers/` | PREREG_L1, PREREG_P0, PREREG_I3, PREREG_P2, kết quả L1, P0/I1/I3, plan L2, hướng dẫn chạy L1 |

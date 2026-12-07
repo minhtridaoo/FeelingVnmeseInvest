@@ -325,7 +325,8 @@
             <li><b>TP-vi</b>: prompt và mô tả viết bằng tiếng Việt.</li>
             <li><b>I2</b>: mô tả mịn hơn, thêm khoảng cao độ, lên/xuống cuối câu, độ trong giọng, ngắt nghỉ.</li>
             <li><b>TPinit</b>: "LoRA ít", train tiếp adapter của Thực (hướng gốc của Thực).</li>
-            <li><b>ALIGN</b>: căn chỉnh âm tiết bằng CTC; đạt thì làm I3-CTC.</li>
+            <li><b>ALIGN</b>: căn chỉnh âm tiết bằng CTC → <b>không đạt, đã dừng</b>.</li>
+            <li><b>Đợt 3:</b> gộp TPvi + TPinit · <b>vector giọng vào thẳng LLM</b> · mổ layer adapter đã train · nhãn có dấu cách · Qwen2.5.</li>
           </ul></div>
         <div><span class="k">Vì sao</span>
           <ul>

@@ -67,6 +67,14 @@ ap.add_argument("--gen_check", type=int, default=0)
 ap.add_argument("--log_every", type=int, default=10)
 ap.add_argument("--tiny_model", default="", help="CHỈ để kiểm local: model nhỏ fp32, không lượng tử hoá")
 ap.add_argument("--debug_eval_train", action="store_true", help="CHỈ để kiểm: chấm cả tập train (split 'train', gen_check lấy từ đây)")
+ap.add_argument("--answer_space", action="store_true",
+                help="P3 TPsp: đích '<answer> {nhãn}</answer>' -> mọi nhãn cùng nhánh token '>' (sửa lệch 'sad' = '>s')")
+ap.add_argument("--eot", default="", help="token kết thúc lượt; mặc định <|eot_id|> nếu có trong vocab, không thì eos (Qwen: <|im_end|>)")
+ap.add_argument("--prosody_tokens", type=int, default=0,
+                help="P3 TV/TPV: số token giọng K; 9 đặc trưng z (prosody.csv) -> MLP -> K vector nhúng đặt ở dòng mô tả")
+ap.add_argument("--prosody_mode", choices=["replace", "add"], default="replace",
+                help="replace = vector thay dòng mô tả chữ (TV); add = giữ mô tả chữ + thêm vector (TPV)")
+ap.add_argument("--proj_lr", type=float, default=1e-3, help="lr của bộ chiếu vector giọng (học từ đầu)")
 ap.add_argument("--debug_train_head", action="store_true", help="CHỈ để kiểm local: train thêm lm_head (model tí hon chỉ-LoRA không học nổi)")
 args = ap.parse_args()
 
@@ -135,7 +143,11 @@ if args.chat_template:
     tok.chat_template = Path(args.chat_template).read_text(encoding="utf-8")
 elif args.init_adapter and (Path(args.init_adapter) / "tokenizer" / "chat_template.jinja").exists():
     tok.chat_template = (Path(args.init_adapter) / "tokenizer" / "chat_template.jinja").read_text(encoding="utf-8")
-tok.pad_token = "<|end_of_text|>"
+_V = tok.get_vocab()
+EOT = args.eot or ("<|eot_id|>" if "<|eot_id|>" in _V else tok.eos_token)
+tok.pad_token = "<|end_of_text|>" if "<|end_of_text|>" in _V else (tok.pad_token or tok.eos_token)
+assert EOT in _V, f"không có token kết thúc {EOT!r}"
+ANS = (lambda l: f"<answer> {l}</answer>") if args.answer_space else (lambda l: f"<answer>{l}</answer>")
 
 
 def ids_of(s):
@@ -148,7 +160,7 @@ def p_ids_of(prompt):
 
 
 A_PREFIX = ids_of("<answer>")
-lab_ids = {l: ids_of(f"<answer>{l}</answer>" + EOT) for l in LABELS}
+lab_ids = {l: ids_of(ANS(l) + EOT) for l in LABELS}
 gt, pre = A_PREFIX[-1], A_PREFIX[:-1]
 SCORE = {}
 for l, ids in lab_ids.items():
@@ -181,18 +193,48 @@ def label_scores(lp_ans, lp_gt):
     return torch.where(IS_A.to(a.device), a, b)
 
 
+# ---------------- P3: vector giọng (TV / TPV)
+PH = "<|reserved_special_token_10|>"
+VFEATS = ["u_f0_mean", "u_f0_std", "u_int_mean", "u_int_std", "u_rate", "u_f0_range", "u_f0_end", "u_voiced", "u_hnr"]
+VEC, DONOR = {}, {}
+if args.prosody_tokens:
+    assert PH in _V, f"tokenizer không có {PH} (chỉ hỗ trợ LLaMA-3)"
+    PH_ID = tok.convert_tokens_to_ids(PH)
+    PR = pd.read_csv(Path(args.inputs) / "prosody.csv", dtype={"uid": str, "donor_uid": str}, encoding="utf-8-sig")
+    miss = [f + "_z" for f in VFEATS if f + "_z" not in PR.columns]
+    assert not miss, f"prosody.csv thiếu {miss}: dựng lại bằng builder mới (9 đặc trưng)"
+    Z = np.nan_to_num(PR[[f + "_z" for f in VFEATS]].values.astype(np.float32))
+    VEC = dict(zip(PR.uid, Z))
+    DONOR = dict(zip(PR.uid, PR.donor_uid))
+    log(f"vector giọng: K={args.prosody_tokens}, mode={args.prosody_mode}, {len(VFEATS)} đặc trưng z, {len(VEC)} câu")
+
+
+def prep(row):
+    """p_ids (đã qua khuôn chat) + vector giọng (hoặc None). Vector: TP = của chính câu; TPs = của câu cho mô tả (donor)."""
+    if not args.prosody_tokens or not row.has_desc:
+        return p_ids_of(row.prompt), None
+    ph = PH * args.prosody_tokens
+    d = row.prompt[row.desc_c0:row.desc_c1]
+    new_desc = ph if args.prosody_mode == "replace" else d + " " + ph
+    prompt = row.prompt[:row.desc_c0] + new_desc + row.prompt[row.desc_c1:]
+    ids = p_ids_of(prompt)
+    assert sum(i == PH_ID for i in ids) == args.prosody_tokens, "số token giọng sai"
+    src = DONOR[row.uid] if row.cond == "TPs" else row.uid
+    return ids, VEC[src]
+
+
 def encode_train(row):
-    p = p_ids_of(row.prompt)
+    p, vec = prep(row)
     t = lab_ids[row.gold]
     ids = p + t
     assert len(ids) <= args.max_len, f"prompt dài {len(ids)} > --max_len {args.max_len} ({row.uid})"
-    return ids, [-100] * len(p) + t
+    return ids, [-100] * len(p) + t, vec
 
 
 train_items = [encode_train(r) for r in TR.itertuples()]
 lens = np.array([len(x[0]) for x in train_items])
 log(f"độ dài token train: median {np.median(lens):.0f}, max {lens.max()}, tổng {lens.sum()}")
-json.dump({"train_cond": TRAIN_CONDS, "prompt": TR.prompt.iat[0],
+json.dump({"train_cond": TRAIN_CONDS, "prompt": TR.prompt.iat[0], "prosody_tokens": args.prosody_tokens,
            "rendered": tok.decode(train_items[0][0]), "target": tok.decode([t for t in train_items[0][1] if t != -100])},
           open(OUT / "sample_prompt.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
@@ -244,6 +286,29 @@ else:
     model = get_peft_model(base, LoraConfig(r=args.r, lora_alpha=args.alpha, lora_dropout=args.dropout,
                                             target_modules=TARGETS, bias="none", task_type="CAUSAL_LM",
                                             modules_to_save=["lm_head"] if args.debug_train_head else None))
+PROJ = None
+if args.prosody_tokens:
+    from torch import nn
+
+    class ProsodyProjector(nn.Module):
+        """9 đặc trưng z -> K vector nhúng; chuẩn hoá RMS về cỡ nhúng thật của LLM (scale học được, khởi tạo = RMS nhúng)."""
+
+        def __init__(self, d_in, k, h, rms):
+            super().__init__()
+            self.k, self.h = k, h
+            self.net = nn.Sequential(nn.Linear(d_in, 256), nn.GELU(), nn.Linear(256, k * h))
+            nn.init.normal_(self.net[2].weight, std=0.02)
+            nn.init.zeros_(self.net[2].bias)
+            self.scale = nn.Parameter(torch.tensor(float(rms)))
+
+        def forward(self, v):
+            x = self.net(v).view(-1, self.k, self.h)
+            return x / (x.pow(2).mean(-1, keepdim=True).sqrt() + 1e-6) * self.scale
+
+    W_emb = model.get_input_embeddings().weight
+    rms = W_emb.float().pow(2).mean(-1).sqrt().mean().item()
+    PROJ = ProsodyProjector(len(VFEATS), args.prosody_tokens, W_emb.shape[1], rms).to(dev).float()
+    log(f"bộ chiếu giọng: {sum(p_.numel() for p_ in PROJ.parameters())/1e6:.2f}M tham số, RMS nhúng {rms:.4f}")
 trainable = [p for p in model.parameters() if p.requires_grad]
 n_tr = sum(p.numel() for p in trainable)
 log(f"model {args.tiny_model or args.base} | LoRA trainable {n_tr/1e6:.2f}M | dtype {trainable[0].dtype} | device {dev}")
@@ -251,7 +316,10 @@ assert n_tr > 0 and all(p.dtype == torch.float32 for p in trainable), "tham số
 
 # ------------------------------------------------------------------ train
 use_amp = dev == "cuda"
-opt = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=args.weight_decay)
+opt = torch.optim.AdamW([{"params": trainable, "lr": args.lr}]
+                        + ([{"params": list(PROJ.parameters()), "lr": args.proj_lr}] if PROJ is not None else []),
+                        weight_decay=args.weight_decay)
+ALL_TRAIN = trainable + (list(PROJ.parameters()) if PROJ is not None else [])
 scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 n_micro = math.ceil(len(train_items) / args.batch)
 total = math.ceil(n_micro * args.epochs / args.grad_accum)
@@ -268,11 +336,33 @@ def collate(items):
     ids = torch.full((len(items), T), tok.pad_token_id, dtype=torch.long)
     lab = torch.full((len(items), T), -100, dtype=torch.long)
     att = torch.zeros((len(items), T), dtype=torch.long)
-    for j, (x, y) in enumerate(items):  # pad phải khi train
+    for j, (x, y, _) in enumerate(items):  # pad phải khi train
         ids[j, :len(x)] = torch.tensor(x)
         lab[j, :len(y)] = torch.tensor(y)
         att[j, :len(x)] = 1
-    return ids.to(dev), att.to(dev), lab.to(dev)
+    vecs = [x[2] for x in items]
+    return ids.to(dev), att.to(dev), lab.to(dev), vecs
+
+
+def embed(ids, vecs):
+    """input_ids -> inputs_embeds; ô token giữ chỗ (PH) được thay bằng vector giọng đã chiếu. None nếu không dùng vector."""
+    if PROJ is None or all(v is None for v in vecs):
+        return None
+    emb = model.get_input_embeddings()(ids)
+    has = [j for j, v in enumerate(vecs) if v is not None]
+    place = PROJ(torch.tensor(np.stack([vecs[j] for j in has]), device=ids.device)).to(emb.dtype)
+    mask = torch.zeros_like(ids, dtype=torch.bool)
+    mask[has] = ids[has] == PH_ID
+    emb = emb.clone()
+    emb[mask] = place.reshape(-1, place.shape[-1])
+    return emb
+
+
+def fwd(ids, att, vecs, **kw):
+    e = embed(ids, vecs)
+    if e is None:
+        return model(input_ids=ids, attention_mask=att, **kw)
+    return model(inputs_embeds=e, attention_mask=att, **kw)
 
 
 def micro_batches():
@@ -292,15 +382,15 @@ hist, t0, run_loss, run_n = [], time.time(), 0.0, 0
 for step in range(total):
     for _ in range(args.grad_accum):
         ep, B = next(gen)
-        ids, att, lab = collate(B)
+        ids, att, lab, vecs = collate(B)
         with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-            loss = model(input_ids=ids, attention_mask=att, labels=lab).loss
+            loss = fwd(ids, att, vecs, labels=lab).loss
         assert torch.isfinite(loss), f"loss không hữu hạn ở bước {step}"
         scaler.scale(loss / args.grad_accum).backward()
         run_loss += loss.item()
         run_n += 1
     scaler.unscale_(opt)
-    gn = torch.nn.utils.clip_grad_norm_(trainable, 1.0).item()
+    gn = torch.nn.utils.clip_grad_norm_(ALL_TRAIN, 1.0).item()
     scaler.step(opt)
     scaler.update()
     opt.zero_grad(set_to_none=True)
@@ -318,16 +408,24 @@ pd.DataFrame(hist).to_csv(OUT / "train_log.csv", index=False)
 log(f"train xong {total} bước trong {train_sec/60:.1f} phút ({train_sec/max(total,1):.2f} s/bước)")
 if not args.no_save_adapter:
     model.save_pretrained(OUT / "adapter")
+    if PROJ is not None:
+        torch.save(PROJ.state_dict(), OUT / "adapter" / "prosody_projector.pt")
     tok.save_pretrained(OUT / "adapter" / "tokenizer")
 
 # ------------------------------------------------------------------ chấm điểm
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 model.eval()
+if PROJ is not None:
+    PROJ.eval()
 
 
 def score_rows(sub):
-    items = sorted([(i, p_ids_of(r.prompt) + A_PREFIX) for i, r in enumerate(sub.itertuples())], key=lambda x: len(x[1]))
+    items = []
+    for i, r in enumerate(sub.itertuples()):
+        p_, v_ = prep(r)
+        items.append((i, p_ + A_PREFIX, v_))
+    items.sort(key=lambda x: len(x[1]))
     out = np.zeros((len(sub), len(LABELS)), np.float32)
     with torch.inference_mode():
         for i in range(0, len(items), args.eval_batch):
@@ -335,11 +433,11 @@ def score_rows(sub):
             T = max(len(x[1]) for x in B)
             ids = torch.full((len(B), T), tok.pad_token_id, dtype=torch.long)
             att = torch.zeros((len(B), T), dtype=torch.long)
-            for j, (_, s) in enumerate(B):  # pad trái khi chấm: vị trí cuối thẳng hàng
+            for j, (_, s, _) in enumerate(B):  # pad trái khi chấm: vị trí cuối thẳng hàng
                 ids[j, T - len(s):] = torch.tensor(s)
                 att[j, T - len(s):] = 1
             with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-                lg = model(input_ids=ids.to(dev), attention_mask=att.to(dev)).logits[:, [T - 2, T - 1]]
+                lg = fwd(ids.to(dev), att.to(dev), [x[2] for x in B]).logits[:, [T - 2, T - 1]]
             lp = torch.log_softmax(lg.float(), -1)
             out[[x[0] for x in B]] = label_scores(lp[:, 0], lp[:, 1]).cpu().numpy()
     return out
@@ -394,12 +492,18 @@ if args.gen_check:
     sub, s = SC[("train" if args.debug_eval_train else "test", EVAL_CONDS[-1] if has_voice else "T")]
     agree, agree_g, rows = 0, 0, []
     for j, r in enumerate(sub.head(args.gen_check).itertuples()):
-        p = p_ids_of(r.prompt)
+        p, v_ = prep(r)
         x = torch.tensor([p], device=dev)
         with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-            g = model.generate(input_ids=x, attention_mask=torch.ones_like(x), max_new_tokens=10, do_sample=False,
-                               pad_token_id=tok.pad_token_id)
-        txt = tok.decode(g[0, len(p):], skip_special_tokens=False)
+            e_ = embed(x, [v_])
+            if e_ is None:
+                g = model.generate(input_ids=x, attention_mask=torch.ones_like(x), max_new_tokens=10, do_sample=False,
+                                   pad_token_id=tok.pad_token_id)
+                g = g[:, len(p):]
+            else:  # chỉ đưa inputs_embeds thì generate trả về phần sinh mới
+                g = model.generate(inputs_embeds=e_, attention_mask=torch.ones_like(x), max_new_tokens=10, do_sample=False,
+                                   pad_token_id=tok.pad_token_id)
+        txt = tok.decode(g[0], skip_special_tokens=False)
         mm = re.search(r"<answer>\s*([A-Za-z]+)\s*</answer>", txt)
         gl = mm.group(1).lower() if mm else "MALFORMED"
         sc = LABELS[int(s[j].argmax())]
@@ -416,7 +520,9 @@ info = dict(test_fold=K, val_fold=VAL, train_folds=tr_folds, train_cond=TRAIN_CO
             eval_min=round(eval_sec / 60, 2), total_min=round((time.time() - T_START) / 60, 2),
             sec_per_step=round(train_sec / max(total, 1), 3), smoke=bool(args.max_steps or args.limit_train or args.limit_eval),
             hparams={k: getattr(args, k) for k in ("lr", "epochs", "batch", "grad_accum", "warmup", "weight_decay", "r",
-                                                    "alpha", "dropout", "init_adapter", "base", "tiny_model", "debug_train_head")},
+                                                    "alpha", "dropout", "init_adapter", "base", "tiny_model", "debug_train_head",
+                                                    "answer_space", "prosody_tokens", "prosody_mode", "proj_lr")},
+            eot=EOT,
             score_map={l: [SCORE[l][0], tok.convert_ids_to_tokens([SCORE[l][1]])[0]] for l in LABELS},
             init_adapter_cfg=(INIT_CFG if args.init_adapter else None),
             gen_check=gen_info, gpu_gib=(torch.cuda.max_memory_allocated() / 2**30 if dev == "cuda" else 0.0),

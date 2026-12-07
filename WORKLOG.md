@@ -320,3 +320,29 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - **Bảng sống `docs/TRANG_THAI_PHUONG_PHAP.md`** + DINH_HUONG mục 10 (6 hướng, khuyên 1 + 3 ngay, 2 song song).
 - Cập nhật roadmap.html, pipeline_bai_toan.html (số cuối 2 seed), README, ROADMAP, PIPELINE, harness lab.
 - Lưu memory: Trí muốn Claude **tự cập nhật tiến độ** sau mỗi kết quả, không cần nhắc.
+
+## 2026-12-07 tối — Đợt 3 (PREREG_P3): triển khai mọi hướng còn khả thi + cây trạng thái + lộ trình
+
+**Trạng thái:** `EXECUTED` (code, kiểm local, PREREG_P3, 27 notebook, cây trạng thái, runbook); `PENDING` (chạy trên Kaggle).
+
+- **Kiểm token (tokenizer thật):**
+  - LLaMA-3 và Qwen2.5 đều tách `sad` thành `>s`; thêm dấu cách (`<answer> sad`) thì cả 4 nhãn đi `>` → `Ġ{nhãn}`.
+  - `<|reserved_special_token_10|>` là 1 token (id 128015).
+  - Qwen: eos `<|im_end|>`, pad `<|endoftext|>`, có system prompt mặc định.
+- **`sft_lora.py`:** `--answer_space`; `--eot` (tự chọn `<|eot_id|>` hoặc eos); pad tự chọn; `--prosody_tokens/--prosody_mode/--proj_lr`.
+  - `ProsodyProjector`: 9 → 256 → K × 4096, chuẩn RMS, scale học được, khởi tạo = RMS nhúng.
+  - Hàm `prep`/`embed`/`fwd`; dùng `inputs_embeds` khi có vector (train, chấm điểm, gen_check); lưu `prosody_projector.pt`; nhóm lr riêng.
+- **Kiểm local:**
+  - mặc định / `answer_space` / `replace` / `add` đều chạy;
+  - phép thử tổng hợp (vector = one-hot nhãn): test TP 38,5 / TPs 17,5 / chỉ lời 10,4 → vector được dùng;
+  - generate qua `inputs_embeds` ra đúng khuôn `<answer>` như đường chữ;
+  - Qwen2 tí hon (tokenizer thật): EOT `<|im_end|>`, khuôn Qwen, chấm điểm chạy.
+- **`src/layers/l3_trained_layers.py`** (dump/probe). Kiểm local: 5 adapter tí hon + zs, bảng + hiệu + hình.
+  - Lưu ý biết trước: fold 0 = speaker 0, nên probe của k = 4 học trên 1 người nói.
+- **Notebook:**
+  - `make_notebook_train.py` thêm TPviinit, TV, TPV, TPsp, TPqwen (cấu hình SFTX/BASE/OWN_TMPL; `TMPL_ARG`/`EXTRA`) → 24 notebook train (12 run × 2 seed);
+  - `make_notebook_l3.py` → `l3_{TP,TPinit,TPvi}`;
+  - 27 notebook hợp lệ cú pháp.
+- **`docs/layers/PREREG_P3.md`:** P3-a (cộng dồn), P3-b (vector so với chữ), **P3-c (chính)**, P3-d (L32 hiệu của hiệu), P3-e (khoảng cách chấm điểm − greedy ≤ 1, F1 sad +10), P3-f (mô tả).
+  - Kiểm loss giờ so trung bình 10 bước đầu với 10 bước cuối (rút kinh nghiệm TPinit fold 2).
+- **Cây trạng thái** trong TRANG_THAI_PHUONG_PHAP; **lộ trình gần nhất** trong runbook (tk1 TPvi_s7 → l3_TPvi → TV…; tk2 TPI2_s7 → l3_TP → TPsp → TPV…; tk3 TPinit_s7 → l3_TPinit → TPviinit → TPqwen).

@@ -68,6 +68,8 @@ Câu chuyện bản 04/12, giữ làm khung:
 | C3: sửa đầu vào giúp | **05/12 (zero-shot):** I1 không giúp (−0,44); I3 giúp ở ngoài LLM (I3-c +1,10) nhưng không giúp trong LLM (I3-a −0,07) | **06/12:** P2-c (I3 khi đã train) không khác; đợt 2 = I2 (9 đặc trưng), TP-vi, I3-CTC (PREREG_P2B) |
 | C4: LoRA ít đủ dùng (train tiếp adapter của Thực = TPinit, PREREG_P2C) | **P0b KHÔNG ĐẠT:** hiệu chỉnh lấp 56%, còn +2,49 → có lý do để train thật | P2 (mốc: 42,3 hiệu chỉnh, 44,8 đầu đọc tuyến tính) |
 | C5: khác biệt do tiếng Việt chứ không do chuyển miền | Mốc IEMOCAP của Thực (4 phương pháp × 5 fold, cùng công thức) | P3 (L1 trên IEMOCAP); thêm một bộ tiếng Việt thứ hai |
+| **C7: vector giọng vào thẳng LLM** (TV/TPV, PREREG_P3) | 07/12: code + kiểm tổng hợp (vector được dùng) | Chạy TV, TPV × 2 seed |
+| **C8: sau khi học tiếng Việt, giọng nằm ở đâu** (L3) | 07/12: code + notebook | Chạy l3_TP/TPinit/TPvi |
 | **C0: benchmark train trên ViSEC** (bảng chính) | ✅ **07/12, CUỐI (2 seed):** T 35,8 · TP 41,9 · TPI3 42,2; P2-a +6,0 vững (bỏ speaker 0 +2,3); P2-c không khác. Sơ bộ: TPvi 44,9 (+3,9), TPinit 43,3, TPI2 42,9 | Chạy trên 3 tài khoản Kaggle; seed 7; notebook v3 của Thực để khớp lịch lr |
 | ~~C6: căn chỉnh âm tiết đủ tốt~~ ⛔ **dừng 07/12** | PhoWhisper 0,007; CTC base 0,041; CTC large 0,025 (ngưỡng 0,10) → không đạt | Ghi vào hạn chế (HAN_CHE_BAI mục 1) |
 

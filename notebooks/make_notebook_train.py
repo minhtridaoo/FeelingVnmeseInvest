@@ -30,6 +30,17 @@ RUNS = {
                  account="2", bextra="--desc rich", prereg="PREREG_P2B"),
     "TPinit": dict(title="LoRA ít: train tiếp adapter SpeechCueLLM (IEMOCAP fold_5) của Thực trên ViSEC (P2C)", train_cond="TP",
                    eval_conds="T,TP,TPs", pitch="raw", account="3", init=True, prereg="PREREG_P2C"),
+    # ---- P3 (PREREG_P3, 07/12/2026)
+    "TPviinit": dict(title="P3-a: prompt tiếng Việt + train tiếp adapter của Thực", train_cond="TP", eval_conds="T,TP,TPs",
+                     pitch="raw", account="1", bextra="--lang vi", init=True, prereg="PREREG_P3"),
+    "TV": dict(title="P3-b: vector giọng vào thẳng LLM (4 token, THAY dòng mô tả chữ)", train_cond="TP", eval_conds="T,TP,TPs",
+               pitch="raw", account="2", sftx="--prosody_tokens 4 --prosody_mode replace", prereg="PREREG_P3"),
+    "TPV": dict(title="P3-c: mô tả chữ + vector giọng (4 token)", train_cond="TP", eval_conds="T,TP,TPs",
+                pitch="raw", account="3", sftx="--prosody_tokens 4 --prosody_mode add", prereg="PREREG_P3"),
+    "TPsp": dict(title="P3-e: nhãn có dấu cách (sửa lệch 'sad' do tách token)", train_cond="TP", eval_conds="T,TP,TPs",
+                 pitch="raw", account="2", sftx="--answer_space", prereg="PREREG_P3"),
+    "TPqwen": dict(title="P3-f: mô hình nền Qwen2.5-7B-Instruct (mạnh tiếng Việt hơn)", train_cond="TP", eval_conds="T,TP,TPs",
+                   pitch="raw", account="3", base="Qwen/Qwen2.5-7B-Instruct", own_tmpl=True, prereg="PREREG_P3"),
     "TPI3ctc": dict(title="SpeechCue đã trừ thanh, mốc âm tiết CTC (P2B-f, chỉ chạy khi ALIGN đạt)", train_cond="TP",
                     eval_conds="T,TP,TPs", pitch="tone_residual", account="3", bextra="--syl_align AUTO", prereg="PREREG_ALIGN"),
 }
@@ -85,11 +96,15 @@ RUN = %r
 TRAIN_COND, EVAL_CONDS, PITCH = %r, %r, %r
 BEXTRA = %r   # tham số builder thêm: '--lang vi' (TPvi), '--desc rich' (TPI2)
 INIT = %r     # True = train tiếp adapter của Thực (TPinit, P2C); False = LoRA mới
+SFTX = %r     # tham số sft_lora thêm (P3: vector giọng, nhãn có dấu cách)
+BASE = %r     # mô hình nền
+OWN_TMPL = %r # True = dùng khuôn chat của chính mô hình nền (Qwen); False = khuôn của Thực (LLaMA-3)
 SEED = %d
 GPU_FOLDS = {0: [0, 2, 4], 1: [1, 3]}
 BUDGET_H = 11.0          # Kaggle cắt ở 12 giờ; chừa 1 giờ để gộp + đóng gói
 import time; T_NB = time.time()
-""" % (run, R["train_cond"], R["eval_conds"], R["pitch"], R.get("bextra", ""), R.get("init", False), seed)),
+""" % (run, R["train_cond"], R["eval_conds"], R["pitch"], R.get("bextra", ""), R.get("init", False), R.get("sftx", ""),
+       R.get("base", "unsloth/llama-3-8b-Instruct"), R.get("own_tmpl", False), seed)),
         code("""
 # 1. Thư viện + kiểm GPU
 !pip -q install -U "peft>=0.17" bitsandbytes accelerate praat-parselmouth soundfile
@@ -132,7 +147,10 @@ for d in glob.glob(f'/kaggle/input/**/runs/{RUN}_s{SEED}/fold*/DONE.json', recur
         shutil.copytree(src, dst); print('dùng lại', dst)
 print('chat_template', TMPL, '| fold đã xong:', sorted(glob.glob(RUN_DIR + '/fold*/DONE.json')))
 from huggingface_hub import snapshot_download
-snapshot_download('unsloth/llama-3-8b-Instruct', allow_patterns=['*.json', '*.safetensors', 'tokenizer*'])
+snapshot_download(BASE, allow_patterns=['*.json', '*.safetensors', 'tokenizer*', '*.txt', '*.model'])
+TMPL_ARG = '' if OWN_TMPL else f'--chat_template "{TMPL}"'
+EXTRA = f'--base {BASE} {SFTX}'
+print('mô hình nền:', BASE, '| khuôn chat:', 'của mô hình' if OWN_TMPL else TMPL, '| sft thêm:', SFTX or '—')
 print('base model cached')
 """),
         wf(SRC / "layers" / "l1_build_inputs.py"),
@@ -161,7 +179,7 @@ print('INPUTS OK')
 """),
         code("""
 # 5. CHẠY THỬ: 3 bước train + chấm 16 câu (GPU0). Lỗi ở đây = dừng trước khi tốn giờ GPU
-!cd /kaggle/working && rm -rf runs_smoke && CUDA_VISIBLE_DEVICES=0 python sft_lora.py --inputs tr_inputs --out runs_smoke --train_cond $TRAIN_COND --eval_conds $EVAL_CONDS --test_fold 1 --chat_template "$TMPL" $INIT_ARG --seed $SEED --max_steps 3 --limit_eval 16 --no_val_eval --no_save_adapter --gen_check 4 --log_every 1 2>&1 | grep -v -i warn | tail -25
+!cd /kaggle/working && rm -rf runs_smoke && CUDA_VISIBLE_DEVICES=0 python sft_lora.py --inputs tr_inputs --out runs_smoke --train_cond $TRAIN_COND --eval_conds $EVAL_CONDS --test_fold 1 $TMPL_ARG $INIT_ARG $EXTRA --seed $SEED --max_steps 3 --limit_eval 16 --no_val_eval --no_save_adapter --gen_check 4 --log_every 1 2>&1 | grep -v -i warn | tail -25
 s = json.load(open('/kaggle/working/runs_smoke/fold1/metrics.json'))
 print(json.dumps(s['info'], ensure_ascii=False)[:600])
 assert s['info']['sec_per_step'] > 0 and all(v['n'] == 16 for v in s['results'].values()), 'DỪNG: chạy thử hỏng'
@@ -185,7 +203,7 @@ def worker(gpu, folds):
         t = time.time()
         cmd = (f'cd /kaggle/working && CUDA_VISIBLE_DEVICES={gpu} PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True '
                f'python sft_lora.py --inputs tr_inputs --out runs/{RUN}_s{SEED} --train_cond {TRAIN_COND} --eval_conds {EVAL_CONDS} '
-               f'--test_fold {k} --chat_template "{TMPL}" {INIT_ARG} --seed {SEED} --gen_check 16 --log_every 10 '
+               f'--test_fold {k} {TMPL_ARG} {INIT_ARG} {EXTRA} --seed {SEED} --gen_check 16 --log_every 10 '
                f'> runs/{RUN}_s{SEED}_fold{k}.log 2>&1')
         rc = subprocess.run(cmd, shell=True).returncode
         last = time.time() - t
@@ -236,5 +254,5 @@ if "--seed" in argv:
     i = argv.index("--seed")
     SEED_ARG = int(argv[i + 1])
     argv = argv[:i] + argv[i + 2:]
-for r in (argv or [k for k in RUNS if k != "TPI3ctc"]):  # TPI3ctc: chỉ dựng khi gọi tên (sau khi ALIGN đạt)
+for r in (argv or [k for k in RUNS if k not in ("TPI3ctc",)]):  # TPI3ctc: chỉ dựng khi gọi tên (sau khi ALIGN đạt)
     build(r, SEED_ARG)
