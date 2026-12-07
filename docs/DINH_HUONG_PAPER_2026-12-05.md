@@ -274,7 +274,7 @@ Chi tiết ở `docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`. Tóm lại, phần 
 | 35,8 | 41,9 | 42,2 | 42,1 | 42,7 | **44,5** |
 
 **Câu chuyện của bài (đã có số):**
-1. Ở tiếng Việt, giọng giúp LLM nhiều hơn tiếng Anh (+6,0 macro-F1 / +7,2 WF1, so với +1,5 WF1 IEMOCAP), và vững khi bỏ speaker 0.
+1. Ở tiếng Việt, giọng giúp LLM nhiều hơn tiếng Anh khoảng 3 lần (WF1 trung bình theo fold +4,9 (ViSEC) so với +1,5 (IEMOCAP); WF1 gộp +7,2 so với +2,5), và vững khi bỏ speaker 0 (+2,3 macro-F1).
 2. Thanh điệu: làm phẳng F0 phá lời (G2); trừ thanh ở mức câu không giúp (P2-c); mức âm tiết chưa căn chỉnh được (hạn chế).
 3. Viết mô tả giọng bằng chữ là nút thắt: mô tả mịn không giúp (P2B-c) dù đặc trưng có thông tin mới (P2B-e); LLM không hơn ghép thẳng (P0a).
 4. Prompt tiếng Việt giúp, chủ yếu nhờ hiểu hướng dẫn (+5,7 cả khi chỉ có lời).

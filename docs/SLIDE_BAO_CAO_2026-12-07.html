@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide báo cáo tiến độ — FeelingVnmeseInvest (07/12/2026)</title>
+<style>
+  :root { --ink:#1d1d1b; --muted:#6b6a65; --line:#d9d6cc; --bg:#e9e7e1; --ok:#2f7d4f; --okbg:#e6f2ea; --no:#a33a3a; --nobg:#f6e3e3; --run:#c2410c; --runbg:#fdeee4; --acc:#1d5fa8; --accbg:#e5eef9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .slide { width: 1280px; height: 720px; margin: 24px auto; background: #fff; position: relative; padding: 46px 60px 40px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .slide h1 { font-size: 34px; margin: 0 0 14px; letter-spacing: -.01em; }
+  .slide h2 { font-size: 30px; margin: 0 0 18px; letter-spacing: -.01em; }
+  .kick { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+  .foot { position: absolute; left: 60px; right: 60px; bottom: 18px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .box h3 { margin: 0 0 8px; font-size: 19px; }
+  ul { margin: 6px 0 0; padding-left: 22px; } li { margin: 6px 0; }
+  .big { font-size: 46px; font-weight: 800; letter-spacing: -.02em; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 12px; margin-left: 6px; vertical-align: 3px; }
+  .ok { background: var(--okbg); color: var(--ok); } .no { background: var(--nobg); color: var(--no); } .run { background: var(--runbg); color: var(--run); } .acc { background: var(--accbg); color: var(--acc); }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; } th { color: var(--muted); font-size: 14px; font-weight: 600; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .src { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .title { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+  .title h1 { font-size: 42px; line-height: 1.2; }
+  .bars .row { display: grid; grid-template-columns: 220px 1fr; align-items: center; height: 46px; gap: 14px; }
+  .bars .lab { text-align: right; font-size: 16px; }
+  .bars .trk { position: relative; height: 100%; }
+  .bars .bar { position: absolute; left: 0; top: 11px; height: 24px; background: var(--acc); border-radius: 0 4px 4px 0; }
+  .bars .val { position: absolute; top: 11px; font-size: 16px; font-weight: 600; }
+  .bars .grid { position: absolute; top: 0; bottom: 0; width: 1px; background: #ecebe5; }
+  .ax { display: grid; grid-template-columns: 220px 1fr; gap: 14px; } .ticks { position: relative; height: 20px; border-top: 1px solid var(--line); } .ticks span { position: absolute; transform: translateX(-50%); font-size: 12px; color: var(--muted); top: 2px; }
+  .tl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 10px; }
+  .tl div { border-top: 6px solid var(--ok); padding-top: 10px; font-size: 15px; } .tl div.cur { border-top-color: var(--run); }
+  .tl b { display: block; font-size: 16px; margin-bottom: 4px; } .tl .d { color: var(--muted); font-size: 13px; }
+  .q li { margin: 10px 0; }
+  @media print { body { background: #fff; } .slide { margin: 0; box-shadow: none; page-break-after: always; break-after: page; } @page { size: 1280px 720px; margin: 0; } }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide"><div class="title">
+  <div class="kick">Báo cáo tiến độ · 07/12/2026</div>
+  <h1>LLM có dùng được thông tin giọng nói<br>để nhận diện cảm xúc tiếng Việt không?</h1>
+  <p style="font-size:22px;color:#3b3a36;margin:6px 0 26px">Mô tả giọng, thanh điệu và LLM trên ViSEC</p>
+  <p style="font-size:18px">Đào Minh Trí · GVHD: cô Quý · cộng tác: Thực (baseline IEMOCAP)<br><span style="color:var(--muted)">Mục tiêu: Interspeech 2027 (Scopus), hạn 09/02/2027</span></p>
+</div><div class="foot"><span>FeelingVnmeseInvest</span><span>1</span></div></section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kick">Bài toán</div><h2>LLM nhận cảm xúc từ lời + mô tả giọng bằng chữ</h2>
+  <svg viewBox="0 0 1160 230" style="width:100%">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6a65"/></marker></defs>
+    <g font-family="Segoe UI, sans-serif">
+    <rect x="0" y="80" width="140" height="66" rx="10" fill="#1d1d1b"/><text x="70" y="119" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">Câu nói</text>
+    <rect x="190" y="10" width="200" height="60" rx="10" fill="#fff" stroke="#d9d6cc" stroke-width="2"/><text x="290" y="46" text-anchor="middle" font-size="16" font-weight="700">ASR → lời</text>
+    <rect x="190" y="156" width="200" height="60" rx="10" fill="#fff" stroke="#d9d6cc" stroke-width="2"/><text x="290" y="192" text-anchor="middle" font-size="16" font-weight="700">Praat → giọng</text>
+    <rect x="440" y="156" width="260" height="60" rx="10" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="2"/><text x="570" y="183" text-anchor="middle" font-size="15" font-weight="700" fill="#2f7d4f">"cao độ cao, âm lượng rất cao,</text><text x="570" y="203" text-anchor="middle" font-size="15" font-weight="700" fill="#2f7d4f">nói nhanh"</text>
+    <rect x="750" y="80" width="170" height="66" rx="10" fill="#1d1d1b"/><text x="835" y="110" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">LLaMA-3-8B</text><text x="835" y="131" text-anchor="middle" fill="#d9d6cc" font-size="14">+ LoRA</text>
+    <rect x="970" y="80" width="190" height="66" rx="10" fill="#fdeee4" stroke="#c2410c" stroke-width="2"/><text x="1065" y="119" text-anchor="middle" font-size="17" font-weight="700" fill="#c2410c">vui / buồn / TT / giận</text>
+    </g>
+    <g fill="none" stroke="#6b6a65" stroke-width="2.5">
+    <path d="M140,100 C165,100 165,40 188,40" marker-end="url(#a)"/><path d="M140,126 C165,126 165,186 188,186" marker-end="url(#a)"/>
+    <path d="M390,186 L438,186" marker-end="url(#a)"/><path d="M390,40 C600,40 700,95 748,100" marker-end="url(#a)"/><path d="M700,186 C730,186 725,130 748,126" marker-end="url(#a)"/>
+    <path d="M920,113 L968,113" marker-end="url(#a)"/></g>
+  </svg>
+  <div class="cols" style="margin-top:14px">
+    <div class="box" style="border-color:var(--no)"><h3 style="color:var(--no)">Điểm khó của tiếng Việt</h3>Cao độ (F0) vừa là <b>thanh điệu</b> (nghĩa từ) vừa là <b>cảm xúc</b>. Cách mô tả giọng thiết kế cho tiếng Anh có còn đúng không?</div>
+    <div class="box"><h3>3 câu hỏi</h3><b>RQ1</b> Giọng có giúp không, so với tiếng Anh?<br><b>RQ2</b> Thanh điệu có cản? Sửa đầu vào có giúp?<br><b>RQ3</b> Thông tin giọng nằm ở layer nào, nghẽn ở đâu?</div>
+  </div>
+  <div class="foot"><span>Nguồn: docs/BAO_CAO_TIEN_DO_2026-12-07.md mục 1</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kick">Dữ liệu</div><h2>ViSEC (chính) và IEMOCAP (mốc tiếng Anh của Thực)</h2>
+  <div class="cols">
+    <div class="box"><h3>ViSEC</h3><ul>
+      <li>5.280 câu gốc → <b>4.999</b> sau làm sạch; 147 người nói; 3,18 giờ</li>
+      <li>4 cảm xúc: trung tính 1.505 · giận 1.465 · buồn 1.056 · vui 973</li>
+      <li>5 fold theo nhóm người nói; <b>fold 0 = speaker 0 (2.217 câu, 44%)</b></li>
+      <li>Không có lời chuẩn → ASR PhoWhisper</li>
+      <li>Vấn đề: trùng audio 277 nhóm; miền Trung 326 câu; nhãn <code>sad</code> bị tách token <code>&gt;s</code></li></ul></div>
+    <div class="box"><h3>IEMOCAP (Thực)</h3><ul>
+      <li>5 lớp, 5 session, 5.531 câu test qua 5 fold</li>
+      <li>LLaMA-3-8B + LoRA r16, cùng công thức</li>
+      <li>Có ngữ cảnh hội thoại 12 lượt (ViSEC: câu đơn)</li>
+      <li>WF1 chỉ lời → lời + giọng: 75,87 → 77,38 (trung bình theo fold)</li></ul></div>
+  </div>
+  <p class="src">Nguồn: results/visec_v0_v2/v0_report.txt, v1_folds.csv; đề tài 2/decuongnghiencu/VA_DE_CUONG_5FOLD_2026-11-13.md; WORKLOG 05/12</p>
+  <div class="foot"><span>Báo cáo mục 4</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kick">Dòng thời gian</div><h2>Từ zero-shot → train trên tiếng Việt → cải tiến</h2>
+  <div class="tl">
+    <div><b>A · Nền</b><span class="d">03–04/12</span><br>G2 làm phẳng F0 phá lời ✓<br>G1 không đạt</div>
+    <div><b>B · Zero-shot</b><span class="d">04–05/12</span><br>Mổ 11 layer (L1), P0, I1, I3<br>→ nghẽn ở đầu vào; phải train</div>
+    <div><b>C · Train ViSEC</b><span class="d">05–07/12</span><br>Bảng chính 2 seed<br>giọng +6,0 vững</div>
+    <div><b>D · Đợt 2</b><span class="d">06–07/12</span><br>Prompt tiếng Việt ✓<br>mô tả mịn, LoRA ít, căn chỉnh ✗</div>
+    <div class="cur"><b>E · Đợt 3</b><span class="d">07/12 →</span><br>Vector giọng vào LLM<br>mổ layer adapter đã train</div>
+  </div>
+  <div class="box" style="margin-top:26px"><h3>Cách làm cho kết quả đáng tin</h3>
+    Quy tắc quyết định <b>viết trước khi chạy</b> (PREREG) · 2 seed · CI bootstrap theo nhóm · luôn báo bản <b>bỏ speaker 0</b> · đối chứng "tráo mô tả" (TPs)</div>
+  <div class="foot"><span>Báo cáo mục 2, 6</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kick">Bằng chứng đặc thù tiếng Việt (G2)</div><h2>Làm phẳng cao độ phá luôn lời, theo đúng kiểu thanh điệu</h2>
+  <div class="cols">
+    <div><div class="big">14,8%</div>lỗi ASR chỉ đổi thanh (đối chứng xáo: 0,13%)<br><br><div class="big">62,8%</div>bị đổi về <b>thanh ngang</b> (ngẫu nhiên: khoảng 20%)</div>
+    <div class="box"><h3>Nghĩa là gì</h3>Ở tiếng Anh, "bỏ cao độ rồi xem tụt bao nhiêu" là cách đo vai trò của giọng.<br><br>Ở tiếng Việt, cách đó <b>làm hỏng cả kênh lời</b>, nên đo sai. → Bài đo vai trò của giọng bằng đối chứng <b>tráo mô tả</b>.</div>
+  </div>
+  <p class="src">Nguồn: docs/vietnamese/02_KET_QUA_V1_V2_2026-12-04.md. Còn thiếu đối chứng PSOLA giữ F0 và đối chứng tiếng Anh.</p>
+  <div class="foot"><span>Báo cáo mục 2 (giai đoạn A)</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kick">Mổ layer, adapter tiếng Anh giữ nguyên (L1, P0)</div><h2>LLM đọc được mô tả giọng, nhưng chỉ ngang "5 con số"</h2>
+  <div class="cols">
+    <div class="box"><ul>
+      <li>Giọng làm biểu diễn tốt hơn: TP − TPs <b>+2,8 đến +3,1</b> (L4/L16/L32)</li>
+      <li>Thông tin giọng <b>không mất</b> ở layer cuối</li>
+      <li>Đọc lại được 5 đặc trưng từ dòng mô tả: R² <b>0,85</b></li>
+      <li>Chỉ-giọng ≈ logistic trên 5 số (37,5 so với 37,6)</li></ul></div>
+    <div class="box"><ul>
+      <li>LLM <b>không hơn</b> ghép thẳng lời + 5 số (P0a)</li>
+      <li>Hiệu chỉnh nhãn chỉ lấp 56% khoảng hở (P0b)</li>
+      <li>Bỏ speaker 0 thì hiệu giọng <b>không vững</b> (P0d)</li>
+      <li>→ <b>Nghẽn ở đầu vào; phải train trên tiếng Việt</b></li></ul></div>
+  </div>
+  <p class="src">Nguồn: docs/layers/KET_QUA_L1_2026-12-04.md, KET_QUA_P0_I1_I3_2026-12-05.md</p>
+  <div class="foot"><span>Báo cáo mục 2 (giai đoạn B), 6.2</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kick">Kết quả chính · train LoRA trên ViSEC · trung bình 2 seed</div><h2>Giọng giúp; prompt tiếng Việt tốt nhất</h2>
+  <div class="cols" style="grid-template-columns:1.25fr 1fr">
+    <div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:6px">macro-F1 (%), greedy, gộp 5 fold</div>
+      <div class="bars" id="bars"></div>
+      <div class="ax"><div></div><div class="ticks" id="ticks"></div></div>
+    </div>
+    <div>
+      <table><tr><th>Phép so</th><th class="n">Hiệu [CI 95%]</th></tr>
+        <tr><td>TP − T (giọng giúp)</td><td class="n"><b>+6,03</b> [+0,79; +8,23]</td></tr>
+        <tr><td>&nbsp;&nbsp;bỏ speaker 0</td><td class="n">+2,34 [+0,30; +4,22]</td></tr>
+        <tr><td>TP − TPs (tráo mô tả)</td><td class="n">+12,11</td></tr>
+        <tr><td>TPvi − TP</td><td class="n"><b>+2,61</b> [+0,40; +3,76]</td></tr>
+        <tr><td>TPI3, TPI2, TPinit − TP</td><td class="n">+0,4 · +0,3 · +0,8 (CI chứa 0)</td></tr></table>
+      <div class="box" style="margin-top:12px;font-size:16px"><b>So với tiếng Anh (cùng cách tính WF1):</b> giọng thêm <b>+4,9</b> (ViSEC) so với <b>+1,5</b> (IEMOCAP), tức khoảng <b>gấp 3 lần</b>.</div>
+    </div>
+  </div>
+  <p class="src">Nguồn: results/P2/agg_final_2seed_greedy/, agg_round2_final_2seed_greedy/. Lưu ý: prompt tiếng Việt cũng làm tăng điều kiện chỉ lời (+5,7).</p>
+  <div class="foot"><span>Báo cáo mục 7</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kick">Đợt 2 · những gì không ra (vẫn đưa vào bài)</div><h2>Viết giọng thành chữ là nút thắt</h2>
+  <table>
+    <tr><th>Thử</th><th>Kết quả</th><th>Kết luận</th></tr>
+    <tr><td>Trừ thanh khỏi cao độ (mức câu, TPI3)</td><td class="n">+0,37</td><td><span class="tag no">không khác</span></td></tr>
+    <tr><td>Mô tả mịn, 9 đặc trưng (TPI2)</td><td class="n">+0,26</td><td><span class="tag no">không khác</span>, dù ngoài LLM 9 &gt; 5 đặc trưng (+1,05, có ý nghĩa)</td></tr>
+    <tr><td>"LoRA ít": train tiếp adapter tiếng Anh (TPinit)</td><td class="n">+0,82</td><td><span class="tag no">không khác</span></td></tr>
+    <tr><td>Căn chỉnh âm tiết (CTC) để trừ thanh mức âm tiết</td><td class="n">R² 0,041 &lt; 0,10</td><td><span class="tag no">dừng</span> → hạn chế</td></tr>
+    <tr><td>Prompt tiếng Việt (TPvi)</td><td class="n">+2,61</td><td><span class="tag ok">tốt hơn, vững</span></td></tr>
+  </table>
+  <div class="box" style="margin-top:16px"><b>Bài học:</b> số 1 seed thổi phồng: seed 42 cho TPvi +3,9, TPinit +2,2, TPI2 +1,8; trung bình 2 seed còn +2,6, +0,8, +0,3.</div>
+  <div class="foot"><span>Báo cáo mục 2 (giai đoạn D), 6.4</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kick">Đang làm · đợt 3 (quy tắc khoá trước: PREREG_P3)</div><h2>Đưa thẳng vector giọng vào LLM</h2>
+  <div class="cols">
+    <div class="box"><h3>Đang chạy / chờ chạy</h3><ul>
+      <li><b>TPV</b>: chữ + 4 token vector giọng <span class="tag acc">phương pháp chính</span></li>
+      <li>TV: vector thay chữ</li>
+      <li>L3: mổ layer adapter đã train (TP, TPvi)</li>
+      <li>TPsp: nhãn có dấu cách, sửa lệch "sad" <span class="tag run">đang chạy</span></li>
+      <li>TPqwen: Qwen2.5-7B (nếu còn quota)</li></ul></div>
+    <div class="box"><h3>Nếu ra thế này thì…</h3><ul>
+      <li>TPV &gt; TP (CI &gt; 0) → <b>có phương pháp mới</b>; thêm TPV + prompt tiếng Việt</li>
+      <li>TPV không khác → bài <b>benchmark + phân tích</b> (đã đủ số)</li>
+      <li>L3: train làm tín hiệu giọng mạnh hơn → hình cho RQ3</li></ul></div>
+  </div>
+  <p class="src">Đã kiểm local: vector được dùng thật (test 38,5 so với 17,5 khi tráo vector, phép thử tổng hợp). Nguồn: docs/layers/PREREG_P3.md, docs/KAGGLE_RUNBOOK.md</p>
+  <div class="foot"><span>Báo cáo mục 8</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kick">Lộ trình đến 09/02/2027 · xin cô góp ý</div><h2>Kế hoạch và các quyết định cần cô</h2>
+  <div class="cols">
+    <div class="box"><h3>Lộ trình</h3><ul style="font-size:16px">
+      <li>07–13/12: chạy xong đợt 3; bắt đầu nháp bài</li>
+      <li>14–20/12: đọc đợt 3; nếu TPV có lợi → TPV + prompt tiếng Việt</li>
+      <li>21/12–10/01: chốt bảng, hình; bản nháp 4 trang</li>
+      <li>11–25/01: <b>cô và Thực đọc</b>, sửa</li>
+      <li>26/01–08/02: kiểm định dạng, Scopus; <b>nộp 09/02</b></li></ul></div>
+    <div class="box q"><h3>Câu hỏi cho cô</h3><ol style="font-size:16px;padding-left:20px;margin:0">
+      <li>Chốt Interspeech 2027, hay hội nghị Scopus trong nước?</li>
+      <li>Nếu không có phương pháp thắng, bài "benchmark + phân tích" có đủ không?</li>
+      <li>Ghi phần của Thực (số IEMOCAP, adapter) thế nào?</li>
+      <li>Giấy phép công bố khi dùng ViSEC?</li>
+      <li>G2 để trong bài này hay tách bài riêng?</li>
+      <li>Lab có GPU cho seed thứ 3 / mô hình nền tiếng Việt?</li></ol></div>
+  </div>
+  <div class="foot"><span>Báo cáo mục 9</span><span>10</span></div>
+</section>
+
+<script>
+  const D = [["T · chỉ lời",35.84],["TP · lời + giọng",41.87],["TPI3 · trừ thanh",42.24],["TPI2 · mô tả mịn",42.13],["TPinit · LoRA ít",42.69],["TPvi · prompt TV",44.48]];
+  const MAX = 50, fmt = v => v.toFixed(1).replace(".", ",");
+  const bars = document.getElementById("bars"), ticks = document.getElementById("ticks");
+  [0,10,20,30,40,50].forEach(t => { const s = document.createElement("span"); s.style.left = (t/MAX*100)+"%"; s.textContent = t; ticks.appendChild(s); });
+  D.forEach(([l,v]) => {
+    const r = document.createElement("div"); r.className = "row";
+    const a = document.createElement("div"); a.className = "lab"; a.textContent = l;
+    const t = document.createElement("div"); t.className = "trk"; t.title = l + ": " + fmt(v);
+    [10,20,30,40].forEach(g => { const x = document.createElement("div"); x.className = "grid"; x.style.left = (g/MAX*100)+"%"; t.appendChild(x); });
+    const b = document.createElement("div"); b.className = "bar"; b.style.width = (v/MAX*100)+"%";
+    const n = document.createElement("div"); n.className = "val"; n.style.left = "calc("+(v/MAX*100)+"% + 8px)"; n.textContent = fmt(v);
+    t.append(b, n); r.append(a, t); bars.appendChild(r);
+  });
+</script>
+</body>
+</html>

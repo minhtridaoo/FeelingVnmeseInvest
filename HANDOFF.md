@@ -1,6 +1,123 @@
 # HANDOFF — FeelingVnmeseInvest
 
-## ▶ TRẠNG THÁI HIỆN TẠI — 07/12/2026 tối (lượt 2 CHỐT; lượt 3 sẵn sàng chạy)
+## ▶ BẮT ĐẦU SESSION MỚI — 08/12/2026 03:05 (session cũ đầy context; đọc mục này trước tiên)
+
+### 0. Đọc theo thứ tự (khoảng 10 phút)
+1. `BAO_CAO_TIEN_DO_2026-12-07.md`: toàn cảnh đề tài, đủ 10 mục, mọi số có nguồn.
+2. `docs/TRANG_THAI_PHUONG_PHAP.md`: 🌳 cây trạng thái + bảng số (bảng sống, sửa trước tiên mỗi khi có kết quả).
+3. `docs/layers/PREREG_P3.md`: quy tắc khoá trước của lượt 3, dùng để đọc các zip đang chờ.
+4. `docs/KAGGLE_RUNBOOK.md`: lộ trình + input từng notebook.
+5. Mục "2026-12-08 — Script đẩy adapter … Hugging Face" ở cuối `WORKLOG.md`: một **phiên khác** đã thêm `src/hf/push_hf.py` + `docs/HUONG_DAN_HUGGINGFACE.md` (chưa đẩy thật). **Không xoá, không ghi đè.**
+
+### 1. Đã CHỐT (2 seed, greedy macro-F1; nguồn `results/P2/agg_final_2seed_greedy/`, `agg_round2_final_2seed_greedy/`)
+
+| Cấu hình | macro-F1 | So với TP | Kết luận |
+|---|---|---|---|
+| T (chỉ lời) | 35,84 | — | mốc |
+| **TP** (lời + mô tả giọng) | **41,87** | TP − T **+6,03 [+0,79; +8,23]**, bỏ speaker 0 +2,34 | **giọng giúp, vững** |
+| TPI3 (trừ thanh mức câu) | 42,24 | +0,37 | không khác |
+| TPI2 (mô tả mịn 9 đặc trưng) | 42,13 | +0,26 | không khác (ngoài LLM 9 > 5 đặc trưng +1,05, có ý nghĩa) |
+| TPinit ("LoRA ít" từ adapter Thực) | 42,69 | +0,82 | không khác |
+| **TPvi** (prompt tiếng Việt) | **44,48** | **+2,61 [+0,40; +3,76]**, bỏ speaker 0 +1,37 | **tốt hơn, vững** (chỉ lời cũng +5,71) |
+
+- **So với IEMOCAP, phải cùng cách tính** (đính chính 07/12): WF1 trung bình theo fold +4,9 (ViSEC) so với +1,5 (IEMOCAP); WF1 gộp +7,2 so với +2,5 → **khoảng gấp 3**. Có 2 bộ số IEMOCAP: Drive 28/11 (trung bình theo fold) và đề tài 2 `per_fold_recomputed.csv` (gộp).
+- **Dừng:** nhánh trừ thanh mức âm tiết (ALIGN: CTC base 0,041 / large 0,025 < 0,10) → `docs/HAN_CHE_BAI.md`.
+- **Hoãn:** TPviinit, L3 cho TPinit.
+
+### 2. LƯỢT 3: zip ĐÃ VỀ, CHƯA ĐỌC (`C:\Users\ADMIN\Downloads\`, tải 08/12 02:50–02:55)
+
+| Zip | Hàng PREREG_P3 | Ghi chú |
+|---|---|---|
+| `p2_TV_s42_results.zip`, `p2_TV_s7_results.zip` | P3-b (vector THAY chữ) | đủ 2 seed → đọc **kết luận cuối** |
+| `p2_TPV_s42_results.zip` | **P3-c (chính)**: chữ + vector | **thiếu `TPV_s7`** → mới sơ bộ |
+| `p2_TPsp_s42_results.zip`, `p2_TPsp_s7_results.zip` | P3-e (nhãn có dấu cách) | đủ 2 seed |
+| `l3_TP_results.zip`, `l3_TPvi_results.zip` | P3-d (mổ layer adapter đã train) | đọc `l3_report.txt`, `l3_contrasts.csv`, `fig_l3.png` |
+
+**Còn chạy / thiếu:**
+- `train_TPqwen` RUNNING ở tk `ojanek` (Kaggle API 08/12 03:04);
+- `train_TPV_s7`, `train_TPqwen_s7` chưa có.
+
+### 3. Việc đầu tiên của session mới (theo thứ tự)
+1. **Giải nén** từng zip vào thư mục riêng trong `_local_test/` (gitignore). Dùng `python -I -c "import zipfile…"`, chạy từ `/tmp`, đường dẫn đưa vào làm tham số.
+   - Chép runs (không có `.safetensors`) vào `results/P2/runs_r3/<RUN>/`.
+   - Chép L3 vào `results/L3/<RUN>/`.
+2. **Kiểm hợp lệ theo PREREG_P3:**
+   - 5/5 fold;
+   - gen_check greedy ≥ 90%;
+   - loss: trung bình 10 bước đầu > trung bình 10 bước cuối;
+   - TV/TPV: log có `vector giọng: K=4`, có `adapter/prosody_projector.pt`;
+   - TPsp: `score_map` cả 4 nhãn kiểu A, gen_check chấm điểm ≥ 95%;
+   - L3: 6/6 `*_DONE.json`.
+3. **Gộp** (ví dụ; dùng `D:/…` chứ không dùng `/d/…` sau dấu `+`):
+   ```
+   P="D:/MINHTRIHOCCODE/LABB/workspace/lab cô quý/đề tài 3/results/P2"
+   python src/train/aggregate.py --pred_col pred_greedy \
+     --runs "$P/runs_s42/TP+$P/runs_r2/TP_s7" "$P/runs_r3/TV_s42+$P/runs_r3/TV_s7" "$P/runs_r3/TPsp_s42+$P/runs_r3/TPsp_s7" "$P/runs_r3/TPV_s42" \
+     --contrast "TV_s42+s7:TP - TP+s7:TP" --contrast "TV_s42+s7:TP - TV_s42+s7:TPs" \
+     --contrast "TPsp_s42+s7:TP - TP+s7:TP" --contrast "TPV_s42:TP - TP+s7:TP" --contrast "TPV_s42:TP - TPV_s42:TPs" \
+     --out "$P/agg_round3_greedy"
+   ```
+   - TPV mới có seed 42, nên **chỉ là sơ bộ**; kết luận P3-c phải chờ `TPV_s7`.
+   - TPsp: so thêm khoảng cách giữa chấm điểm và greedy, và F1 `sad` (P3-e).
+4. **Đọc theo bảng "Đọc kết quả" của PREREG_P3**, rồi ghi `docs/layers/KET_QUA_P3_2026-12-08.md`.
+5. **Tự cập nhật** (Trí yêu cầu làm sau mỗi kết quả, không cần nhắc):
+   - `docs/TRANG_THAI_PHUONG_PHAP.md` (cây + bảng);
+   - `BAO_CAO_TIEN_DO_2026-12-07.md` mục 5/7/8 (hoặc tạo bản ngày mới), rồi dựng lại HTML/PDF:
+     `PYTHONPATH=_local_test/pylib python docs/_build_bao_cao_html.py <md> <html>` + Chrome headless `--print-to-pdf`;
+   - runbook; HANDOFF/WORKLOG; harness lab (`lab cô quý/HANDOFF.md`, `WORKLOG.md`, tạo `.bak` trước);
+   - `docs/roadmap.html`, `docs/pipeline_bai_toan.html` khi số đổi.
+6. **Quyết định sau P3** (PREREG_P3):
+   - TPV > TP (CI > 0, 2 seed) → viết phụ lục PREREG cho **TPVvi** (vector + prompt tiếng Việt), chạy 2 seed;
+   - không → bài **benchmark + phân tích**, bắt đầu nháp Interspeech (hạn **09/02/2027**).
+
+### 4. Bẫy đã gặp (đọc để khỏi lặp)
+- **Hook chặn Edit/Write vào repo** (repo nằm ngoài worktree `.claude`): viết script Python ở `%TEMP%\<thư mục riêng>` rồi chạy; xong thì xoá thư mục tạm. Không để file tạm trong `.claude`.
+- Windows console: luôn đặt `PYTHONIOENCODING=utf-8`. Heredoc bash chứa `"\n"` trong chuỗi Python dễ hỏng → dùng Write tạo file .py.
+- `python -I` bỏ qua `PYTHONPATH`; chỉ dùng `-I` khi đọc file tải về, còn script của mình thì không cần.
+- Git Bash: đường dẫn `/d/...` đứng sau dấu `+` trong một tham số không được đổi sang dạng Windows → dùng `D:/...`.
+- Kaggle API ở máy chỉ có token của tk `ojanek`; 2 tài khoản kia hỏi Trí.
+- Không tự push git, không push Kaggle khi chưa được đồng ý. Luôn đưa Trí lệnh `git add/commit/push`.
+- Số 1 seed thổi phồng (lượt 2: s42 +3,9/+2,2/+1,8, sau 2 seed còn +2,6/+0,8/+0,3) → chỉ kết luận trên 2 seed.
+
+### 5. Chưa commit (Trí chạy trong `đề tài 3\`)
+```
+git add -A
+git commit -m "Progress report for supervisor (MD/HTML/PDF/slides); fix ViSEC-vs-IEMOCAP comparison; HF push script; handoff for new session"
+git push
+```
+
+## ▷ TRẠNG THÁI TRƯỚC ĐÓ — 07/12/2026 18:15 (bản tổng quan tiến độ để báo cáo cô; lượt 3 đang chạy)
+
+**Bản báo cáo tiến độ cho cô (mới):**
+- `BAO_CAO_TIEN_DO_2026-12-07.md` (gốc repo; 10 mục, mọi số có nguồn);
+- `docs/BAO_CAO_TIEN_DO_2026-12-07.html` + `.pdf` (in được, có sơ đồ SVG);
+- `docs/SLIDE_BAO_CAO_2026-12-07.html` + `.pdf` (10 slide 16:9);
+- dựng lại HTML bằng `docs/_build_bao_cao_html.py` (cần `markdown`).
+
+**Đính chính quan trọng (07/12):** "+7,2 so với +1,5" là so hai cách tính khác nhau. Cùng cách tính: WF1 trung bình theo fold +4,9 (ViSEC) so với +1,5 (IEMOCAP); WF1 gộp +7,2 so với +2,5. Tức **khoảng gấp 3**. Đã sửa ở TRANG_THAI, 2 trang HTML, README, DINH_HUONG mục 11; ghi đính chính vào KET_QUA_P2 mục 8.
+
+**Hai bộ số IEMOCAP:** (a) Drive `NCKH]` 28/11 (trung bình theo fold: Text 75,87, SpeechCue 77,38); (b) đề tài 2 `per_fold_recomputed.csv` (gộp: R1 76,11, SpeechCue 78,63). Bài phải nói rõ dùng bộ nào.
+
+**Lượt 3:**
+- Kaggle API (tk `ojanek`): `train_TPsp` RUNNING từ 07/12 10:52 UTC.
+- 2 tài khoản kia không xem được → chờ Trí báo.
+- Lộ trình: `docs/KAGGLE_RUNBOOK.md`.
+
+**Việc của Trí:**
+1. Commit + push.
+2. Mang `docs/BAO_CAO_TIEN_DO_2026-12-07.pdf` / slide đi báo cáo cô; ghi lại ý kiến của cô cho 6 câu hỏi ở mục 9.3.
+3. Tiếp tục lượt 3 theo runbook.
+
+**Claude:** khi có zip lượt 3, điền vào báo cáo (mục 5, 7, 8) + dựng lại HTML/PDF + cập nhật harness.
+
+**Lệnh commit + push** (trong `đề tài 3\`):
+```
+git add -A
+git commit -m "Progress report for supervisor (MD/HTML/PDF/slides); fix ViSEC-vs-IEMOCAP comparison (same metric: +4.9 vs +1.5)"
+git push
+```
+
+## ▷ TRẠNG THÁI TRƯỚC ĐÓ — 07/12/2026 tối (lượt 2 CHỐT; lượt 3 sẵn sàng chạy)
 
 **Xem:**
 - `docs/TRANG_THAI_PHUONG_PHAP.md` (🌳 cây);

@@ -7,7 +7,7 @@ Quy ước:
 - "Sơ bộ" = mới 1 seed. "Cuối" = trung bình 2 seed, đúng PREREG.
 - Đoán bừa đều 4 lớp thì khoảng 25.
 
-## 🌳 Cây trạng thái (cập nhật 07/12/2026 tối — lượt 2 chốt, lượt 3 sẵn sàng)
+## 🌳 Cây trạng thái (cập nhật 08/12/2026 03:05 — lượt 3: zip đã về, chờ session mới đọc)
 
 ```
 FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (ViSEC)
@@ -29,11 +29,11 @@ FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (Vi
 │   ├── TPinit LoRA ít (adapter Thực) .............. ✅ 42,7 · không khác (s42 +2,2 không lặp lại)
 │   └── TPI3ctc trừ thanh mức âm tiết .............. ⛔ dừng (ALIGN không đạt) → hạn chế
 ├── 4. Lượt 3 (PREREG_P3)
-│   ├── P3-c TPV: chữ + vector giọng (CHÍNH) ....... 📦 chạy lượt 3 (tk1)
-│   ├── P3-b TV: vector giọng thay chữ ............. 📦 chạy lượt 3 (tk2)
-│   ├── P3-d L3 mổ layer: TPvi (tk1), TP (tk2) ..... 📦 chạy lượt 3
-│   ├── P3-e TPsp: nhãn có dấu cách ................ 📦 chạy lượt 3 (tk3)
-│   ├── P3-f TPqwen: Qwen2.5-7B .................... 📦 lượt 3 nếu còn quota (tk3)
+│   ├── P3-c TPV: chữ + vector giọng (CHÍNH) ....... 🟡 s42 đã về (chưa đọc) · thiếu s7
+│   ├── P3-b TV: vector giọng thay chữ ............. 🟡 s42 + s7 đã về (chưa đọc)
+│   ├── P3-d L3 mổ layer: TPvi, TP ................. 🟡 cả hai đã về (chưa đọc)
+│   ├── P3-e TPsp: nhãn có dấu cách ................ 🟡 s42 + s7 đã về (chưa đọc)
+│   ├── P3-f TPqwen: Qwen2.5-7B .................... 🟡 s42 ĐANG CHẠY (tk ojanek, 08/12)
 │   ├── P3-a TPviinit .............................. ⏸ hoãn (TPinit không giúp → gộp mất lý do)
 │   └── L3 cho TPinit .............................. ⏸ hoãn (ưu tiên thấp)
 └── 5. Viết bài Interspeech 2027 (hạn 09/02/2027) .. 🔧 bắt đầu nháp ngay (không cần GPU)
@@ -54,7 +54,7 @@ Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàn
 | P2B-e | (ngoài LLM) logistic 9 đặc trưng so với 5 | — | +1,05 [+0,28; +2,64]; bỏ speaker 0 +1,59 | ✅ | **Có thông tin mới** (thông tin có, nhưng qua chữ thì LLM chưa dùng thêm) | — |
 | TPI3ctc | Trừ thanh **mức âm tiết** (mốc CTC) | TP | — | ⛔ **dừng** | Điều kiện ALIGN không đạt → không chạy | Ghi vào hạn chế |
 
-**So với tiếng Anh (WF1, cùng công thức):** giọng thêm **+7,2** trên ViSEC (bỏ speaker 0 +2,6), so với +1,5 trên IEMOCAP (Thực). Chỉ lời: 36,9 (ViSEC) so với 75,9 (IEMOCAP).
+**So với tiếng Anh (WF1, cùng công thức, CÙNG CÁCH TÍNH; sửa 07/12):** WF1 trung bình theo fold +4,9 (ViSEC) so với +1,5 (IEMOCAP); WF1 gộp +7,2 so với +2,5, tức khoảng **gấp 3 lần**. Bỏ speaker 0: ViSEC gộp +2,6. (Trước đây ghi "+7,2 so với +1,5" là so WF1 gộp với WF1 trung bình theo fold; xem BAO_CAO_TIEN_DO mục 4.2.) Chỉ lời: 36,9 (ViSEC) so với 75,9 (IEMOCAP).
 
 **Dao động theo seed:** từng seed riêng lệch tới khoảng ±1,7 điểm. Ở lượt 2, cả 3 hàng đều có số seed 42 lớn hơn seed 7 (TPvi +3,9 so với +0,9; TPinit +2,2 so với +0,4; TPI2 +1,8 so với −0,7). Ví dụ seed 7 riêng: TP − T = +4,96 (CI chạm 0), TPI3 − TP = +1,74. Vì vậy chỉ kết luận trên trung bình 2 seed.
 

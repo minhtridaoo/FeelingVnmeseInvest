@@ -361,3 +361,39 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - **Quyết định (dựa trên kết quả, ghi rõ):** hoãn TPviinit (P3-a) vì TPinit không giúp; hạ ưu tiên L3 TPinit. Giữ P3-b/c (TV/TPV, prompt tiếng Anh như đã khoá).
 - Lộ trình lượt 3: tk1 l3_TPvi → TPV → TPV_s7; tk2 l3_TP → TV → TV_s7; tk3 TPsp → TPsp_s7 → (TPqwen).
 - Ghi `docs/layers/KET_QUA_P2B_P2C_2026-12-07.md`; DINH_HUONG mục 11; cây trạng thái; runbook (bảng input từng notebook).
+
+## 2026-12-07 18:15 — Bản tổng quan tiến độ để báo cáo cô Quý (+ đính chính so sánh với IEMOCAP)
+
+**Trạng thái:** `EXECUTED` (báo cáo MD/HTML/PDF/slide, đính chính, harness); `PENDING` (lượt 3: điền khi có kết quả).
+
+- Đọc lại từ nguồn: WORKLOG (toàn bộ), HANDOFF, README, PIPELINE, ROADMAP, TRANG_THAI, RUNBOOK, các PREREG_*/KET_QUA_*, `docs/vietnamese/`, `results/`, `git log`.
+- Agent phụ (chỉ đọc) đọc `đề tài 2/` (decuong.tex, VAD_IEMOCAP, E8/E14, `per_fold_recomputed.csv`), `lab cô quý/notes/`, harness lab → dòng thời gian từ 25/10/2026.
+- Đầu ra:
+  - `BAO_CAO_TIEN_DO_2026-12-07.md` (10 mục theo yêu cầu: tóm tắt, dòng thời gian A–E, pipeline Mermaid + ASCII, dữ liệu, bảng phương pháp, cách điều tra + bẫy, kết quả chắc/yếu, đang làm + quyết định theo PREREG_P3, lộ trình tuần + rủi ro + 6 câu hỏi cho cô, phụ lục);
+  - `docs/BAO_CAO_TIEN_DO_2026-12-07.html/.pdf` (dựng từ MD bằng `markdown` 3.11 trong `_local_test/pylib`; sơ đồ SVG inline; kiểm bằng Chrome headless);
+  - `docs/SLIDE_BAO_CAO_2026-12-07.html/.pdf` (10 slide).
+- **Đính chính phát hiện khi đối chiếu nguồn:**
+  - "ViSEC +7,2 so với IEMOCAP +1,5" = WF1 gộp so với WF1 trung bình theo fold.
+  - Cùng cách tính: trung bình theo fold +4,90 so với +1,51; gộp +7,21 so với +2,52 (đề tài 2) → khoảng gấp 3.
+  - Đã sửa TRANG_THAI, `pipeline_bai_toan.html`, `roadmap.html`, README, DINH_HUONG mục 11; KET_QUA_P2 mục 8. Các mục cũ của WORKLOG/HANDOFF giữ nguyên (lịch sử).
+- Ghi nhận: có 2 bộ số IEMOCAP (Drive 28/11 so với đề tài 2); "Text-SFT" = R1 (suy luận của agent, chưa có file xác nhận).
+- Kaggle API: `train_TPsp` RUNNING (tk `ojanek`, từ 10:52 UTC); 2 tài khoản còn lại không xem được.
+
+## 2026-12-08 — Script đẩy adapter + dữ liệu dẫn xuất lên Hugging Face
+
+**Trạng thái:** `EXECUTED` (script), `PENDING` (Trí đẩy thật).
+
+- Thêm `src/hf/push_hf.py`: chế độ `adapters` (gom `<run>/fold*/adapter` + metrics, sample_prompt → 1 model repo, mỗi run 1 thư mục) và `data` (file dẫn xuất → dataset repo). Mặc định **private**, có `--dry_run`; tự viết README (model card).
+- Chặn sẵn: không đẩy audio/file ViSEC gốc (giấy phép chưa rõ); không đẩy run `*init*` (dẫn xuất từ adapter IEMOCAP của Thực) nếu chưa có `--allow_thuc`.
+- Kiểm local bằng tiny adapter (dry run): đúng cấu trúc; 2 chốt chặn hoạt động. **Chưa đẩy thật.**
+- README tự gộp các run đã có trên Hub → đẩy từ 3 tài khoản Kaggle vào cùng 1 repo được.
+- Lưu ý: zip kết quả gửi Claude **không** có adapter; adapter chỉ nằm trong Output của version notebook Kaggle (đã Save Version).
+
+## 2026-12-08 03:05 — Bàn giao cho session mới (session cũ đầy context)
+
+**Trạng thái:** `EXECUTED` (bàn giao); `PENDING` (đọc lượt 3).
+
+- Kiểm (Kaggle API, tk `ojanek`): `train_TPsp` COMPLETE; `train_TPqwen` RUNNING.
+- Zip lượt 3 đã về Downloads (08/12 02:50–02:55), **chưa đọc**: TV s42/s7, TPV s42, TPsp s42/s7, l3_TP, l3_TPvi. Còn thiếu TPV_s7, TPqwen (+ s7).
+- Phát hiện một phiên khác đã thêm `src/hf/push_hf.py`, `docs/HUONG_DAN_HUGGINGFACE.md`, mục WORKLOG 08/12 (cùng `.bak_20261208_hf`) → giữ nguyên.
+- HANDOFF: thêm mục "▶ BẮT ĐẦU SESSION MỚI" (đọc gì, số đã chốt, zip đang chờ, 6 bước đầu tiên + lệnh gộp mẫu, bẫy, lệnh git). `.bak`: `HANDOFF.md.bak_20261208_session`.

@@ -124,7 +124,7 @@
   <p class="sub">Sơ đồ bài toán và các bước làm · đề tài FeelingVnmeseInvest (Minh Trí, lab cô Quý) · cập nhật 07/12/2026 chiều (P2 chốt 2 seed)</p>
   <div class="tldr">
     <b>Một câu:</b> Ở tiếng Việt, LLM dựa vào <b>mô tả giọng</b> để nhận ra cảm xúc nhiều hơn hẳn tiếng Anh
-    (WF1 +7,2, bỏ speaker 0 vẫn +2,6, so với +1,5 trên IEMOCAP). Nhưng <b>thanh điệu</b> chen vào cao độ, và mô tả giọng bằng 5 mức chữ đang là
+    (cùng cách tính WF1: +4,9 so với +1,5 trên IEMOCAP, tức khoảng gấp 3 lần). Nhưng <b>thanh điệu</b> chen vào cao độ, và mô tả giọng bằng 5 mức chữ đang là
     <b>nút thắt</b>. Bài sửa cách mô tả giọng cho ngôn ngữ có thanh điệu.
   </div>
 </header>
@@ -395,9 +395,9 @@
     <table class="t" style="margin-top:12px" aria-label="So với tiếng Anh">
       <thead><tr><th>Giọng giúp bao nhiêu (WF1)</th><th class="num">Tiếng Anh (IEMOCAP, Thực)</th><th class="num">Tiếng Việt (ViSEC)</th></tr></thead>
       <tbody>
-        <tr><td>Chỉ lời</td><td class="num">75,9</td><td class="num">36,9</td></tr>
-        <tr><td>Lời + giọng</td><td class="num">77,4</td><td class="num">44,1</td></tr>
-        <tr><td><b>Giọng thêm</b></td><td class="num"><b>+1,5</b></td><td class="num"><b>+7,2</b> (bỏ speaker 0: +2,6)</td></tr>
+        <tr><td>Chỉ lời</td><td class="num">75,9 (TB fold)</td><td class="num">36,9 gộp · 38,2 TB fold</td></tr>
+        <tr><td>Lời + giọng</td><td class="num">77,4 (TB fold)</td><td class="num">44,1 gộp · 43,1 TB fold</td></tr>
+        <tr><td><b>Giọng thêm</b></td><td class="num"><b>+1,5</b> (TB theo fold)</td><td class="num"><b>+7,2</b> gộp · <b>+4,9</b> TB theo fold</td></tr>
       </tbody>
     </table>
     <p class="note">Số tính theo cách "như sinh chữ" (greedy). Phát hiện phụ: nhãn "sad" bị LLaMA-3 tách token khác 3 nhãn còn lại, nên khi sinh chữ mô hình đoán "sad" quá ít (F1 của "sad" 42 → 22). Bài sẽ báo cả hai cách chấm. Số là trung bình 2 seed (42, 7).</p>
@@ -412,7 +412,7 @@
   <li><b>Vì sao tiếng Việt khó</b> (bước 2, G2): bỏ cao độ là phá luôn lời, vì 62,8% lỗi biến thành thanh ngang.
     <div class="say">"Nên em không đo vai trò của giọng bằng cách xoá F0 như tiếng Anh, mà đo bằng đối chứng tráo mô tả."</div></li>
   <li><b>Mổ layer</b> (bước 3–4): LLM giữ được thông tin giọng qua các layer, nhưng mô tả 5 mức chữ là nút thắt; không train thì không vượt được.</li>
-  <li><b>Kết quả chính</b> (mục 5): train trên tiếng Việt thì giọng giúp +6,0 macro-F1, vững khi bỏ speaker 0. Ở tiếng Việt, giọng giúp nhiều hơn hẳn tiếng Anh: WF1 +7,2 (bỏ speaker 0 vẫn +2,6) so với +1,5, vì lời ASR ngắn và tự nó mang ít cảm xúc.</li>
+  <li><b>Kết quả chính</b> (mục 5): train trên tiếng Việt thì giọng giúp +6,0 macro-F1, vững khi bỏ speaker 0. Ở tiếng Việt, giọng giúp nhiều hơn hẳn tiếng Anh: WF1 +4,9 so với +1,5 nếu tính cùng cách (trung bình theo fold), tức khoảng gấp 3 lần, vì lời ASR ngắn và tự nó mang ít cảm xúc.</li>
   <li><b>Đang làm</b> (bước 6): chốt số bằng seed thứ hai; prompt tiếng Việt; mô tả mịn hơn; LoRA ít từ adapter của Thực; căn chỉnh âm tiết để trừ thanh cho đúng.</li>
   <li><b>Kế hoạch nộp</b>: Interspeech 2027 (09/02/2027, Scopus).</li>
 </ol>
