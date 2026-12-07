@@ -20,7 +20,8 @@ Không cần Secrets hay HF token.
 
 | Notebook | Accelerator | Input cần Add | Gửi lại |
 |---|---|---|---|
-| `align_ctc_visec_kaggle.ipynb` | GPU T4 (x1 là đủ) | dataset `kaggle-upload-l1` | `align_ctc.zip` |
+| `align_ctc_visec_kaggle.ipynb` ✅ đã chạy 06/12 | GPU T4 (x1 là đủ) | dataset `kaggle-upload-l1` | `align_ctc.zip` |
+| **`align_ctc_large_visec_kaggle.ipynb`** (lần thử lại theo PREREG_ALIGN, model lớn; **bản sửa 07/12 chiều**, import lại) | GPU T4 (x1 là đủ) | dataset `kaggle-upload-l1` | `align_ctc_large.zip` |
 | `train_T_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_T_s7_results.zip` |
 | `train_TP_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TP_s7_results.zip` |
 | `train_TPI3_s7_visec_kaggle.ipynb` | **GPU T4 x2** | dataset `kaggle-upload-l1` | `p2_TPI3_s7_results.zip` |
@@ -33,7 +34,9 @@ Không cần Secrets hay HF token.
 | `train_TPI3ctc_visec_kaggle.ipynb` ⚠️ | **GPU T4 x2** | dataset `kaggle-upload-l1` **+ output của notebook `align_ctc`** (cùng tài khoản) | `p2_TPI3ctc_s42_results.zip` |
 | `train_TPI3ctc_s7_visec_kaggle.ipynb` ⚠️ | **GPU T4 x2** | như trên | `p2_TPI3ctc_s7_results.zip` |
 
-⚠️ **Chỉ chạy `TPI3ctc` sau khi Claude đọc `align_ctc.zip` và báo căn chỉnh ĐẠT.** Notebook này cần output của `align_ctc`, nên chạy ở **cùng tài khoản** đã chạy `align_ctc` (tài khoản 3).
+⚠️ **07/12: `align_ctc` (model base) KHÔNG ĐẠT ngưỡng (R² 0,041 < 0,10). Chưa chạy `TPI3ctc`.** Chạy `align_ctc_large` trước; chỉ khi Claude báo ĐẠT mới chạy `TPI3ctc`, với input là output của **`align_ctc_large`**.
+
+~~Chỉ chạy `TPI3ctc` sau khi Claude đọc `align_ctc.zip` và báo căn chỉnh ĐẠT.~~ Notebook này cần output của `align_ctc`, nên chạy ở **cùng tài khoản** đã chạy `align_ctc` (tài khoản 3).
 
 **Trong dataset `kaggle-upload-l1`, notebook dùng:**
 - `asr_orig.jsonl` (lời);
@@ -48,7 +51,7 @@ Notebook **không** cần output của L1, P0 hay I3.
 |---|---|---|
 | 1 | `train_T_s7` → `train_TPvi` → `train_TPvi_s7` → `train_TPinit_s7` | 12 giờ |
 | 2 | `train_TP_s7` → `train_TPI2` → `train_TPI2_s7` | 9 giờ |
-| 3 | `align_ctc` → `train_TPI3_s7` → `train_TPinit` → (nếu ALIGN đạt) `train_TPI3ctc` → `train_TPI3ctc_s7` | 7 giờ (+ 6 giờ) |
+| 3 | ~~`align_ctc`~~ ✅ → ~~`train_TPI3_s7`~~ ✅ → ~~`train_TPinit`~~ ✅ → ~~`align_ctc_large`~~ ✅ **không đạt → KHÔNG chạy `train_TPI3ctc`** | tk3 rảnh: chạy giúp `train_TPinit_s7` nếu tk1 chưa chạy |
 
 ## Khi có sự cố
 

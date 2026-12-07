@@ -1,0 +1,17 @@
+﻿uid,gold,gen,scored,greedy,raw
+00025,angry,angry,angry,angry,<answer>angry</answer><|eot_id|>
+00028,happy,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00029,neutral,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00030,sad,angry,angry,angry,<answer>angry</answer><|eot_id|>
+00041,neutral,angry,angry,angry,<answer>angry</answer><|eot_id|>
+00048,happy,happy,happy,happy,<answer>happy</answer><|eot_id|>
+00050,angry,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00055,neutral,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00062,happy,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00064,happy,happy,happy,happy,<answer>happy</answer><|eot_id|>
+00066,happy,happy,happy,happy,<answer>happy</answer><|eot_id|>
+00067,happy,angry,angry,angry,<answer>angry</answer><|eot_id|>
+00068,angry,sad,sad,sad,<answer>sad</answer><|eot_id|>
+00083,neutral,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00084,angry,neutral,neutral,neutral,<answer>neutral</answer><|eot_id|>
+00085,happy,happy,happy,happy,<answer>happy</answer><|eot_id|>

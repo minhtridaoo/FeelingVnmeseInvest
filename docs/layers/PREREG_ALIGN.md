@@ -51,3 +51,19 @@
 | Mã | Phép đo | Quy tắc |
 |---|---|---|
 | **P2B-f** | `TPI3ctc:TP − TP:TP` (greedy macro-F1; 2 seed) | Như P2-c: **tốt hơn** nếu CI > 0; **kém hơn** nếu CI < 0; còn lại **không khác**. Kèm `TPI3ctc:TP − TPI3:TP`, chỉ mô tả: căn chỉnh tốt hơn có làm I3 khác đi không |
+
+## Sai lệch đã ghi (07/12/2026)
+
+- **Lần thử lại đầu tiên với model large KHÔNG hợp lệ vì lỗi nạp model, không tính là lần thử.**
+  - Checkpoint `wav2vec2-large-vi-vlsp2020` có khối `feature_transform` riêng (cần `model_handling.py` của tác giả). `Wav2Vec2ForCTC` chuẩn bỏ qua khối này, nên model ra lời vô nghĩa: log-prob/khung −4,36, R²(thanh) 0,000.
+  - Đã kiểm: greedy ra "ĩeeĩzèoớồhzã…" cho câu "chức chủ tịch đó là của anh".
+- **Đã sửa** (`v1d_ctc_align.py::load_ctc`): dựng lại đúng khối đó.
+  - Sau khi sửa, greedy ra "chức chủ tịch đó là của anh"; 8 câu có log-prob/khung −0,25.
+  - Model base cho kết quả giống hệt trước khi sửa.
+  - Thêm chốt chặn: DỪNG nếu log-prob/khung < −1,5.
+- Không đổi ngưỡng, không đổi phép đo. **Lần chạy large sau khi sửa là lần thử lại duy nhất theo quy tắc.**
+- Báo cáo của lần lỗi giữ ở `results/ALIGN/large_LOI_nap_model/`.
+
+## Kết thúc nhánh (07/12/2026, Trí đồng ý)
+
+ALIGN-a không đạt ở cả 2 lần (base 0,041; large hợp lệ 0,025; ngưỡng 0,10). **Dừng hướng mức âm tiết** (TPI3ctc, mô tả theo âm tiết); không thử MFA vì hạn Interspeech. Ghi vào `docs/HAN_CHE_BAI.md` mục 1. Kết quả "CTC sửa đúng chiều thanh nhưng thanh chỉ giải thích 2,5–4%" giữ làm phân tích phụ.

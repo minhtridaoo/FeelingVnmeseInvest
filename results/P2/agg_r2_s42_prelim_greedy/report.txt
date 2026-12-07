@@ -1,0 +1,58 @@
+run TP: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087], phút/fold [50.94, 60.85, 54.7, 61.47, 51.02], seed [42]
+run TPvi_s42: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087], phút/fold [67.22, 62.49, 72.72, 62.69, 67.56], seed [42]
+run TPI2_s42: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087], phút/fold [59.26, 62.03, 64.19, 62.45, 61.27], seed [42]
+run TPinit_s42: folds [0, 1, 2, 3, 4], conds ['T', 'TP', 'TPs'], n_train/fold [2089, 3612, 3605, 3604, 2087], phút/fold [59.8, 66.6, 63.99, 67.05, 60.7], seed [42]
+
+=== BẢNG CHÍNH (test, out-of-fold) ===
+       run cond  subset    n  n_folds  mf1_pooled  wf1_pooled  acc_pooled  mf1_fold_mean  mf1_fold_sd  wf1_fold_mean  wf1_fold_sd
+        TP    T     all 4999        5       34.29       35.42       37.57          35.24         6.69          37.11         5.98
+        TP    T no_spk0 2782        4       38.75       40.37       42.06          37.33         5.54          39.11         4.59
+        TP   TP     all 4999        5       41.02       43.57       46.85          39.51         2.33          42.15         1.88
+        TP   TP no_spk0 2782        4       41.41       42.81       44.61          40.11         2.19          41.66         1.78
+        TP  TPs     all 4999        5       28.48       29.06       30.19          28.32         3.69          29.59         3.15
+        TP  TPs no_spk0 2782        4       30.73       31.63       31.88          29.49         2.98          30.52         2.74
+  TPvi_s42    T     all 4999        5       40.68       41.21       41.43          39.91         4.21          41.13         3.41
+  TPvi_s42    T no_spk0 2782        4       41.09       42.14       42.77          40.14         4.82          41.30         3.91
+  TPvi_s42   TP     all 4999        5       44.94       46.93       48.59          43.00         2.24          45.12         3.57
+  TPvi_s42   TP no_spk0 2782        4       42.71       44.16       45.87          42.05         0.88          43.59         1.12
+  TPvi_s42  TPs     all 4999        5       31.85       31.71       32.01          31.46         2.15          32.06         2.14
+  TPvi_s42  TPs no_spk0 2782        4       32.20       32.98       33.00          31.53         2.47          32.39         2.33
+  TPI2_s42    T     all 4999        5       35.80       36.76       38.57          37.10         5.20          38.69         5.07
+  TPI2_s42    T no_spk0 2782        4       39.63       41.21       42.77          38.75         4.22          40.45         3.70
+  TPI2_s42   TP     all 4999        5       42.85       45.34       48.07          40.95         1.54          43.44         3.08
+  TPI2_s42   TP no_spk0 2782        4       41.65       43.08       44.90          40.58         1.49          42.14         1.19
+  TPI2_s42  TPs     all 4999        5       29.99       30.42       31.13          29.59         3.29          30.62         3.11
+  TPI2_s42  TPs no_spk0 2782        4       31.07       31.92       32.28          30.00         3.64          30.97         3.48
+TPinit_s42    T     all 4999        5       36.98       38.04       39.63          37.98         4.09          39.67         3.74
+TPinit_s42    T no_spk0 2782        4       40.25       41.79       43.24          39.57         2.32          41.18         1.85
+TPinit_s42   TP     all 4999        5       43.26       45.68       48.15          41.68         1.10          44.10         2.62
+TPinit_s42   TP no_spk0 2782        4       42.47       43.85       45.47          41.52         1.20          43.02         1.19
+TPinit_s42  TPs     all 4999        5       30.80       31.02       31.47          30.65         2.66          31.56         2.60
+TPinit_s42  TPs no_spk0 2782        4       32.17       32.99       33.03          31.22         2.70          32.14         2.60
+
+=== HIỆU GHÉP CẶP (bootstrap theo nhóm, CI 95%) ===
+                  contrast  subset metric    n  n_groups  diff  ci_lo  ci_hi  ci_excludes_0
+       TPvi_s42:TP - TP:TP     all    mf1 4999       145  3.92   0.45   6.62           True
+       TPvi_s42:TP - TP:TP     all    wf1 4999       145  3.36   0.45   5.17           True
+       TPvi_s42:TP - TP:TP no_spk0    mf1 2782       144  1.29   0.17   2.51           True
+       TPvi_s42:TP - TP:TP no_spk0    wf1 2782       144  1.36   0.25   2.72           True
+  TPvi_s42:TP - TPvi_s42:T     all    mf1 4999       145  4.26  -0.37   6.25          False
+  TPvi_s42:TP - TPvi_s42:T     all    wf1 4999       145  5.72  -0.13   8.47          False
+  TPvi_s42:TP - TPvi_s42:T no_spk0    mf1 2782       144  1.61  -0.76   3.94          False
+  TPvi_s42:TP - TPvi_s42:T no_spk0    wf1 2782       144  2.02  -0.48   4.65          False
+TPvi_s42:TP - TPvi_s42:TPs     all    mf1 4999       145 13.09   8.49  14.78           True
+TPvi_s42:TP - TPvi_s42:TPs     all    wf1 4999       145 15.23   8.77  18.45           True
+TPvi_s42:TP - TPvi_s42:TPs no_spk0    mf1 2782       144 10.51   8.05  13.00           True
+TPvi_s42:TP - TPvi_s42:TPs no_spk0    wf1 2782       144 11.19   8.12  14.70           True
+       TPI2_s42:TP - TP:TP     all    mf1 4999       145  1.83  -0.53   3.56          False
+       TPI2_s42:TP - TP:TP     all    wf1 4999       145  1.77  -0.46   3.22          False
+       TPI2_s42:TP - TP:TP no_spk0    mf1 2782       144  0.24  -0.79   1.32          False
+       TPI2_s42:TP - TP:TP no_spk0    wf1 2782       144  0.27  -0.88   1.36          False
+TPI2_s42:TP - TPI2_s42:TPs     all    mf1 4999       145 12.86   8.80  14.24           True
+TPI2_s42:TP - TPI2_s42:TPs     all    wf1 4999       145 14.92   8.89  17.62           True
+TPI2_s42:TP - TPI2_s42:TPs no_spk0    mf1 2782       144 10.58   8.12  13.06           True
+TPI2_s42:TP - TPI2_s42:TPs no_spk0    wf1 2782       144 11.16   8.37  14.76           True
+     TPinit_s42:TP - TP:TP     all    mf1 4999       145  2.24   0.17   3.70           True
+     TPinit_s42:TP - TP:TP     all    wf1 4999       145  2.11   0.17   3.25           True
+     TPinit_s42:TP - TP:TP no_spk0    mf1 2782       144  1.05  -0.12   2.39          False
+     TPinit_s42:TP - TP:TP no_spk0    wf1 2782       144  1.04  -0.12   2.40          False

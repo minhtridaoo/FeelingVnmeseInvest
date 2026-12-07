@@ -239,3 +239,27 @@ Chi tiết ở `docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`. Tóm lại, phần 
 | 21/12 | Hàng mô tả theo âm tiết / I3-MFA nếu MFA đạt; chốt bảng chính |
 | 28/12–31/01 | Viết, hình, phân tích phụ (L1/P0 trên adapter đã train nếu kịp); cô và Thực đọc |
 | 09/02 | Nộp Interspeech 2027 |
+
+
+## 10. Sau khi dừng nhánh âm tiết (07/12/2026): hướng nào còn đáng thử
+
+**Trạng thái:** `PROPOSED`. Bảng trạng thái sống: `docs/TRANG_THAI_PHUONG_PHAP.md`. Hạn chế: `docs/HAN_CHE_BAI.md`.
+
+**Bằng chứng đang chỉ về một chỗ: cách đưa giọng vào LLM bằng chữ là nút thắt.**
+- P0a: LLM không hơn ghép thẳng 5 con số.
+- I3-c: trừ thanh giúp ở ngoài LLM nhưng không qua được LLM.
+- P2B-e: 9 đặc trưng có thông tin mới ngoài LLM (+1,05), nhưng mô tả mịn bằng chữ chỉ +1,83 (CI chứa 0, sơ bộ).
+- Trong khi đó, đổi *ngôn ngữ* của prompt sang tiếng Việt lại giúp rõ (TPvi +3,92, sơ bộ).
+
+| Ưu tiên | Hướng | Vì sao đáng thử | Chi phí | Cho bài |
+|---|---|---|---|---|
+| **1** | **Gộp các hàng đạt: TPvi + TPinit** (prompt tiếng Việt + train tiếp adapter của Thực); thêm I2 nếu seed 7 cho thấy có ích | Hai hàng sơ bộ tốt nhất (+3,9 và +2,2) đến từ hai nguồn khác nhau (ngôn ngữ prompt, khởi tạo). Gộp lại có thể ra cấu hình tốt nhất cho bảng chính | Rất rẻ: cờ đã có (`--lang vi` + `--init_adapter`). 2 seed × 3 giờ | Hàng "ours (best)" |
+| **2** | **Đưa thẳng vector giọng vào LLM** (soft prosody tokens): 9 đặc trưng z → MLP nhỏ → k token nhúng đặt trước lời, train cùng LoRA | Mọi bằng chứng nói chữ là nút thắt; đây là cách bỏ qua nút thắt đó. Là đóng góp phương pháp rõ nhất | Vừa: khoảng 1 ngày code + test tí hon; 2 seed × 3 giờ | Phương pháp chính nếu đạt |
+| 3 | **Mổ layer trên adapter đã train** (L1 với adapter TP / TPinit / TPvi) | Trả lời RQ3 "sau khi học tiếng Việt, giọng nằm ở đâu", đúng hướng của Thực; dùng lại script L1 | Rẻ: adapter có sẵn ở output Kaggle; khoảng 1 giờ mỗi adapter | Hình phân tích |
+| 4 | Sửa thiên lệch nhãn `sad` (đổi từ nhãn cho cùng kiểu tách token, hoặc ràng buộc giải mã) | Greedy mất khoảng 4–5 điểm chỉ vì token | Rẻ nếu chỉ phân tích (đã có 2 cách chấm); 1 run nếu đổi nhãn | Một đoạn phương pháp |
+| 5 | Mô hình nền mạnh về tiếng Việt (Qwen2.5-7B / SeaLLM / Vistral) | Reviewer sẽ hỏi; TPvi gợi ý ngôn ngữ quan trọng | 2 seed × 3–4 giờ; phải xem lại khuôn chat/nhãn | Bảng phụ hoặc bản tạp chí |
+| 6 | Bộ dữ liệu tiếng Việt thứ hai | Khái quát hoá; giảm phụ thuộc speaker 0 | Phụ thuộc có dữ liệu hay không | Bản tạp chí |
+
+**Khuyên:** làm **1 + 3 ngay** (rẻ, chắc). Làm **2** song song (Claude code + test local trước). 4–6 để cho bản mở rộng sau Interspeech.
+- Mỗi hướng cần phụ lục PREREG trước khi chạy.
+- 1 và 2 chỉ chạy **sau khi** có seed 7 của TPvi/TPinit, để biết hàng nào thật sự đạt.

@@ -1,0 +1,32 @@
+folds: 4999 clips, 145 groups, emotions {'neutral': 1505, 'angry': 1465, 'sad': 1056, 'happy': 973}
+asr ok rows: 5280
+clips used: 4999; empty text after cleaning: 0 (bị loại)
+text length (chars) median: 31.0 | n_syl median: 8.0
+speakers: 147; dùng ngưỡng mặc định 50-700 Hz (<200 khung hữu thanh): 7
+pass2 ok 4999 / 4999; NaN per feature: {'u_f0_mean': 0, 'u_f0_std': 0, 'u_int_mean': 0, 'u_int_std': 0, 'u_rate': 0, 'u_f0_range': 1, 'u_f0_end': 1, 'u_voiced': 0, 'u_hnr': 0}
+mô tả: lang=vi, desc=base
+speakers with >= 10 clips (z theo người nói): 76; clips z toàn cục: 302
+no description (all features NaN): 0
+bin counts: {'u_f0_mean': [1000, 1000, 999, 1000, 1000], 'u_f0_std': [1000, 1000, 999, 1000, 1000], 'u_int_mean': [1000, 1000, 999, 1000, 1000], 'u_int_std': [1000, 1000, 999, 1000, 1000], 'u_rate': [999, 1001, 996, 1003, 1000], 'u_f0_range': [1000, 999, 1000, 999, 1000], 'u_f0_end': [1000, 999, 1000, 999, 1000], 'u_voiced': [1000, 1000, 999, 1000, 1000], 'u_hnr': [1000, 1000, 999, 1000, 1000]}
+mean z by emotion (kiểm chiều: angry/happy phải cao hơn sad về volume/pitch):
+         u_f0_mean_z  u_f0_std_z  u_int_mean_z  u_int_std_z  u_rate_z  u_f0_range_z  u_f0_end_z  u_voiced_z  u_hnr_z
+emotion                                                                                                             
+angry           0.63        0.14          0.27         0.22      0.28          0.12       -0.05        0.06    -0.00
+happy          -0.15        0.06          0.05        -0.06     -0.24          0.05        0.05       -0.09    -0.08
+neutral        -0.41       -0.05         -0.07        -0.13      0.04         -0.02        0.02       -0.08    -0.05
+sad            -0.32       -0.06         -0.15        -0.11     -0.30         -0.08        0.01        0.02    -0.02
+mốc logistic ngoài LLM (z, pitch=raw): macro-F1 37.6
+mốc logistic ngoài LLM (5 mức, pitch=raw): macro-F1 37.2
+mốc logistic ngoài LLM (z, 9 đặc trưng I2, pitch=raw): macro-F1 38.7
+mốc logistic ngoài LLM (5 mức, 9 đặc trưng I2, pitch=raw): macro-F1 37.6
+donor level: {'same_speaker': 4842, 'same_accent': 157} | donor desc == own desc: 11
+examples: 19996 rows = 4999 clips x 4 conds
+sample TP prompt:
+Bây giờ bạn là chuyên gia phân tích cảm xúc.
+Đoạn hội thoại dưới đây nằm giữa '### ###' và có thể có nhiều người nói.
+### Speaker_0:"hay thiệt công nhận ông ông thu hoài ông bị hay quá." ###
+Mô tả giọng nói của Speaker_0:"hay thiệt công nhận ông ông thu hoài ông bị hay quá.":
+Người nói nói với cao độ rất thấp với độ biến thiên rất thấp, âm lượng cao với độ biến thiên thấp, tốc độ nói chậm.
+Hãy chọn nhãn cảm xúc của Speaker_0:"hay thiệt công nhận ông ông thu hoài ông bị hay quá." dựa trên ngữ cảnh và các đặc trưng âm học.
+Chỉ trả lời ĐÚNG MỘT nhãn trong <happy, sad, neutral, angry>.
+Đặt nhãn dự đoán trong thẻ <answer> </answer>.

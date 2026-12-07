@@ -1,0 +1,74 @@
+{
+ "test_fold": 2,
+ "val_fold": 3,
+ "train_folds": [
+  0,
+  1,
+  4
+ ],
+ "train_cond": [
+  "TP"
+ ],
+ "eval_conds": [
+  "T",
+  "TP",
+  "TPs"
+ ],
+ "labels": [
+  "happy",
+  "sad",
+  "neutral",
+  "angry"
+ ],
+ "seed": 7,
+ "n_train": 3605,
+ "steps": 226,
+ "train_min": 48.07,
+ "eval_min": 13.27,
+ "total_min": 62.27,
+ "sec_per_step": 12.761,
+ "smoke": false,
+ "hparams": {
+  "lr": 0.0002,
+  "epochs": 1.0,
+  "batch": 4,
+  "grad_accum": 4,
+  "warmup": 0.03,
+  "weight_decay": 0.0,
+  "r": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "init_adapter": "",
+  "base": "unsloth/llama-3-8b-Instruct",
+  "tiny_model": "",
+  "debug_train_head": false
+ },
+ "score_map": {
+  "happy": [
+   "A",
+   "happy"
+  ],
+  "sad": [
+   "B",
+   ">s"
+  ],
+  "neutral": [
+   "A",
+   "neutral"
+  ],
+  "angry": [
+   "A",
+   "ang"
+  ]
+ },
+ "gen_check": {
+  "agree": 16,
+  "agree_greedy": 16,
+  "n": 16
+ },
+ "gpu_gib": 11.941593647003174,
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2"
+ }
+}

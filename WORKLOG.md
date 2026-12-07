@@ -239,3 +239,84 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
     - kiểm hợp lệ: loss bước đầu của TPinit phải thấp hơn của TP.
   - Runbook: tài khoản 3 + `TPinit`, tài khoản 1 + `TPinit_s7`.
 - **Còn mở:** (a) mổ layer trên adapter P2/TPinit (L1 trên adapter đã train), để so trước và sau khi học tiếng Việt.
+
+## 2026-12-07 — Sơ đồ bài toán để trình bày với cô
+
+**Trạng thái:** `EXECUTED`.
+
+- `docs/pipeline_bai_toan.html`:
+  - hình hệ thống (audio → ASR/Praat → prompt → LLaMA-3 + LoRA → nhãn; điểm khó thanh điệu; mổ layer);
+  - 3 RQ;
+  - 7 bước, mỗi bước có làm gì / vì sao / kết quả / dẫn tới, kèm cổng quyết định;
+  - 4 điều kiện T/TP/TPs/P;
+  - biểu đồ + bảng kết quả P2 seed 42 và bảng so với IEMOCAP;
+  - kịch bản trình bày 5 phút + 3 việc xin cô quyết.
+- Đã kiểm bằng ảnh chụp Chrome headless; sửa 2 khung chữ tràn.
+- Sửa một chỗ nói quá: "giọng giúp gấp 4–5 lần" thành "WF1 +7,0, bỏ speaker 0 vẫn +3,6, so với +1,5".
+
+## 2026-12-07 trưa — Kiểm ALIGN lần 1 + TPinit seed 42 (+ hợp lệ 5 zip đợt 2)
+
+**Trạng thái:** `EXECUTED` (đọc ALIGN theo PREREG, kiểm hợp lệ, notebook thử lại); `PENDING` (align_ctc_large, seed 7 của TPvi/TPI2/TPinit).
+
+- **ALIGN-a không đạt:** R²(thanh) độ dốc CTC base = 0,041 (PhoWhisper 0,007 trên cùng câu). **ALIGN-b đạt** (sắc +1,64; huyền −2,65; nặng −2,17; PhoWhisper nặng +0,58 sai dấu).
+  - Hợp lệ: vocab 100%, 0 câu lỗi, 95,7% âm tiết ≥ 3 điểm hữu thanh.
+  - Số thử 8 câu (0,28) quá lạc quan; ngưỡng không đổi.
+  - Theo PREREG: thử 1 lần `wav2vec2-large-vi-vlsp2020` (đã kiểm: `Wav2Vec2ForCTC`, vocab 96 có `|`, đủ chữ tiếng Việt, pad = `<pad>`).
+  - `make_notebook_align.py --model … --tag large` → `align_ctc_large_visec_kaggle.ipynb` (notebook gốc không đổi). TPI3ctc hoãn.
+- **TPinit s42:** hợp lệ trừ fold 2 "loss cuối 0,126 > bước 1 0,111". Bước 1 là một batch 16 câu; từ bước 10 loss giảm đều 0,19 → 0,12; test fold 2 bình thường → ghi là sai lệch hình thức, không chạy lại.
+  - Sơ bộ: TPinit − TP +2,24 [+0,10; +3,72]; bỏ speaker 0 +1,05 [−0,12; +2,29]; TPinit TP − T +6,28; TP − TPs +12,46.
+- Hợp lệ: T_s7, TP_s7, TPI3_s7 (79/80 greedy), TPvi_s42, TPI2_s42 (80/80); loss giảm ở mọi fold.
+- Kết quả: `docs/layers/KET_QUA_ALIGN_TPinit_2026-12-07.md`; file ở `results/ALIGN/base/`, `results/P2/runs_r2/`. Runbook cập nhật.
+
+## 2026-12-07 trưa — align_ctc_large lỗi ở bước chạy thử (pyctcdecode), đã sửa
+
+**Trạng thái:** `EXECUTED` (chẩn đoán, sửa, kiểm local); `PENDING` (Trí chạy lại align_ctc_large).
+
+- Log `Downloads/align-ctc-large-visec.log`: cell 4 (chạy thử 8 câu) DỪNG ở giây 56, không tốn GPU.
+  - Nguyên nhân: repo `wav2vec2-large-vi-vlsp2020` có thư mục `language_model/`, nên `AutoProcessor` chọn `Wav2Vec2ProcessorWithLM`, mà lớp này cần `pyctcdecode` (không có trên Kaggle).
+  - Đã tái hiện ở máy (ImportError y hệt).
+- Sửa `v1d_ctc_align.py`: dùng `Wav2Vec2Processor` (chỉ cần log-prob từng khung, không cần LM).
+  - Model large: vocab 100, pad `<pad>` = 95, delim `|`, 16 kHz.
+  - Model base sau khi sửa cho kết quả 8 câu **giống hệt** trước (equals = True).
+- Dựng lại `align_ctc_large_visec_kaggle.ipynb` (và `align_ctc_visec_kaggle.ipynb`, chỉ đổi cell script).
+- Kiểm local model large, 8 câu: chạy hết (vocab 100%, 0 câu lỗi, 77 âm tiết, trung vị 0,14 s, 77,9% có ≥ 3 điểm hữu thanh). Không tính R² trên 8 câu (tránh nhìn trước); notebook sẵn sàng chạy lại.
+
+## 2026-12-07 chiều — align_ctc_large chạy xong nhưng model nạp sai → sửa, chạy lại
+
+**Trạng thái:** `EXECUTED` (chẩn đoán, sửa, kiểm local, ghi sai lệch vào PREREG_ALIGN); `PENDING` (Trí chạy lại align_ctc_large).
+
+- Kết quả lần đầu: R²(thanh) độ dốc 0,000; độ dốc theo thanh gần 0 hết; log-prob/khung −4,36 (base −0,21). Tâm âm tiết lệch base > 0,1 s ở 69% âm tiết.
+- **Chẩn đoán:** greedy model large ra ký tự vô nghĩa. Checkpoint có `feature_transform` (3 × Linear-BN-LeakyReLU) cần `model_handling.py`; `Wav2Vec2ForCTC` chuẩn báo UNEXPECTED rồi bỏ qua.
+  - Lỗi của Claude: lúc trước chỉ kiểm `architectures` trong config, không chạy thử model thật.
+- **Sửa:** `load_ctc()` dựng lại khối (đã đọc `model_handling.py`, không chạy code tải về).
+  - Nạp bằng `output_loading_info`; checkpoint không có khối này thì rơi về `AutoModelForCTC`.
+  - Kiểm: large greedy đúng lời ("vậy mà anh không đủ can đảm"); 8 câu log-prob −0,25; base giống hệt trước (`equals` True).
+  - Thêm chốt chặn log-prob/khung > −1,5.
+- PREREG_ALIGN: ghi sai lệch; lần chạy hỏng **không tính**, ngưỡng không đổi.
+
+## 2026-12-07 chiều — ALIGN lần thử lại (large, hợp lệ): KHÔNG ĐẠT → TPI3ctc không chạy
+
+**Trạng thái:** `EXECUTED` (đọc theo PREREG_ALIGN); `PROPOSED` (MFA hay bỏ hướng âm tiết, chờ Trí/cô).
+
+- Large hợp lệ: log-prob −0,207, 0 câu lỗi, 95% âm tiết có ≥ 3 điểm.
+- R²(thanh) độ dốc: PhoWhisper 0,007 / base 0,041 / large 0,025. Dấu sắc/huyền/nặng đúng ở cả hai CTC.
+- ALIGN-a không đạt ở cả hai → hết lượt thử theo quy tắc → **TPI3ctc không chạy**. Lựa chọn tiếp theo theo PREREG: MFA, hoặc bỏ hướng mức âm tiết + ghi vào hạn chế.
+- File: `results/ALIGN/large/`; kết quả: `KET_QUA_ALIGN_TPinit_2026-12-07.md` mục 5.
+
+## 2026-12-07 chiều muộn — Chốt P2 (2 seed), sơ bộ đợt 2, dừng nhánh âm tiết, bảng trạng thái + hạn chế + hướng tiếp
+
+**Trạng thái:** `EXECUTED`; `PROPOSED` (hướng mục 10); `PENDING` (seed 7 của TPvi/TPI2/TPinit).
+
+- Trí đồng ý dừng nhánh âm tiết → PREREG_ALIGN "Kết thúc nhánh"; `docs/HAN_CHE_BAI.md` (10 hạn chế, có câu gợi ý tiếng Anh).
+- **P2 cuối** (`results/P2/agg_final_2seed_greedy/`):
+  - T 35,84 / TP 41,87 / TPI3 42,24.
+  - P2-a +6,03 [+0,79; +8,23], bỏ speaker 0 +2,34 [+0,30; +4,22] → giúp, vững.
+  - P2-b +12,11. P2-c +0,37 [−0,55; +1,79] → không khác.
+  - WF1 +7,21. Seed 7 riêng dao động: P2-a +4,96 (CI chạm 0), TPI3 − TP +1,74.
+- **Sơ bộ s42** (`results/P2/agg_r2_s42_prelim_greedy/`):
+  - TPvi 44,94 (+3,92 [+0,45; +6,62]; bỏ speaker 0 +1,29 [+0,17; +2,51]); TPvi TP − T +4,26 (CI chạm 0).
+  - TPI2 42,85 (+1,83 [−0,53; +3,56]). TPinit 43,26 (+2,24).
+- **P2B-e** (`feat_baseline.py`, `results/P2/prosody_TPI2.csv`): logistic 9 so với 5 đặc trưng +1,05 [+0,28; +2,64]; bỏ speaker 0 +1,59 [+0,21; +2,99] → có thông tin mới.
+- **Bảng sống `docs/TRANG_THAI_PHUONG_PHAP.md`** + DINH_HUONG mục 10 (6 hướng, khuyên 1 + 3 ngay, 2 song song).
+- Cập nhật roadmap.html, pipeline_bai_toan.html (số cuối 2 seed), README, ROADMAP, PIPELINE, harness lab.
+- Lưu memory: Trí muốn Claude **tự cập nhật tiến độ** sau mỗi kết quả, không cần nhắc.

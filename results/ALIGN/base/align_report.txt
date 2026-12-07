@@ -1,0 +1,25 @@
+câu: 4999
+model nguyenvulebinh/wav2vec2-base-vietnamese-250h | vocab 112 | blank=109 ('<pad>') | delim='|' | device cuda
+0/4999 | 0s | âm tiết 12 | lỗi 0
+250/4999 | 7s | âm tiết 2275 | lỗi 0
+500/4999 | 14s | âm tiết 4419 | lỗi 0
+750/4999 | 20s | âm tiết 6473 | lỗi 0
+1000/4999 | 27s | âm tiết 8522 | lỗi 0
+1250/4999 | 33s | âm tiết 10648 | lỗi 0
+1500/4999 | 40s | âm tiết 12694 | lỗi 0
+1750/4999 | 47s | âm tiết 14851 | lỗi 0
+2000/4999 | 53s | âm tiết 16752 | lỗi 0
+2250/4999 | 60s | âm tiết 18898 | lỗi 0
+2500/4999 | 66s | âm tiết 20916 | lỗi 0
+2750/4999 | 73s | âm tiết 22959 | lỗi 0
+3000/4999 | 80s | âm tiết 25050 | lỗi 0
+3250/4999 | 86s | âm tiết 27141 | lỗi 0
+3500/4999 | 93s | âm tiết 29430 | lỗi 0
+3750/4999 | 100s | âm tiết 31603 | lỗi 0
+4000/4999 | 107s | âm tiết 33610 | lỗi 0
+4250/4999 | 113s | âm tiết 35718 | lỗi 0
+4500/4999 | 119s | âm tiết 37758 | lỗi 0
+4750/4999 | 126s | âm tiết 39795 | lỗi 0
+ký tự có trong vocab: 100.00% | câu lỗi: 0 / 4999 | âm tiết: 41876
+độ dài âm tiết (s): trung vị 0.100, p10 0.060, p90 0.160
+âm tiết có >= 3 điểm hữu thanh: 0.957

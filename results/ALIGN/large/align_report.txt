@@ -1,0 +1,26 @@
+câu: 4999
+model nguyenvulebinh/wav2vec2-large-vi-vlsp2020 (wav2vec2 + feature_transform) | vocab 100 | blank=95 ('<pad>') | delim='|' | device cuda
+0/4999 | 0s | âm tiết 12 | lỗi 0
+250/4999 | 13s | âm tiết 2275 | lỗi 0
+500/4999 | 25s | âm tiết 4419 | lỗi 0
+750/4999 | 36s | âm tiết 6473 | lỗi 0
+1000/4999 | 49s | âm tiết 8522 | lỗi 0
+1250/4999 | 61s | âm tiết 10648 | lỗi 0
+1500/4999 | 73s | âm tiết 12694 | lỗi 0
+1750/4999 | 87s | âm tiết 14851 | lỗi 0
+2000/4999 | 99s | âm tiết 16752 | lỗi 0
+2250/4999 | 112s | âm tiết 18898 | lỗi 0
+2500/4999 | 125s | âm tiết 20916 | lỗi 0
+2750/4999 | 137s | âm tiết 22959 | lỗi 0
+3000/4999 | 150s | âm tiết 25050 | lỗi 0
+3250/4999 | 162s | âm tiết 27141 | lỗi 0
+3500/4999 | 176s | âm tiết 29430 | lỗi 0
+3750/4999 | 189s | âm tiết 31603 | lỗi 0
+4000/4999 | 202s | âm tiết 33610 | lỗi 0
+4250/4999 | 214s | âm tiết 35718 | lỗi 0
+4500/4999 | 227s | âm tiết 37758 | lỗi 0
+4750/4999 | 239s | âm tiết 39795 | lỗi 0
+ký tự có trong vocab: 100.00% | câu lỗi: 0 / 4999 | âm tiết: 41876
+điểm căn chỉnh trung bình (log-prob/khung): -0.207
+độ dài âm tiết (s): trung vị 0.080, p10 0.060, p90 0.120
+âm tiết có >= 3 điểm hữu thanh: 0.950

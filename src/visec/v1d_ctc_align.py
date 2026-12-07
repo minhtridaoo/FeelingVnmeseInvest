@@ -132,16 +132,57 @@ assert not (want - set(audio)), "thiếu audio"
 
 # ------------------------------------------------------------------ mô hình
 import torch
-from transformers import AutoModelForCTC, AutoProcessor
+# Wav2Vec2Processor (không dùng AutoProcessor): model large-vi-vlsp2020 kèm language_model nên AutoProcessor chọn
+# Wav2Vec2ProcessorWithLM -> cần pyctcdecode (lỗi Kaggle 07/12). Căn chỉnh chỉ cần log-prob từng khung, không cần LM.
+from transformers import AutoModelForCTC, Wav2Vec2Processor
 
 dev = "cuda" if torch.cuda.is_available() else "cpu"
-proc = AutoProcessor.from_pretrained(args.model)
-model = AutoModelForCTC.from_pretrained(args.model).to(dev).eval()
+proc = Wav2Vec2Processor.from_pretrained(args.model)
+
+
+def load_ctc(name):
+    """Model large-vi-vlsp2020 có thêm khối `feature_transform` (3 x Linear-BN-LeakyReLU) giữa encoder và lm_head, cần
+    model_handling.py của tác giả. Lớp chuẩn bỏ qua khối đó -> lời ra vô nghĩa (lỗi Kaggle 07/12: log-prob/khung -4,36).
+    Ở đây dựng lại đúng khối đó (không chạy code tải về); model không có khối này thì dùng AutoModelForCTC như cũ."""
+    from collections import OrderedDict
+    from torch import nn
+    from transformers import Wav2Vec2Model, Wav2Vec2PreTrainedModel
+    from transformers.modeling_outputs import CausalLMOutput
+
+    class Wav2Vec2ForCTCFT(Wav2Vec2PreTrainedModel):
+        def __init__(self, config):
+            super().__init__(config)
+            self.wav2vec2 = Wav2Vec2Model(config)
+            self.dropout = nn.Dropout(config.final_dropout)
+            h = config.hidden_size
+            layers = []
+            for i in (1, 2, 3):
+                layers += [(f"linear{i}", nn.Linear(h, h)), (f"bn{i}", nn.BatchNorm1d(h)),
+                           (f"activation{i}", nn.LeakyReLU()), (f"drop{i}", nn.Dropout(config.final_dropout))]
+            self.feature_transform = nn.Sequential(OrderedDict(layers))
+            self.lm_head = nn.Linear(h, config.vocab_size)
+            self.post_init()
+
+        def forward(self, input_values, attention_mask=None, **kw):
+            hs = self.dropout(self.wav2vec2(input_values, attention_mask=attention_mask)[0])
+            B, T, F_ = hs.size()
+            hs = self.feature_transform(hs.reshape(B * T, F_)).reshape(B, T, F_)
+            return CausalLMOutput(logits=self.lm_head(self.dropout(hs)))
+
+    m, info = Wav2Vec2ForCTCFT.from_pretrained(name, output_loading_info=True)
+    if not any(k.startswith("feature_transform") for k in info["missing_keys"]):
+        assert not info["missing_keys"], f"thiếu khoá khi nạp {name}: {info['missing_keys'][:5]}"
+        return m, "wav2vec2 + feature_transform"
+    return AutoModelForCTC.from_pretrained(name), "AutoModelForCTC"
+
+
+model, head_kind = load_ctc(args.model)
+model = model.to(dev).eval()
 vocab = proc.tokenizer.get_vocab()
 blank = proc.tokenizer.pad_token_id
 delim = getattr(proc.tokenizer, "word_delimiter_token", "|")
 assert delim in vocab, f"vocab không có ký tự phân cách từ {delim!r}"
-P(f"model {args.model} | vocab {len(vocab)} | blank={blank} ({proc.tokenizer.pad_token!r}) | delim={delim!r} | device {dev}")
+P(f"model {args.model} ({head_kind}) | vocab {len(vocab)} | blank={blank} ({proc.tokenizer.pad_token!r}) | delim={delim!r} | device {dev}")
 
 # ------------------------------------------------------------------ căn chỉnh
 rows, fails, n_char, n_char_ok = [], [], 0, 0
@@ -199,6 +240,10 @@ P(f"ký tự có trong vocab: {100 * cov:.2f}% | câu lỗi: {len(fails)} / {len
 for f_ in fails[:10]:
     P("  lỗi:", f_)
 assert cov >= args.min_char_cov, f"DỪNG: vocab chỉ phủ {cov:.3f} ký tự -> sai model?"
+sc = SY.score.mean() if len(SY) else -np.inf
+P(f"điểm căn chỉnh trung bình (log-prob/khung): {sc:.3f}")
+# 07/12: model nạp thiếu khối (feature_transform) cho -4,36; nạp đúng cho -0,2. Chặn trước khi tốn cả lượt chạy
+assert sc > -1.5, f"DỪNG: điểm căn chỉnh {sc:.2f} quá thấp -> model nạp sai hoặc không hợp với audio (thử nhận dạng lời để kiểm)"
 
 # ------------------------------------------------------------------ 5 điểm F0 mỗi âm tiết (semitone so với trung vị người nói)
 spk = dict(zip(keep.uid, keep.speaker_id))

@@ -28,7 +28,11 @@
 
 **Định hướng paper (05/12):** [`docs/DINH_HUONG_PAPER_2026-12-05.md`](docs/DINH_HUONG_PAPER_2026-12-05.md). Kết quả chính sẽ là train trên ViSEC, đặt cạnh mốc IEMOCAP của Thực; phần zero-shot là phân tích.
 
+**Sơ đồ bài toán để trình bày với cô:** [`docs/pipeline_bai_toan.html`](docs/pipeline_bai_toan.html) (mở bằng trình duyệt).
+
 Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [`ROADMAP.md`](ROADMAP.md) (bản trực quan: [`docs/roadmap.html`](docs/roadmap.html)). Việc đang làm: [`HANDOFF.md`](HANDOFF.md).
+
+**Trạng thái mọi phương pháp:** [`docs/TRANG_THAI_PHUONG_PHAP.md`](docs/TRANG_THAI_PHUONG_PHAP.md). **P2 cuối (07/12, 2 seed):** T 35,8 · TP 41,9 · TPI3 42,2; giọng +6,0 vững; trừ thanh mức câu không khác. Sơ bộ: prompt tiếng Việt +3,9. Nhánh âm tiết đã dừng ([`docs/HAN_CHE_BAI.md`](docs/HAN_CHE_BAI.md)).
 
 **Kết quả P2, train trên ViSEC (06/12, seed 42, sơ bộ):** [`docs/layers/KET_QUA_P2_2026-12-06.md`](docs/layers/KET_QUA_P2_2026-12-06.md)
 - Macro-F1: Text 35,2 → SpeechCue 41,0 → đã trừ thanh 41,7 (greedy).

@@ -1,0 +1,46 @@
+19:33:27 test fold 1 | val fold 2 | train folds [0, 3, 4] | train conds ['TP'] | eval conds ['T', 'TP', 'TPs']
+19:33:27 train rows 3612 | nhãn {'angry': 1161, 'neutral': 1009, 'sad': 745, 'happy': 697} | labels=['happy', 'sad', 'neutral', 'angry']
+19:33:35 label happy: ['<', 'answer', '>', 'happy', '</', 'answer', '>', '<|eot_id|>'] -> A ['happy']
+19:33:35 label sad: ['<', 'answer', '>s', 'ad', '</', 'answer', '>', '<|eot_id|>'] -> B ['>s']
+19:33:35 label neutral: ['<', 'answer', '>', 'neutral', '</', 'answer', '>', '<|eot_id|>'] -> A ['neutral']
+19:33:35 label angry: ['<', 'answer', '>', 'ang', 'ry', '</', 'answer', '>', '<|eot_id|>'] -> A ['ang']
+19:33:37 độ dài token train: median 158, max 394, tổng 578778
+19:34:00 train TIẾP từ adapter /kaggle/input/datasets/ojanek/kaggle-upload-l1/kaggle_upload_L1/adapter_fold_5: {'r': 16, 'lora_alpha': 32, 'lora_dropout': 0.05, 'target_modules': ['gate_proj', 'q_proj', 'up_proj', 'v_proj', 'k_proj', 'o_proj', 'down_proj'], 'base_model_name_or_path': 'unsloth/llama-3-8b-Instruct'}
+19:34:00 model unsloth/llama-3-8b-Instruct | LoRA trainable 41.94M | dtype torch.float32 | device cuda
+19:34:00 bước tối ưu 226 (micro-batch 903/epoch, epochs 1.0) | warmup 7 | batch hiệu dụng 16
+19:34:11 train step 1 | epoch 0 | loss 0.1826 | lr 5.714e-05 | grad_norm 0.9601 | sec_per_step 11.4 | eta_min 42.73 | gpu_gib 10.13
+19:35:56 train step 10 | epoch 0 | loss 0.1666 | lr 0.0001973 | grad_norm 0.6866 | sec_per_step 11.6 | eta_min 41.76 | gpu_gib 10.69
+19:38:13 train step 20 | epoch 0 | loss 0.1611 | lr 0.0001881 | grad_norm 0.4903 | sec_per_step 12.66 | eta_min 43.48 | gpu_gib 11.94
+19:40:28 train step 30 | epoch 0 | loss 0.1574 | lr 0.000179 | grad_norm 0.2384 | sec_per_step 12.94 | eta_min 42.26 | gpu_gib 11.94
+19:42:46 train step 40 | epoch 0 | loss 0.14 | lr 0.0001699 | grad_norm 1.08 | sec_per_step 13.16 | eta_min 40.79 | gpu_gib 11.94
+19:45:02 train step 50 | epoch 0 | loss 0.1672 | lr 0.0001607 | grad_norm 0.9724 | sec_per_step 13.25 | eta_min 38.87 | gpu_gib 11.94
+19:47:18 train step 60 | epoch 0 | loss 0.1606 | lr 0.0001516 | grad_norm 1.266 | sec_per_step 13.31 | eta_min 36.82 | gpu_gib 11.94
+19:49:40 train step 70 | epoch 0 | loss 0.1537 | lr 0.0001425 | grad_norm 0.5389 | sec_per_step 13.43 | eta_min 34.91 | gpu_gib 11.94
+19:51:57 train step 80 | epoch 0 | loss 0.1483 | lr 0.0001333 | grad_norm 0.4038 | sec_per_step 13.46 | eta_min 32.76 | gpu_gib 11.94
+19:54:14 train step 90 | epoch 0 | loss 0.1397 | lr 0.0001242 | grad_norm 0.5977 | sec_per_step 13.49 | eta_min 30.57 | gpu_gib 11.94
+19:56:32 train step 100 | epoch 0 | loss 0.1333 | lr 0.0001151 | grad_norm 0.5104 | sec_per_step 13.52 | eta_min 28.4 | gpu_gib 11.94
+19:58:47 train step 110 | epoch 0 | loss 0.137 | lr 0.0001059 | grad_norm 0.3292 | sec_per_step 13.52 | eta_min 26.14 | gpu_gib 11.94
+20:01:07 train step 120 | epoch 0 | loss 0.1243 | lr 9.68e-05 | grad_norm 0.6061 | sec_per_step 13.56 | eta_min 23.95 | gpu_gib 11.94
+20:03:25 train step 130 | epoch 0 | loss 0.133 | lr 8.767e-05 | grad_norm 0.2588 | sec_per_step 13.58 | eta_min 21.72 | gpu_gib 11.94
+20:05:40 train step 140 | epoch 0 | loss 0.1433 | lr 7.854e-05 | grad_norm 0.3845 | sec_per_step 13.57 | eta_min 19.46 | gpu_gib 11.94
+20:07:59 train step 150 | epoch 0 | loss 0.1312 | lr 6.941e-05 | grad_norm 0.4094 | sec_per_step 13.59 | eta_min 17.22 | gpu_gib 11.94
+20:10:15 train step 160 | epoch 0 | loss 0.1179 | lr 6.027e-05 | grad_norm 0.5802 | sec_per_step 13.59 | eta_min 14.95 | gpu_gib 11.94
+20:12:29 train step 170 | epoch 0 | loss 0.1472 | lr 5.114e-05 | grad_norm 0.5066 | sec_per_step 13.58 | eta_min 12.68 | gpu_gib 11.94
+20:14:46 train step 180 | epoch 0 | loss 0.1167 | lr 4.201e-05 | grad_norm 0.3578 | sec_per_step 13.59 | eta_min 10.42 | gpu_gib 11.94
+20:17:02 train step 190 | epoch 0 | loss 0.1415 | lr 3.288e-05 | grad_norm 0.7346 | sec_per_step 13.59 | eta_min 8.155 | gpu_gib 11.94
+20:19:20 train step 200 | epoch 0 | loss 0.128 | lr 2.374e-05 | grad_norm 0.3614 | sec_per_step 13.6 | eta_min 5.894 | gpu_gib 11.94
+20:21:39 train step 210 | epoch 0 | loss 0.1222 | lr 1.461e-05 | grad_norm 0.2535 | sec_per_step 13.61 | eta_min 3.63 | gpu_gib 11.94
+20:23:59 train step 220 | epoch 0 | loss 0.1225 | lr 5.479e-06 | grad_norm 0.4434 | sec_per_step 13.63 | eta_min 1.363 | gpu_gib 11.94
+20:25:21 train step 226 | epoch 1 | loss 0.1413 | lr 0 | grad_norm 0.4458 | sec_per_step 13.63 | eta_min 0 | gpu_gib 11.94
+20:25:21 train xong 226 bước trong 51.4 phút (13.63 s/bước)
+20:27:41 EVAL test/T: n=693 WF1 44.51 | macro-F1 43.58 | acc 45.45 | pred {'neutral': 399, 'sad': 117, 'happy': 105, 'angry': 72} || greedy macro-F1 41.63
+20:30:08 EVAL test/TP: n=693 WF1 44.28 | macro-F1 43.90 | acc 44.73 | pred {'neutral': 273, 'angry': 201, 'happy': 120, 'sad': 99} || greedy macro-F1 42.63
+20:32:35 EVAL test/TPs: n=693 WF1 36.31 | macro-F1 36.76 | acc 35.50 | pred {'neutral': 269, 'angry': 217, 'happy': 120, 'sad': 87} || greedy macro-F1 33.18
+20:34:52 EVAL val/T: n=694 WF1 39.74 | macro-F1 38.06 | acc 41.79 | pred {'neutral': 411, 'sad': 116, 'happy': 93, 'angry': 74} || greedy macro-F1 36.60
+20:37:16 EVAL val/TP: n=694 WF1 40.92 | macro-F1 39.79 | acc 41.64 | pred {'neutral': 265, 'angry': 231, 'sad': 102, 'happy': 96} || greedy macro-F1 37.05
+20:39:41 EVAL val/TPs: n=694 WF1 31.78 | macro-F1 30.95 | acc 31.41 | pred {'neutral': 271, 'angry': 218, 'happy': 103, 'sad': 102} || greedy macro-F1 29.28
+20:39:41 EVAL test/T hiệu chỉnh trên val: macro-F1 47.91
+20:39:41 EVAL test/TP hiệu chỉnh trên val: macro-F1 49.97
+20:39:41 EVAL test/TPs hiệu chỉnh trên val: macro-F1 44.56
+20:40:03 GEN_CHECK chấm điểm khớp 16/16 | greedy dựng lại khớp 16/16
+20:40:03 DONE fold1: 66.6 phút

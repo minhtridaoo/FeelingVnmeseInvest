@@ -1,0 +1,15 @@
+
+===== syllables_ctc.parquet: âm tiết có >= 3 điểm hữu thanh: 39785 | câu: 4986 (chung 4999)
+slope: R2(thanh) 0.025 | R2(thanh x vùng) 0.041 | R2(cảm xúc) -0.001
+mean : R2(thanh) 0.033 | R2(thanh x vùng) 0.047 | R2(cảm xúc) 0.034
+độ dốc theo thanh:
+       mean   std  count
+tone                    
+hoi   -1.04  8.03   2874
+huyen -1.81  5.79   8386
+nang  -1.67  8.34   4720
+nga   -0.02  7.32   1828
+ngang -0.24  5.69  12865
+sac    1.49  5.84   9112
+/kaggle/working/v1c_syllable_tone_slope.py:53: RuntimeWarning: Mean of empty slice
+  s["mean"] = np.nanmean(P, 1)

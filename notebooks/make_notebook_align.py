@@ -8,7 +8,12 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 SRC = HERE.parent / "src" / "visec"
-OUT = HERE / "align_ctc_visec_kaggle.ipynb"
+import sys
+# Lần thử lại theo PREREG_ALIGN (model lớn): python make_notebook_align.py --model nguyenvulebinh/wav2vec2-large-vi-vlsp2020 --tag large
+_a = sys.argv[1:]
+MODEL = _a[_a.index("--model") + 1] if "--model" in _a else ""
+TAG = _a[_a.index("--tag") + 1] if "--tag" in _a else ""
+OUT = HERE / ("align_ctc_visec_kaggle.ipynb" if not TAG else f"align_ctc_{TAG}_visec_kaggle.ipynb")
 
 
 def md(s):
@@ -97,6 +102,15 @@ shutil.make_archive('/kaggle/working/align_ctc', 'zip', '/kaggle/working', 'alig
 print('ALL OK — tải /kaggle/working/align_ctc.zip' if ALIGN_OK else 'HỎNG — tải align_ctc.zip (nếu có) và log gửi Claude')
 """),
 ]
+if TAG:  # đổi tên thư mục/zip đầu ra và truyền --model (không đụng vào các cell %%writefile)
+    for c in cells:
+        src = "".join(c["source"])
+        if src.startswith("%%writefile"):
+            continue
+        src = src.replace("align_ctc", f"align_ctc_{TAG}").replace("python v1d_ctc_align.py --parquet", f"python v1d_ctc_align.py --model {MODEL} --parquet")
+        if c["cell_type"] == "markdown":
+            src = src.replace("# ALIGN — Căn chỉnh", f"# ALIGN (lần thử lại, model `{MODEL}`) — Căn chỉnh", 1)
+        c["source"] = src.splitlines(True)
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                                    "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
 OUT.write_text(json.dumps(nb, ensure_ascii=False, indent=1), encoding="utf-8")
