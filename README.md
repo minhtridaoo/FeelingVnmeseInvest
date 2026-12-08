@@ -1,57 +1,25 @@
 # FeelingVnmeseInvest — Giọng nói trong LLM nhận diện cảm xúc tiếng Việt
 
-**Câu hỏi nghiên cứu:** ở một ngôn ngữ có thanh điệu như tiếng Việt, LLM dùng thông tin giọng (prosody) để nhận diện cảm xúc như thế nào? Cao độ (F0) bị thanh điệu chen vào thì phải đưa giọng vào LLM ra sao để mô hình *thực sự dùng* nó?
+**Câu hỏi nghiên cứu:** ở một ngôn ngữ có thanh điệu như tiếng Việt, LLM dùng thông tin giọng (prosody) để nhận diện cảm xúc như thế nào, và nút thắt nằm ở đâu?
 
-**Bối cảnh:**
 - Lab cô Quý. Người làm: Minh Trí; Thực (đề tài 2: SpeechCueLLM/VowelPrompt trên IEMOCAP) góp ý hướng.
-- Cô góp ý nên "invest trên tiếng Việt" (12/2026).
-- Hướng của Thực: chạy tiếng Việt có giọng kèm lời, mổ các layer, rồi **xử lý lại đầu vào + LoRA ít**.
+- Mọi việc nặng chạy trên **Kaggle GPU T4 x2**; máy cá nhân chỉ kiểm logic bằng mô hình tí hon (`_local_test/`).
+- Mục tiêu: **Interspeech 2027, hạn 09/02/2027**.
 
-**Ràng buộc:** mọi việc nặng chạy trên **Kaggle GPU T4 x2**. Máy cá nhân chỉ kiểm logic bằng dữ liệu tí hon.
+## Bắt đầu ở đâu (bản đồ tài liệu)
 
-## Kết quả đến nay (thăm dò, 03–04/12/2026)
-
-| Mã | Kết quả | Trạng thái |
+| File | Dùng để | Cách cập nhật |
 |---|---|---|
-| V0 | ViSEC: 5.280 câu, 147 người nói, 4 cảm xúc. Có 7 điểm cần xử lý: speaker 0 chiếm 42%, 277 nhóm audio trùng, miền Trung chỉ 326 câu, không có bản ghi lời | Xong |
-| V1a | Lời lấy bằng PhoWhisper-medium (Kaggle, lần 4 thành công), 5.280/5.280 câu × (âm thanh gốc, bản làm phẳng F0) | Xong |
-| **G2** (V2) | **Làm phẳng F0 phá lời tiếng Việt theo đúng kiểu thanh điệu.** 14,8% phép thay chỉ đổi thanh (đối chứng 0,13%); 62,8% bị đổi thành thanh ngang | Ủng hộ mạnh; còn thiếu đối chứng PSOLA giữ F0 và đối chứng tiếng Anh |
-| G1 (V1b) | Phần F0 do thanh điệu tạo ra không mang cảm xúc ở mức thống kê câu | Không đạt quy tắc khoá trước |
-| **L1** | Mổ 11 layer của LLaMA-3-8B + adapter SpeechCueLLM (fold_5) trên ViSEC | Xong |
+| `HANDOFF.md` | **Trạng thái hiện tại + việc tiếp** (đọc đầu tiên) | sửa đè mỗi phiên, giữ ngắn |
+| `docs/TRANG_THAI_PHUONG_PHAP.md` | Cây trạng thái + bảng số mọi phương pháp | sửa ngay khi có kết quả |
+| `ROADMAP.md` | Kế hoạch tới lúc nộp + đánh giá khả năng đăng | khi đổi hướng |
+| `WORKLOG.md` | Nhật ký từng phiên | chỉ nối thêm |
+| `BAO_CAO_TIEN_DO_2026-12-08.md` (+ `docs/*.html/.pdf`) | Báo cáo tiến độ cho cô | bản mới theo ngày |
+| `docs/layers/PREREG_*.md`, `KET_QUA_*.md` | Quy tắc khoá trước / kết quả từng đợt | một file mỗi đợt |
+| `docs/KAGGLE_RUNBOOK.md` | Notebook nào chạy ở đâu, input gì | khi có notebook mới |
+| `docs/history/` | Bản cũ: HANDOFF dài, ROADMAP/PIPELINE cũ, báo cáo 07/12, README cũ | không sửa |
 
-**Kết luận L1:**
-1. Mô hình đọc được mô tả giọng: giải mã lại 5 đặc trưng được R² 0,85.
-2. Giọng thêm khoảng 3 điểm macro-F1 trong biểu diễn (CI > 0). Khi bỏ speaker 0, hiệu yếu đi.
-3. Thông tin giọng không mất ở các layer cuối. Nhãn chỉ được đọc ra ở L24–L32.
-4. **Nút thắt ở đầu vào:** dòng mô tả chở đúng 5 mức đặc trưng. Probe khi chỉ có giọng đạt 37,5, bằng logistic trên 5 con số (37,6).
-5. Đầu ra thấp hơn biểu diễn 6 điểm, nghi do lệch nhãn (dự đoán quá nhiều neutral, bỏ sad).
-
-**Định hướng paper (05/12):** [`docs/DINH_HUONG_PAPER_2026-12-05.md`](docs/DINH_HUONG_PAPER_2026-12-05.md). Kết quả chính sẽ là train trên ViSEC, đặt cạnh mốc IEMOCAP của Thực; phần zero-shot là phân tích.
-
-**Sơ đồ bài toán để trình bày với cô:** [`docs/pipeline_bai_toan.html`](docs/pipeline_bai_toan.html) (mở bằng trình duyệt).
-
-Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [`ROADMAP.md`](ROADMAP.md) (bản trực quan: [`docs/roadmap.html`](docs/roadmap.html)). Việc đang làm: [`HANDOFF.md`](HANDOFF.md).
-
-**Lượt 2 chốt (07/12, 2 seed):** prompt tiếng Việt **44,5** (+2,6 so với TP, vững); mô tả mịn và LoRA ít từ adapter Thực **không khác**. Xem `docs/layers/KET_QUA_P2B_P2C_2026-12-07.md`.
-
-**Đợt 3 (07/12, sẵn sàng chạy, `docs/layers/PREREG_P3.md`):** prompt tiếng Việt + adapter Thực; vector giọng vào thẳng LLM; mổ layer adapter đã train; nhãn có dấu cách; Qwen2.5. Lộ trình: `docs/KAGGLE_RUNBOOK.md`.
-
-**Trạng thái mọi phương pháp:** [`docs/TRANG_THAI_PHUONG_PHAP.md`](docs/TRANG_THAI_PHUONG_PHAP.md). **P2 cuối (07/12, 2 seed):** T 35,8 · TP 41,9 · TPI3 42,2; giọng +6,0 vững; trừ thanh mức câu không khác. Sơ bộ: prompt tiếng Việt +3,9. Nhánh âm tiết đã dừng ([`docs/HAN_CHE_BAI.md`](docs/HAN_CHE_BAI.md)).
-
-**Kết quả P2, train trên ViSEC (06/12, seed 42, sơ bộ):** [`docs/layers/KET_QUA_P2_2026-12-06.md`](docs/layers/KET_QUA_P2_2026-12-06.md)
-- Macro-F1: Text 35,2 → SpeechCue 41,0 → đã trừ thanh 41,7 (greedy).
-- **Giọng giúp, và vững** (+5,8; bỏ speaker 0 +3,2). *(Đính chính 07/12: so với IEMOCAP phải cùng cách tính: WF1 trung bình theo fold +4,9 so với +1,5, khoảng gấp 3; xem `BAO_CAO_TIEN_DO_2026-12-07.md`.)*
-- Trừ thanh ở mức câu không khác (+0,7, CI chứa 0).
-- Nhãn `sad` của LLaMA-3 (`>s`) làm greedy lệch: F1 của `sad` tụt khoảng 20 điểm.
-
-**Đợt 2 (06/12, sẵn sàng chạy):** seed 7; prompt tiếng Việt (TP-vi); mô tả mịn 9 đặc trưng (I2); căn chỉnh âm tiết bằng CTC (`v1d`), rồi I3-CTC. Quy tắc ở `docs/layers/PREREG_P2B.md` và `PREREG_ALIGN.md`.
-
-**Kết quả P0 + I1 + I3 (05/12, đủ):** [`docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md`](docs/layers/KET_QUA_P0_I1_I3_2026-12-05.md)
-- LLM chưa tích hợp giọng hơn phép ghép thẳng (P0a).
-- Hiệu giọng không vững khi bỏ speaker 0 (P0d).
-- Đổi vị trí mô tả không giúp (I1).
-- Pitch trừ thanh chỉ giúp ở ngoài LLM, +1,1 (I3-c).
-- → Bảng chính = train trên ViSEC (`docs/layers/PREREG_P2.md`, 3 notebook `notebooks/train_*`). Mục tiêu: Interspeech 2027 (hạn 09/02/2027).
+**Kết quả chính** (2 seed): giọng giúp +6,0 (TP 41,9 so với chỉ lời 35,8); prompt tiếng Việt 44,5; nhãn có dấu cách 46,0; vector giọng kém hơn mô tả chữ; Qwen2.5 không khác. Chi tiết: `HANDOFF.md` mục 2.
 
 ## Cấu trúc
 
@@ -64,7 +32,7 @@ Chi tiết từng bước: [`PIPELINE.md`](PIPELINE.md). Hướng tới paper: [
 | `docs/vietnamese/` | Đề xuất hướng tiếng Việt (có đoạn LaTeX sửa đề cương của Thực), 7 điểm ViSEC, kết quả V1/V2 |
 | `docs/layers/` | PREREG_L1, PREREG_P0, PREREG_I3, PREREG_P2, kết quả L1, P0/I1/I3, plan L2, hướng dẫn chạy L1 |
 | `docs/messages/` | Tin nhắn đã/sẽ gửi Thực |
-| `docs/history/` | Bản trích WORKLOG chung của lab, 03–04/12 |
+| `docs/history/` | Bản cũ (không sửa): HANDOFF dài, ROADMAP/PIPELINE cũ, README cũ, báo cáo 07/12, WORKLOG lab 03–04/12 |
 | `results/visec_v0_v2/` | Báo cáo V0/V1/V2, lời ASR (`asr_orig.jsonl`, `asr_flat.jsonl`), fold V1, log Kaggle lần 4 |
 | `results/L1/`, `results/P0/`, `results/I3/` | Bảng, hình, log của L1, P0 (+I1), I3 |
 | `data/` | **Không đưa vào git.** Xem `data/README.md` |

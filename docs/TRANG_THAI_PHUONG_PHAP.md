@@ -34,7 +34,7 @@ FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (Vi
 │   ├── P3-d L3 mổ layer: TPvi, TP ................. ✅ L32 +0,3 / +0,1, CI chứa 0 → train KHÔNG làm giọng trong biểu diễn mạnh hơn
 │   ├── P3-e TPsp: nhãn có dấu cách ................ ✅ 46,0 · khoảng cách chấm điểm−greedy 0, sad +16 → SỬA ĐƯỢC LỆCH
 │   │      (+4,2 so với TP, vững; nhưng chỉ lời cũng +5,3 → lợi do giải mã; cao nhất hiện có, chọn sau)
-│   ├── P3-f TPqwen: Qwen2.5-7B .................... 🟡 s42 ĐANG CHẠY (tk ojanek, 08/12)
+│   ├── P3-f TPqwen: Qwen2.5-7B .................... ✅ 43,8 · +2,0 so với TP, không khác (chỉ lời +5,4 vững; giọng thêm bỏ speaker 0 chỉ +0,1)
 │   ├── P3-a TPviinit .............................. ⏸ hoãn (TPinit không giúp → gộp mất lý do)
 │   └── L3 cho TPinit .............................. ⏸ hoãn (ưu tiên thấp)
 ├── → Quyết định P3: không TPVvi; bài = BENCHMARK + PHÂN TÍCH (kết quả âm cho vector giọng)
@@ -69,7 +69,7 @@ Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàn
 | **TV** (P3-b) | 4 token vector giọng **thay** mô tả chữ | TP | 35,6; **−6,24** [−8,26; −1,75]; TV:TP − TV:TPs +11,97 | ✅ cuối | **Vector kém hơn chữ**; mô hình có dùng vector |
 | **TPsp** (P3-e) | đích `<answer> {nhãn}</answer>` có dấu cách | TP | **46,0**; khoảng cách chấm điểm − greedy 0,00 (TP 3,70); F1 sad 23,8 → 40,2; TPsp − TP +4,15 [+1,57; +5,47], bỏ speaker 0 +2,64 | ✅ cuối | **Sửa được lệch** (hiệu macro chỉ mô tả) |
 | L3 (P3-d) | probe theo layer, adapter đã train so với chưa train | — | L32 hiệu của hiệu: TP +0,34 [−2,34; +2,00]; TPvi +0,10 [−2,51; +1,22] | ✅ | **Không** mạnh hơn |
-| TPqwen (P3-f) | Qwen2.5-7B-Instruct | TP | — | 🟡 s42 đang chạy, s7 chưa | chỉ mô tả |
+| TPqwen (P3-f) | Qwen2.5-7B-Instruct | TP | 43,8; +1,95 [−0,84; +3,42]; chỉ lời +5,37 [+1,03; +7,47]; TP − T trong mô hình +4,16 (CI chạm 0), bỏ speaker 0 +0,11. gen_check thấp do `repetition_penalty` mặc định của Qwen, số lấy greedy dựng lại | ✅ cuối | chỉ mô tả: không khác |
 
 Câu chuyện theo PREREG_P3: P3-c không có lợi + P3-b kém hơn → **"LLM dùng chữ tốt hơn vector khi dữ liệu ít; kết quả âm"** → không viết TPVvi; bài benchmark + phân tích. TPsp: chỉ lời cũng +5,25 → lợi chủ yếu nhờ giải mã đúng nhãn `sad`; TPsp − TPvi +1,53 [+0,04; +2,64] (chọn sau, chỉ mô tả).
 
@@ -92,6 +92,5 @@ Câu chuyện theo PREREG_P3: P3-c không có lợi + P3-b kém hơn → **"LLM 
 
 ## D. Việc đang chạy / chờ
 
-- `train_TPqwen` (s42) đang chạy ở tk `ojanek`; `train_TPqwen_s7` chưa chạy → P3-f (chỉ mô tả).
 - Chờ Trí quyết: có chạy TPspvi (2 seed, cần phụ lục PREREG) không.
 - Hướng mới: DINH_HUONG mục 10 → đã triển khai thành **đợt 3 (PREREG_P3)**; lộ trình chạy ở `docs/KAGGLE_RUNBOOK.md`.

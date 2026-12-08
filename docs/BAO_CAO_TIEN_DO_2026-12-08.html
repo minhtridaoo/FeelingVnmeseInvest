@@ -18,7 +18,7 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <p><strong>LLM có dùng được thông tin giọng nói để nhận diện cảm xúc tiếng Việt không? — Mô tả giọng, thanh điệu và LLM trên ViSEC</strong></p>
 <ul>
 <li><strong>Người thực hiện:</strong> Đào Minh Trí. <strong>Giảng viên hướng dẫn:</strong> cô Quý. <strong>Cộng tác:</strong> Thực (đề tài 2, baseline IEMOCAP).</li>
-<li><strong>Ngày lập:</strong> 07/12/2026, 18:00. <strong>Cập nhật:</strong> 08/12/2026 — đã điền kết quả lượt 3 (mục 1, 2E, 5, 7, 8, 9). Bản 07/12 giữ nguyên ở <code>BAO_CAO_TIEN_DO_2026-12-07.md</code>.</li>
+<li><strong>Ngày lập:</strong> 07/12/2026, 18:00. <strong>Cập nhật:</strong> 08/12/2026 — đã điền kết quả lượt 3 (mục 1, 2E, 5, 7, 8, 9). Bản 07/12 giữ nguyên ở <code>docs/history/BAO_CAO_TIEN_DO_2026-12-07.md</code> (HTML/PDF đã đưa cô: <code>docs/BAO_CAO_TIEN_DO_2026-12-07.*</code>).</li>
 <li><strong>Repo:</strong> <code>github.com/minhtridaoo/FeelingVnmeseInvest</code>, commit mới nhất <code>955c329</code> (07/12 17:30); kết quả lượt 3 chưa commit.</li>
 <li><strong>Quy ước trong báo cáo:</strong><ul>
 <li>Mọi con số có ghi file nguồn trong repo (đường dẫn tính từ gốc repo <code>đề tài 3/</code>, trừ khi ghi khác).</li>
@@ -729,9 +729,9 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <td>Mô hình nền Qwen2.5-7B</td>
 <td><code>--base Qwen…</code></td>
 <td>P3-f</td>
-<td>ĐANG CHẠY (seed 42)</td>
-<td>đang chờ</td>
-<td><code>docs/KAGGLE_RUNBOOK.md</code></td>
+<td>XONG (2s), không khác</td>
+<td>43,82; +1,95 [−0,84; +3,42]; chỉ lời +5,37 (vững)</td>
+<td><code>results/P2/agg_round3_qwen_pred_greedy/</code></td>
 </tr>
 <tr>
 <td>TPviinit</td>
@@ -1032,7 +1032,8 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <li><strong>Mức tuyệt đối thấp:</strong> macro-F1 khoảng 45 trên 4 lớp (lời ASR ngắn; ViSEC khó).</li>
 <li>So với tiếng Anh: công thức giống, nhưng phần cứng/độ chính xác khác (QLoRA 4-bit trên T4 so với A100), số lớp khác (4 so với 5), ngữ cảnh khác (câu đơn so với hội thoại 12 lượt); số tiếng Anh là của Thực, có 2 bộ khác nhau (mục 4.2).</li>
 <li><strong>Lợi của TPsp chủ yếu do giải mã</strong>: chỉ lời cũng +5,25 [+1,77; +6,98]; trong mô hình TPsp, TP − T +6,47 có CI chạm 0. TPsp là hàng cao nhất nhưng được chọn sau khi xem số.</li>
-<li>TPqwen (Qwen2.5-7B) <strong>đang chờ</strong>.</li>
+<li><strong>Đổi sang Qwen2.5</strong> (mạnh tiếng Việt hơn) thì chỉ lời tăng +5,4, nhưng phần giọng thêm vào gần như mất khi bỏ speaker 0 (+0,1). Hiệu ứng giọng phụ thuộc mô hình nền và speaker 0 → phải nói rõ trong bài.</li>
+<li><strong>Chưa có mốc chỉ dùng âm thanh</strong> (mô hình SSL như wav2vec2/emotion2vec trên cùng 5 fold): reviewer gần như chắc chắn hỏi.</li>
 </ul>
 <hr />
 <h2 id="8-ang-lam-gi-luc-nay-08122026">8. Đang làm gì lúc này (08/12/2026)</h2>
@@ -1042,7 +1043,7 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <li>P3-c không có lợi, P3-b kém hơn → <strong>"LLM dùng chữ tốt hơn vector khi dữ liệu ít; kết quả âm"</strong>.</li>
 <li><strong>Không</strong> viết TPVvi. Bài theo hướng <strong>benchmark + phân tích</strong>.</li>
 </ul>
-<p><strong>Còn chạy:</strong> <code>train_TPqwen</code> (seed 42, tài khoản <code>ojanek</code>); <code>train_TPqwen_s7</code> chưa chạy. Chỉ báo như bảng phụ.</p>
+<p><strong>TPqwen xong (2 seed, chỉ mô tả):</strong> 43,82, so với TP +1,95 (CI chứa 0). Qwen hiểu lời tiếng Việt tốt hơn (+5,37, vững), nhưng phần giọng thêm vào yếu đi (bỏ speaker 0 +0,11). Sinh chữ của Qwen lệch chấm điểm do <code>repetition_penalty 1.05</code> mặc định; số lấy greedy dựng lại từ điểm. Chỉ báo như bảng phụ.</p>
 <p><strong>Đề xuất (chưa quyết, ngoài PREREG_P3):</strong> TPspvi = nhãn có dấu cách + prompt tiếng Việt, 2 seed. Hai cải tiến cùng vững nên có thể cộng dồn; phải ghi là đề xuất sau khi xem số, có phụ lục PREREG riêng.</p>
 <hr />
 <h2 id="9-buoc-tiep-theo-en-luc-nop-09022027">9. Bước tiếp theo đến lúc nộp (09/02/2027)</h2>

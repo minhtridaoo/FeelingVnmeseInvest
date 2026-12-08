@@ -408,3 +408,12 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - So thêm (chỉ mô tả, sau khi xem số): TPsp:T − TP:T +5,25 [+1,77; +6,98]; TPsp − TPvi +1,53 [+0,04; +2,64].
 - Quyết định theo PREREG_P3: không TPVvi; bài benchmark + phân tích. Đề xuất (chờ Trí): TPspvi.
 - Ghi: `docs/layers/KET_QUA_P3_2026-12-08.md`; cập nhật `docs/TRANG_THAI_PHUONG_PHAP.md`, HANDOFF, harness lab (`.bak_20261208_p3`).
+- 08/12: Trí báo đang chạy `train_TPqwen` và `train_TPqwen_s7`; Kaggle API (tk `ojanek`): `train-tpqwen` RUNNING.
+
+## 2026-12-08 tối — P3-f TPqwen + dọn workspace + ROADMAP mới
+
+**Trạng thái:** `EXECUTED`; `PENDING` (Trí quyết TPspvi; mốc SSL chưa có code).
+
+- TPqwen s42 + s7 (zip `results/results full/`): 5/5 fold, loss giảm, `<|im_end|>`. gen_check greedy chỉ 10–14/16: do `repetition_penalty 1.05` mặc định của Qwen2.5-Instruct trong `generate()` (phạt token `happy` có sẵn trong prompt). Không do pad trái (kiểm `tiny_qwen` fp32: lệch 3e-5). Số chính = greedy dựng lại từ điểm (quyết sau khi xem số; P3-f chỉ mô tả).
+- Kết quả: TPqwen 43,82; − TP +1,95 [−0,84; +3,42]; chỉ lời +5,37 [+1,03; +7,47]; TP − T trong mô hình +4,16 (CI chạm 0), bỏ speaker 0 +0,11. Gộp: `results/P2/agg_round3_qwen_pred_greedy/`, `agg_round3_qwen_pred/`.
+- Dọn workspace: HANDOFF viết lại ngắn (bản dài → `docs/history/HANDOFF_lich_su_den_2026-12-08.md`); ROADMAP mới (kế hoạch + đánh giá khả năng đăng; bản cũ + PIPELINE → `docs/history/`); README có bản đồ tài liệu; báo cáo 07/12 (md) → `docs/history/`; bỏ 4 file `.bak` (git giữ), `.gitignore` chặn `*.bak*`.

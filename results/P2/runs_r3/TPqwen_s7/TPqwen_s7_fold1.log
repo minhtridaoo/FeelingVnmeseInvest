@@ -1,0 +1,49 @@
+20:11:07 test fold 1 | val fold 2 | train folds [0, 3, 4] | train conds ['TP'] | eval conds ['T', 'TP', 'TPs']
+20:11:07 train rows 3612 | nhãn {'angry': 1161, 'neutral': 1009, 'sad': 745, 'happy': 697} | labels=['happy', 'sad', 'neutral', 'angry']
+20:11:14 label happy: ['<', 'answer', '>', 'happy', '</', 'answer', '>', '<|im_end|>'] -> A ['happy']
+20:11:14 label sad: ['<', 'answer', '>s', 'ad', '</', 'answer', '>', '<|im_end|>'] -> B ['>s']
+20:11:14 label neutral: ['<', 'answer', '>', 'neutral', '</', 'answer', '>', '<|im_end|>'] -> A ['neutral']
+20:11:14 label angry: ['<', 'answer', '>', 'ang', 'ry', '</', 'answer', '>', '<|im_end|>'] -> A ['ang']
+20:11:15 độ dài token train: median 178, max 416, tổng 650508
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]Loading weights:   0%|          | 1/339 [00:01<07:12,  1.28s/it]Loading weights:   1%|          | 2/339 [00:02<07:03,  1.26s/it]Loading weights:   1%|          | 4/339 [00:02<03:01,  1.85it/s]Loading weights:   1%|▏         | 5/339 [00:02<02:21,  2.36it/s]Loading weights:   2%|▏         | 6/339 [00:03<01:54,  2.91it/s]Loading weights:   5%|▍         | 16/339 [00:03<00:27, 11.90it/s]Loading weights:   5%|▌         | 18/339 [00:03<00:31, 10.18it/s]Loading weights:   8%|▊         | 28/339 [00:03<00:16, 18.58it/s]Loading weights:   9%|▉         | 31/339 [00:04<00:19, 15.59it/s]Loading weights:  12%|█▏        | 40/339 [00:04<00:13, 22.06it/s]Loading weights:  13%|█▎        | 43/339 [00:04<00:16, 17.75it/s]Loading weights:  15%|█▌        | 52/339 [00:04<00:12, 23.77it/s]Loading weights:  16%|█▌        | 55/339 [00:05<00:15, 18.69it/s]Loading weights:  19%|█▉        | 64/339 [00:05<00:11, 24.52it/s]Loading weights:  20%|█▉        | 67/339 [00:05<00:14, 18.92it/s]Loading weights:  22%|██▏       | 76/339 [00:05<00:10, 24.66it/s]Loading weights:  23%|██▎       | 79/339 [00:06<00:13, 19.31it/s]Loading weights:  26%|██▌       | 88/339 [00:06<00:10, 25.03it/s]Loading weights:  27%|██▋       | 91/339 [00:06<00:12, 19.50it/s]Loading weights:  29%|██▉       | 100/339 [00:07<00:09, 25.18it/s]Loading weights:  30%|███       | 103/339 [00:07<00:12, 19.55it/s]Loading weights:  33%|███▎      | 112/339 [00:07<00:09, 25.19it/s]Loading weights:  34%|███▍      | 115/339 [00:07<00:11, 19.59it/s]Loading weights:  37%|███▋      | 124/339 [00:08<00:08, 25.29it/s]Loading weights:  37%|███▋      | 127/339 [00:08<00:10, 19.64it/s]Loading weights:  40%|████      | 136/339 [00:08<00:08, 25.33it/s]Loading weights:  41%|████      | 139/339 [00:08<00:10, 19.71it/s]Loading weights:  44%|████▎     | 148/339 [00:09<00:07, 25.35it/s]Loading weights:  45%|████▍     | 151/339 [00:09<00:09, 19.69it/s]Loading weights:  47%|████▋     | 160/339 [00:09<00:07, 25.28it/s]Loading weights:  48%|████▊     | 163/339 [00:10<00:08, 19.70it/s]Loading weights:  51%|█████     | 172/339 [00:10<00:06, 25.35it/s]Loading weights:  52%|█████▏    | 175/339 [00:10<00:08, 19.71it/s]Loading weights:  54%|█████▍    | 184/339 [00:10<00:06, 25.40it/s]Loading weights:  55%|█████▌    | 187/339 [00:11<00:07, 19.78it/s]Loading weights:  58%|█████▊    | 196/339 [00:11<00:05, 25.40it/s]Loading weights:  59%|█████▊    | 199/339 [00:11<00:07, 19.79it/s]Loading weights:  61%|██████▏   | 208/339 [00:11<00:05, 25.43it/s]Loading weights:  62%|██████▏   | 211/339 [00:12<00:06, 19.77it/s]Loading weights:  65%|██████▍   | 220/339 [00:12<00:04, 25.41it/s]Loading weights:  66%|██████▌   | 223/339 [00:12<00:05, 19.71it/s]Loading weights:  68%|██████▊   | 232/339 [00:12<00:04, 25.16it/s]Loading weights:  69%|██████▉   | 235/339 [00:13<00:05, 19.35it/s]Loading weights:  72%|███████▏  | 244/339 [00:13<00:03, 24.93it/s]Loading weights:  73%|███████▎  | 247/339 [00:13<00:04, 19.53it/s]Loading weights:  76%|███████▌  | 256/339 [00:14<00:03, 25.15it/s]Loading weights:  76%|███████▋  | 259/339 [00:14<00:04, 19.58it/s]Loading weights:  79%|███████▉  | 268/339 [00:14<00:02, 25.21it/s]Loading weights:  80%|███████▉  | 271/339 [00:14<00:03, 19.66it/s]Loading weights:  83%|████████▎ | 280/339 [00:15<00:02, 25.34it/s]Loading weights:  83%|████████▎ | 283/339 [00:15<00:02, 19.79it/s]Loading weights:  86%|████████▌ | 292/339 [00:15<00:01, 25.52it/s]Loading weights:  87%|████████▋ | 295/339 [00:15<00:02, 19.91it/s]Loading weights:  90%|████████▉ | 304/339 [00:16<00:01, 25.57it/s]Loading weights:  91%|█████████ | 307/339 [00:16<00:01, 19.93it/s]Loading weights:  93%|█████████▎| 316/339 [00:16<00:00, 25.57it/s]Loading weights:  94%|█████████▍| 319/339 [00:17<00:01, 19.80it/s]Loading weights:  97%|█████████▋| 328/339 [00:17<00:00, 25.41it/s]Loading weights:  98%|█████████▊| 331/339 [00:17<00:00, 19.73it/s]Loading weights: 100%|██████████| 339/339 [00:17<00:00, 19.25it/s]
+/usr/local/lib/python3.13/dist-packages/peft/utils/other.py:215: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v1.2. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(
+20:11:37 model Qwen/Qwen2.5-7B-Instruct | LoRA trainable 40.37M | dtype torch.float32 | device cuda
+20:11:37 bước tối ưu 226 (micro-batch 903/epoch, epochs 1.0) | warmup 7 | batch hiệu dụng 16
+20:11:47 train step 1 | epoch 0 | loss 0.6355 | lr 5.714e-05 | grad_norm 5.565 | sec_per_step 10.17 | eta_min 38.15 | gpu_gib 10.12
+20:13:26 train step 10 | epoch 0 | loss 0.3437 | lr 0.0001973 | grad_norm 1.026 | sec_per_step 10.95 | eta_min 39.41 | gpu_gib 10.58
+20:15:31 train step 20 | epoch 0 | loss 0.1631 | lr 0.0001881 | grad_norm 0.3629 | sec_per_step 11.7 | eta_min 40.18 | gpu_gib 10.96
+20:17:42 train step 30 | epoch 0 | loss 0.1543 | lr 0.000179 | grad_norm 0.5282 | sec_per_step 12.16 | eta_min 39.71 | gpu_gib 11.23
+20:19:54 train step 40 | epoch 0 | loss 0.1337 | lr 0.0001699 | grad_norm 0.5374 | sec_per_step 12.42 | eta_min 38.5 | gpu_gib 12.3
+20:22:04 train step 50 | epoch 0 | loss 0.1583 | lr 0.0001607 | grad_norm 0.2179 | sec_per_step 12.54 | eta_min 36.79 | gpu_gib 12.3
+20:24:14 train step 60 | epoch 0 | loss 0.1295 | lr 0.0001516 | grad_norm 0.625 | sec_per_step 12.61 | eta_min 34.89 | gpu_gib 12.3
+20:26:23 train step 70 | epoch 0 | loss 0.1484 | lr 0.0001425 | grad_norm 0.2711 | sec_per_step 12.65 | eta_min 32.9 | gpu_gib 12.3
+20:28:33 train step 80 | epoch 0 | loss 0.1527 | lr 0.0001333 | grad_norm 0.5811 | sec_per_step 12.7 | eta_min 30.91 | gpu_gib 12.3
+20:30:44 train step 90 | epoch 0 | loss 0.1336 | lr 0.0001242 | grad_norm 0.4117 | sec_per_step 12.74 | eta_min 28.88 | gpu_gib 12.3
+20:32:55 train step 100 | epoch 0 | loss 0.1377 | lr 0.0001151 | grad_norm 0.3866 | sec_per_step 12.78 | eta_min 26.84 | gpu_gib 12.3
+20:35:05 train step 110 | epoch 0 | loss 0.1331 | lr 0.0001059 | grad_norm 0.2387 | sec_per_step 12.8 | eta_min 24.75 | gpu_gib 12.3
+20:37:14 train step 120 | epoch 0 | loss 0.1323 | lr 9.68e-05 | grad_norm 0.3023 | sec_per_step 12.81 | eta_min 22.63 | gpu_gib 12.3
+20:39:26 train step 130 | epoch 0 | loss 0.1303 | lr 8.767e-05 | grad_norm 0.2673 | sec_per_step 12.84 | eta_min 20.54 | gpu_gib 12.3
+20:41:38 train step 140 | epoch 0 | loss 0.1341 | lr 7.854e-05 | grad_norm 0.3167 | sec_per_step 12.86 | eta_min 18.44 | gpu_gib 12.3
+20:43:47 train step 150 | epoch 0 | loss 0.1328 | lr 6.941e-05 | grad_norm 0.2811 | sec_per_step 12.87 | eta_min 16.3 | gpu_gib 12.3
+20:45:56 train step 160 | epoch 0 | loss 0.1306 | lr 6.027e-05 | grad_norm 0.2776 | sec_per_step 12.87 | eta_min 14.15 | gpu_gib 12.3
+20:48:06 train step 170 | epoch 0 | loss 0.1249 | lr 5.114e-05 | grad_norm 0.2067 | sec_per_step 12.87 | eta_min 12.02 | gpu_gib 12.3
+20:50:15 train step 180 | epoch 0 | loss 0.1304 | lr 4.201e-05 | grad_norm 0.2787 | sec_per_step 12.88 | eta_min 9.874 | gpu_gib 12.3
+20:52:26 train step 190 | epoch 0 | loss 0.1202 | lr 3.288e-05 | grad_norm 0.352 | sec_per_step 12.89 | eta_min 7.735 | gpu_gib 12.3
+20:54:35 train step 200 | epoch 0 | loss 0.1418 | lr 2.374e-05 | grad_norm 0.2538 | sec_per_step 12.89 | eta_min 5.586 | gpu_gib 12.3
+20:56:45 train step 210 | epoch 0 | loss 0.1219 | lr 1.461e-05 | grad_norm 0.3261 | sec_per_step 12.89 | eta_min 3.438 | gpu_gib 12.3
+20:58:52 train step 220 | epoch 0 | loss 0.1188 | lr 5.479e-06 | grad_norm 0.2974 | sec_per_step 12.89 | eta_min 1.289 | gpu_gib 12.3
+21:00:12 train step 226 | epoch 1 | loss 0.1358 | lr 0 | grad_norm 0.372 | sec_per_step 12.9 | eta_min 0 | gpu_gib 12.3
+21:00:12 train xong 226 bước trong 48.6 phút (12.90 s/bước)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+21:02:29 EVAL test/T: n=693 WF1 49.27 | macro-F1 49.16 | acc 49.21 | pred {'neutral': 275, 'sad': 141, 'angry': 140, 'happy': 137} || greedy macro-F1 47.72
+21:04:55 EVAL test/TP: n=693 WF1 46.39 | macro-F1 46.70 | acc 46.75 | pred {'neutral': 213, 'angry': 207, 'happy': 147, 'sad': 126} || greedy macro-F1 43.11
+21:07:20 EVAL test/TPs: n=693 WF1 37.03 | macro-F1 38.18 | acc 36.94 | pred {'angry': 224, 'neutral': 206, 'happy': 151, 'sad': 112} || greedy macro-F1 35.62
+21:09:35 EVAL val/T: n=694 WF1 42.82 | macro-F1 42.11 | acc 42.94 | pred {'neutral': 276, 'sad': 155, 'angry': 133, 'happy': 130} || greedy macro-F1 41.76
+21:12:07 EVAL val/TP: n=694 WF1 43.48 | macro-F1 43.24 | acc 43.80 | pred {'angry': 240, 'neutral': 197, 'sad': 133, 'happy': 124} || greedy macro-F1 42.07
+21:14:33 EVAL val/TPs: n=694 WF1 34.43 | macro-F1 34.04 | acc 34.15 | pred {'angry': 227, 'neutral': 226, 'sad': 122, 'happy': 119} || greedy macro-F1 31.05
+21:14:33 EVAL test/T hiệu chỉnh trên val: macro-F1 48.63
+21:14:33 EVAL test/TP hiệu chỉnh trên val: macro-F1 49.31
+21:14:33 EVAL test/TPs hiệu chỉnh trên val: macro-F1 43.66
+21:14:53 GEN_CHECK chấm điểm khớp 10/16 | greedy dựng lại khớp 10/16
+21:14:53 DONE fold1: 63.78 phút

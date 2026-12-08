@@ -3,7 +3,7 @@
 **LLM có dùng được thông tin giọng nói để nhận diện cảm xúc tiếng Việt không? — Mô tả giọng, thanh điệu và LLM trên ViSEC**
 
 - **Người thực hiện:** Đào Minh Trí. **Giảng viên hướng dẫn:** cô Quý. **Cộng tác:** Thực (đề tài 2, baseline IEMOCAP).
-- **Ngày lập:** 07/12/2026, 18:00. **Cập nhật:** 08/12/2026 — đã điền kết quả lượt 3 (mục 1, 2E, 5, 7, 8, 9). Bản 07/12 giữ nguyên ở `BAO_CAO_TIEN_DO_2026-12-07.md`.
+- **Ngày lập:** 07/12/2026, 18:00. **Cập nhật:** 08/12/2026 — đã điền kết quả lượt 3 (mục 1, 2E, 5, 7, 8, 9). Bản 07/12 giữ nguyên ở `docs/history/BAO_CAO_TIEN_DO_2026-12-07.md` (HTML/PDF đã đưa cô: `docs/BAO_CAO_TIEN_DO_2026-12-07.*`).
 - **Repo:** `github.com/minhtridaoo/FeelingVnmeseInvest`, commit mới nhất `955c329` (07/12 17:30); kết quả lượt 3 chưa commit.
 - **Quy ước trong báo cáo:**
   - Mọi con số có ghi file nguồn trong repo (đường dẫn tính từ gốc repo `đề tài 3/`, trừ khi ghi khác).
@@ -299,7 +299,7 @@ Số = greedy macro-F1 gộp 5 fold. "2s" là trung bình 2 seed (42, 7). Hiệu
 | TV | Vector thay chữ | như trên, bỏ chữ | P3-b | XONG (2s), **kém hơn** | 35,62; −6,24 [−8,26; −1,75]; TV:TP − TV:TPs +11,97 | như trên |
 | L3 | Mổ layer adapter đã train (TP, TPvi) | adapter P2 | P3-d | XONG, không đạt | L32 hiệu của hiệu: TP +0,34 [−2,34; +2,00]; TPvi +0,10 [−2,51; +1,22] | `results/L3/{TP,TPvi}/` |
 | **TPsp** | Nhãn có dấu cách | `--answer_space` | P3-e | XONG (2s), **sửa được lệch** | **46,01**; chấm điểm − greedy 0,00 (TP 3,70); F1 sad 23,8 → 40,2; +4,15 [+1,57; +5,47] so với TP | `results/P2/agg_round3_final_2seed_greedy/` |
-| TPqwen | Mô hình nền Qwen2.5-7B | `--base Qwen…` | P3-f | ĐANG CHẠY (seed 42) | đang chờ | `docs/KAGGLE_RUNBOOK.md` |
+| TPqwen | Mô hình nền Qwen2.5-7B | `--base Qwen…` | P3-f | XONG (2s), không khác | 43,82; +1,95 [−0,84; +3,42]; chỉ lời +5,37 (vững) | `results/P2/agg_round3_qwen_pred_greedy/` |
 | TPviinit | TPvi + adapter Thực | `--lang vi` + init | P3-a | **HOÃN** (TPinit không giúp) | — | `docs/layers/KET_QUA_P2B_P2C_…` mục 4 |
 
 ---
@@ -399,7 +399,8 @@ Nguồn: `results/P2/agg_final_2seed_greedy/main_table.csv`, `results/P2/agg_rou
 - **Mức tuyệt đối thấp:** macro-F1 khoảng 45 trên 4 lớp (lời ASR ngắn; ViSEC khó).
 - So với tiếng Anh: công thức giống, nhưng phần cứng/độ chính xác khác (QLoRA 4-bit trên T4 so với A100), số lớp khác (4 so với 5), ngữ cảnh khác (câu đơn so với hội thoại 12 lượt); số tiếng Anh là của Thực, có 2 bộ khác nhau (mục 4.2).
 - **Lợi của TPsp chủ yếu do giải mã**: chỉ lời cũng +5,25 [+1,77; +6,98]; trong mô hình TPsp, TP − T +6,47 có CI chạm 0. TPsp là hàng cao nhất nhưng được chọn sau khi xem số.
-- TPqwen (Qwen2.5-7B) **đang chờ**.
+- **Đổi sang Qwen2.5** (mạnh tiếng Việt hơn) thì chỉ lời tăng +5,4, nhưng phần giọng thêm vào gần như mất khi bỏ speaker 0 (+0,1). Hiệu ứng giọng phụ thuộc mô hình nền và speaker 0 → phải nói rõ trong bài.
+- **Chưa có mốc chỉ dùng âm thanh** (mô hình SSL như wav2vec2/emotion2vec trên cùng 5 fold): reviewer gần như chắc chắn hỏi.
 
 ---
 
@@ -411,7 +412,7 @@ Nguồn: `results/P2/agg_final_2seed_greedy/main_table.csv`, `results/P2/agg_rou
 - P3-c không có lợi, P3-b kém hơn → **"LLM dùng chữ tốt hơn vector khi dữ liệu ít; kết quả âm"**.
 - **Không** viết TPVvi. Bài theo hướng **benchmark + phân tích**.
 
-**Còn chạy:** `train_TPqwen` (seed 42, tài khoản `ojanek`); `train_TPqwen_s7` chưa chạy. Chỉ báo như bảng phụ.
+**TPqwen xong (2 seed, chỉ mô tả):** 43,82, so với TP +1,95 (CI chứa 0). Qwen hiểu lời tiếng Việt tốt hơn (+5,37, vững), nhưng phần giọng thêm vào yếu đi (bỏ speaker 0 +0,11). Sinh chữ của Qwen lệch chấm điểm do `repetition_penalty 1.05` mặc định; số lấy greedy dựng lại từ điểm. Chỉ báo như bảng phụ.
 
 **Đề xuất (chưa quyết, ngoài PREREG_P3):** TPspvi = nhãn có dấu cách + prompt tiếng Việt, 2 seed. Hai cải tiến cùng vững nên có thể cộng dồn; phải ghi là đề xuất sau khi xem số, có phụ lục PREREG riêng.
 
