@@ -8,6 +8,23 @@ Không đẩy: audio ViSEC (giấy phép chưa rõ; script tự chặn), adapter
 
 ---
 
+## ⚡ CÁCH NHANH (nên dùng): 1 notebook cho cả 3 tài khoản
+
+File: `notebooks/push_hf_kaggle.ipynb` (sinh bằng `notebooks/make_notebook_push_hf.py`; script đã nhúng sẵn, không cần upload gì thêm).
+
+Ở MỖI tài khoản Kaggle:
+1. **Create → New Notebook → File → Import Notebook** → chọn `push_hf_kaggle.ipynb`.
+2. **Add-ons → Secrets → Add Secret**: `HF_TOKEN` = token Write của HF (cùng 1 token cho cả 3 tài khoản). **Tích ô** gắn vào notebook.
+3. **Session options**: Accelerator **None**, Internet **On**.
+4. **+ Add Input → Your Work → Notebooks** → thêm MỌI notebook train của tài khoản đó.
+5. **Run All**. Cuối log có `ALL OK` là xong.
+
+Notebook tự: lấy tên user HF từ token; tìm mọi `runs/*/fold*/adapter`; bỏ run `*init*` và run smoke; báo run thiếu fold; đẩy từng run (1 commit/run) vào `<user_HF>/visec-speechcue-lora` (private); kiểm lại trên Hub (in cả run của tài khoản khác).
+
+Các phần A–D dưới đây là cách làm tay, để tham khảo / khi cần sửa.
+
+---
+
 ## PHẦN A — Làm 1 lần trên Hugging Face
 
 **A1. Tạo tài khoản / đăng nhập** ở https://huggingface.co.
@@ -97,3 +114,16 @@ Kiểm danh sách rồi chạy lại **không có** `--dry_run`. Muốn thêm `p
 | `DỪNG: ... adapter của Thực` | Run `*init*`; hỏi Thực trước, đồng ý thì thêm `--allow_thuc` |
 | Không kết nối được | Bật Internet (B3); tài khoản Kaggle phải xác minh số điện thoại |
 | Đẩy nhầm public | Repo → Settings → Change visibility → Private |
+
+---
+
+## Share repo private với Thực (qua organization)
+
+Tài khoản HF cá nhân không mời người khác vào repo private được; cần **organization** (miễn phí).
+1. Hỏi Thực **tên tài khoản HF**.
+2. huggingface.co → **+ New → Organization** → đặt tên (ví dụ `visec-ser`) → tạo.
+3. Trang org → **Settings → Members → Invite** → nhập tên HF của Thực → role **read** (chỉ tải) hoặc **write** (được đẩy thêm).
+4. Repo → **Settings → Rename or transfer this model** → chuyển chủ sở hữu sang org. Repo vẫn **private**; link cũ tự chuyển hướng.
+5. Lần đẩy sau: trong notebook `push_hf_kaggle` điền `REPO_OWNER = "<tên org>"`.
+Thực tải: `hf auth login` rồi `hf download <org>/visec-speechcue-lora --include "TPvi_s42/*"`.
+

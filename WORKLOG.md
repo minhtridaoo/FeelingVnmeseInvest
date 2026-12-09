@@ -417,3 +417,25 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - TPqwen s42 + s7 (zip `results/results full/`): 5/5 fold, loss giảm, `<|im_end|>`. gen_check greedy chỉ 10–14/16: do `repetition_penalty 1.05` mặc định của Qwen2.5-Instruct trong `generate()` (phạt token `happy` có sẵn trong prompt). Không do pad trái (kiểm `tiny_qwen` fp32: lệch 3e-5). Số chính = greedy dựng lại từ điểm (quyết sau khi xem số; P3-f chỉ mô tả).
 - Kết quả: TPqwen 43,82; − TP +1,95 [−0,84; +3,42]; chỉ lời +5,37 [+1,03; +7,47]; TP − T trong mô hình +4,16 (CI chạm 0), bỏ speaker 0 +0,11. Gộp: `results/P2/agg_round3_qwen_pred_greedy/`, `agg_round3_qwen_pred/`.
 - Dọn workspace: HANDOFF viết lại ngắn (bản dài → `docs/history/HANDOFF_lich_su_den_2026-12-08.md`); ROADMAP mới (kế hoạch + đánh giá khả năng đăng; bản cũ + PIPELINE → `docs/history/`); README có bản đồ tài liệu; báo cáo 07/12 (md) → `docs/history/`; bỏ 4 file `.bak` (git giữ), `.gitignore` chặn `*.bak*`.
+- Thêm notebook dùng chung cho 3 tài khoản: `notebooks/push_hf_kaggle.ipynb` (generator `make_notebook_push_hf.py`, nhúng sẵn `push_hf.py`). Chỉ cần secret `HF_TOKEN` + Add Input output notebook train → Run All. Tự tìm run, bỏ `*init*`/smoke, cảnh báo thiếu fold, đẩy 1 commit/run, kiểm lại trên Hub. Kiểm local bằng input giả (DRY_RUN): tìm đúng 3 run, bỏ TPinit, báo thiếu fold. **Chưa chạy trên Kaggle / chưa đẩy thật.** Hướng dẫn: `docs/HUONG_DAN_HUGGINGFACE.md` (mục ⚡).
+
+## 2026-12-08 khuya — Kiểm repo HF sau khi Trí chạy `push_hf_kaggle` ở 3 tài khoản
+
+**Trạng thái:** `EXECUTED` (kiểm), `PENDING` (đẩy nốt 4 run).
+
+- Repo `janek230806/visec-speechcue-lora`: private, 15 commit, 13,15 GB, README liệt kê đủ 14 run.
+- **14 run đủ 5/5 fold**, mỗi fold có `adapter_model.safetensors` + `metrics.json`; TV/TPV có `prosody_projector.pt`: T ×2, TPI2 ×2, TPI3 ×2, TPvi ×2, TPV ×2, TP_s42, TV_s42, TPsp_s7, TPqwen_s7.
+- **Thiếu 4 run** (đã chạy, có zip, nhưng chưa Add Input vào notebook đẩy): `TP_s7`, `TV_s7`, `TPsp_s42` (notebook `train_TPsp`), `TPqwen_s42` (notebook `train_TPqwen`). TPinit ×2 cố ý không đẩy (adapter của Thực).
+- Nhiều input không đẩy là đúng: l1/l3/align/i3/vnmese không có adapter.
+- Kiểm lại sau khi Trí đẩy nốt: **đủ 18/18 run**, mỗi run 5/5 fold có safetensors + config + metrics (TV/TPV có projector); 19 commit, 16,87 GB, private, README liệt kê 18 run. TPinit ×2 vẫn chưa đẩy.
+- Notebook đẩy thêm `REPO_OWNER` (điền tên organization nếu chuyển repo sang org để share với Thực).
+
+## 2026-12-09 — Đóng lượt 3: phép so thêm, đánh giá tổng thể, ROADMAP/PIPELINE v2, tổng hợp, slide + báo cáo 10/12
+
+**Trạng thái:** `EXECUTED`; `PENDING` (ý kiến cô 10/12; PREREG_P4 + code B1–B3, TPspvi).
+
+- Kiểm lại `results/results full/`: đủ mọi zip lượt 3 (kể cả TPV_s7, TPqwen ×2).
+- Phép so thêm (chỉ mô tả, `results/P2/agg_round3_vsT_greedy/`): TPV − TPvi −5,41 [−6,69; −2,67]; TPV − T +3,23 [−2,58; +5,47]; TV − T −0,22 [−3,79; +1,05]; TPsp − T +10,17 [+3,36; +13,59]. Ghi vào `KET_QUA_P3_2026-12-08.md` mục 7. `prosody_projector.pt` của TV/TPV xác nhận có trên HF.
+- Kiểm rò rỉ fold (`v1_folds.csv`): 147 người nói, 145 nhóm, không ai ở hơn 1 fold.
+- Mới: `docs/DANH_GIA_TONG_THE_2026-12-09.md`; `ROADMAP.md` v2 (B1–B4 mốc mạnh, P4-a TPspvi, P4-b seed 3; giờ GPU; lịch 3 tài khoản); `PIPELINE.md` v2; `docs/TONG_HOP_DE_TAI_3.md/.html/.pdf` (danh sách paper từ `đề tài 2/decuongnghiencu/refs.bib` + tài liệu; mục chưa kiểm ghi "cần kiểm"); `docs/SLIDE_BAO_CAO_2026-12-10.html/.pdf` (12 slide, biểu đồ hiệu + CI, đường probe L3) + `docs/KICH_BAN_SLIDE_2026-12-10.md`; `BAO_CAO_TIEN_DO_2026-12-10.md/.html/.pdf` (bản 08/12 → `docs/history/`).
+- Cập nhật: TRANG_THAI (cây: mốc mạnh, lượt 4), HANDOFF (giữ mục HF của phiên khác), README (bản đồ tài liệu), runbook (lượt 4, chờ notebook).

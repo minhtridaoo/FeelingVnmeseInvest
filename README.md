@@ -12,14 +12,18 @@
 |---|---|---|
 | `HANDOFF.md` | **Trạng thái hiện tại + việc tiếp** (đọc đầu tiên) | sửa đè mỗi phiên, giữ ngắn |
 | `docs/TRANG_THAI_PHUONG_PHAP.md` | Cây trạng thái + bảng số mọi phương pháp | sửa ngay khi có kết quả |
-| `ROADMAP.md` | Kế hoạch tới lúc nộp + đánh giá khả năng đăng | khi đổi hướng |
+| `ROADMAP.md` | Việc tiếp (giả thuyết, script, giờ GPU, tiêu chí), lịch Kaggle, khả năng đăng | khi đổi kế hoạch |
+| `PIPELINE.md` | Từng bước input → script → output (hiện có + cải tiến) | khi thêm bước |
 | `WORKLOG.md` | Nhật ký từng phiên | chỉ nối thêm |
-| `BAO_CAO_TIEN_DO_2026-12-08.md` (+ `docs/*.html/.pdf`) | Báo cáo tiến độ cho cô | bản mới theo ngày |
+| `docs/TONG_HOP_DE_TAI_3.md` (+ `.html/.pdf`) | **Tổng hợp từ đầu đến cuối cho người mới**: dòng thời gian, dữ liệu, pipeline, ký hiệu, kết quả, danh sách paper | khi có mốc lớn |
+| `docs/DANH_GIA_TONG_THE_2026-12-09.md` | Đạt yêu cầu chưa; điểm mạnh/yếu; mối đe dọa tới tính đúng đắn | theo đợt |
+| `BAO_CAO_TIEN_DO_2026-12-10.md` (+ `docs/*.html/.pdf`) | Báo cáo tiến độ cho cô | bản mới theo ngày |
+| `docs/SLIDE_BAO_CAO_2026-12-10.html/.pdf`, `docs/KICH_BAN_SLIDE_2026-12-10.md` | Slide + kịch bản nói + hỏi đáp | theo buổi báo cáo |
 | `docs/layers/PREREG_*.md`, `KET_QUA_*.md` | Quy tắc khoá trước / kết quả từng đợt | một file mỗi đợt |
 | `docs/KAGGLE_RUNBOOK.md` | Notebook nào chạy ở đâu, input gì | khi có notebook mới |
-| `docs/history/` | Bản cũ: HANDOFF dài, ROADMAP/PIPELINE cũ, báo cáo 07/12, README cũ | không sửa |
+| `docs/history/` | Bản cũ: HANDOFF dài, ROADMAP/PIPELINE cũ, README cũ, báo cáo 07/12 và 08/12 | không sửa |
 
-**Kết quả chính** (2 seed): giọng giúp +6,0 (TP 41,9 so với chỉ lời 35,8); prompt tiếng Việt 44,5; nhãn có dấu cách 46,0; vector giọng kém hơn mô tả chữ; Qwen2.5 không khác. Chi tiết: `HANDOFF.md` mục 2.
+**Kết quả chính** (2 seed): giọng giúp +6,0 (TP 41,9 so với chỉ lời 35,8); prompt tiếng Việt 44,5; nhãn có dấu cách 46,0; vector giọng kém hơn mô tả chữ; Qwen2.5 không khác. Thiếu mốc mạnh ngoài LLM (kế hoạch B1–B4). Chi tiết: `HANDOFF.md` mục 2.
 
 ## Cấu trúc
 

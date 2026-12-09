@@ -1,13 +1,13 @@
 # Trạng thái các phương pháp — bảng sống
 
-**Cập nhật lần cuối: 08/12/2026 (lượt 3 đọc xong: TV, TPV, TPsp, L3).** Claude cập nhật bảng này mỗi khi có kết quả hoặc quyết định mới, cùng với HANDOFF/WORKLOG.
+**Cập nhật lần cuối: 09/12/2026 (lượt 3 xong hết, kể cả TPqwen; thêm kế hoạch B1–B4, P4).** Claude cập nhật bảng này mỗi khi có kết quả hoặc quyết định mới, cùng với HANDOFF/WORKLOG.
 
 Quy ước:
 - Số chính = macro-F1 (%) theo cách sinh chữ (greedy), test gộp 5 fold (4.999 câu ViSEC), CI 95% bootstrap theo nhóm.
 - "Sơ bộ" = mới 1 seed. "Cuối" = trung bình 2 seed, đúng PREREG.
 - Đoán bừa đều 4 lớp thì khoảng 25.
 
-## 🌳 Cây trạng thái (cập nhật 08/12/2026 — lượt 3 đã đọc; chi tiết `docs/layers/KET_QUA_P3_2026-12-08.md`)
+## 🌳 Cây trạng thái (cập nhật 09/12/2026 — lượt 3 xong; kế hoạch ở `ROADMAP.md`, đánh giá ở `docs/DANH_GIA_TONG_THE_2026-12-09.md`)
 
 ```
 FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (ViSEC)
@@ -38,8 +38,16 @@ FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (Vi
 │   ├── P3-a TPviinit .............................. ⏸ hoãn (TPinit không giúp → gộp mất lý do)
 │   └── L3 cho TPinit .............................. ⏸ hoãn (ưu tiên thấp)
 ├── → Quyết định P3: không TPVvi; bài = BENCHMARK + PHÂN TÍCH (kết quả âm cho vector giọng)
-│   └── TPspvi (dấu cách + prompt Việt) ............ ❓ chờ Trí quyết (cần phụ lục PREREG, đề xuất sau khi xem số)
-└── 5. Viết bài Interspeech 2027 (hạn 09/02/2027) .. 🔧 bắt đầu nháp ngay (không cần GPU)
+├── 5. Mốc mạnh ngoài LLM (ROADMAP B1–B4) — thiếu, reviewer chắc chắn hỏi
+│   ├── B1 ghép muộn LLM chỉ lời + logistic giọng .. 📋 CPU (logistic 9 đặc trưng đã 38,7 > T 35,8)
+│   ├── B2 mốc âm thanh SSL (emotion2vec, XLS-R) ... 📋 khoảng 1–2 giờ GPU
+│   ├── B3 mốc chữ PhoBERT trên lời ASR ............ 📋 khoảng 1–1,5 giờ GPU
+│   └── B4 ghép SSL + LLM .......................... 📋 CPU, sau B2
+├── 6. Lượt 4 (cần PREREG_P4 trước khi chạy)
+│   ├── P4-a TPspvi (dấu cách + prompt Việt) ....... ❓ chờ Trí quyết · khoảng 6 giờ GPU (2 seed)
+│   ├── P4-b seed 3 cho T, TP, TPsp ................ 📋 khoảng 9 giờ GPU
+│   └── P4-d vector giọng ở layer giữa ............. ⏸ dự phòng
+└── 7. Viết bài Interspeech 2027 (hạn 09/02/2027) .. 🔧 nháp từ 22/12; báo cáo cô 10/12
 ```
 Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàng chạy · 🔧 đang làm · ⏸ hoãn · ⛔ dừng
 

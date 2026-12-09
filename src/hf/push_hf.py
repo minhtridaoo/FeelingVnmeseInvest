@@ -115,6 +115,9 @@ base = AutoModelForCausalLM.from_pretrained("unsloth/llama-3-8b-Instruct", devic
 model = PeftModel.from_pretrained(base, "{args.repo}", subfolder="<run>/fold0/adapter")
 tok = AutoTokenizer.from_pretrained("{args.repo}", subfolder="<run>/fold0/adapter/tokenizer")
 ```
+Run có `qwen` trong tên dùng base `Qwen/Qwen2.5-7B-Instruct` (thay cho LLaMA ở ví dụ trên). Run `TV`/`TPV` có thêm
+`adapter/prosody_projector.pt` (MLP chiếu vector giọng thành 4 token).
+
 Dữ liệu gốc: ViSEC (`Vinh727/HusTep_ViSEC`), giấy phép chưa rõ. Kết quả chưa công bố.
 """
 

@@ -2,6 +2,16 @@
 
 Cập nhật 06/12/2026. File notebook nằm ở thư mục `notebooks/` của repo.
 
+## ▶ LƯỢT 4 (đề xuất 09/12, CHƯA có notebook): mốc mạnh + TPspvi + seed 3
+
+Lịch theo tài khoản, giờ GPU, tiêu chí: `ROADMAP.md` mục 2–3. Chỉ chạy sau khi có `docs/layers/PREREG_P4.md` và notebook mới qua kiểm local.
+
+| Tài khoản | 1 | 2 | 3 |
+|---|---|---|---|
+| 1 | `train_TPspvi` (3 giờ) | `train_TPspvi_s7` (3 giờ) | `train_TPsp_s123` (3 giờ) |
+| 2 | `ssl_visec` (1–2 giờ) | `phobert_visec` (1–1,5 giờ) | `train_T_s123` (3 giờ) |
+| 3 (`ojanek`) | `train_TP_s123` (3 giờ) | (`train_TPspvi_s123` nếu P4-a cộng dồn) | — |
+
 ## ▶ LƯỢT 3: LỘ TRÌNH CHẠY (cập nhật 07/12/2026 tối)
 
 > **08/12/2026: đã về và đã đọc** l3_TPvi, l3_TP, TV ×2, TPV ×2, TPsp ×2 (`docs/layers/KET_QUA_P3_2026-12-08.md`). TPqwen ×2 cũng đã về và đã đọc (mục 6 của KET_QUA_P3). **Lượt 3 xong hết.** TPVvi **không** chạy (P3-c không có lợi). TPspvi: chờ Trí quyết (cần phụ lục PREREG).

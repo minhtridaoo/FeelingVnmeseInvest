@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide báo cáo tiến độ — FeelingVnmeseInvest (10/12/2026)</title><style>
+  :root { --ink:#1d1d1b; --muted:#6b6a65; --line:#d9d6cc; --bg:#e9e7e1; --ok:#2f7d4f; --okbg:#e6f2ea; --no:#a33a3a; --nobg:#f6e3e3; --run:#c2410c; --runbg:#fdeee4; --acc:#1d5fa8; --accbg:#e5eef9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .slide { width: 1280px; height: 720px; margin: 24px auto; background: #fff; position: relative; padding: 46px 60px 40px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .slide h1 { font-size: 34px; margin: 0 0 14px; letter-spacing: -.01em; }
+  .slide h2 { font-size: 30px; margin: 0 0 18px; letter-spacing: -.01em; }
+  .kick { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+  .foot { position: absolute; left: 60px; right: 60px; bottom: 18px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .box h3 { margin: 0 0 8px; font-size: 19px; }
+  ul { margin: 6px 0 0; padding-left: 22px; } li { margin: 6px 0; }
+  .big { font-size: 46px; font-weight: 800; letter-spacing: -.02em; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 12px; margin-left: 6px; vertical-align: 3px; }
+  .ok { background: var(--okbg); color: var(--ok); } .no { background: var(--nobg); color: var(--no); } .run { background: var(--runbg); color: var(--run); } .acc { background: var(--accbg); color: var(--acc); }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; } th { color: var(--muted); font-size: 14px; font-weight: 600; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .src { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .title { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+  .title h1 { font-size: 42px; line-height: 1.2; }
+  .bars .row { display: grid; grid-template-columns: 220px 1fr; align-items: center; height: 46px; gap: 14px; }
+  .bars .lab { text-align: right; font-size: 16px; }
+  .bars .trk { position: relative; height: 100%; }
+  .bars .bar { position: absolute; left: 0; top: 11px; height: 24px; background: var(--acc); border-radius: 0 4px 4px 0; }
+  .bars .val { position: absolute; top: 11px; font-size: 16px; font-weight: 600; }
+  .bars .grid { position: absolute; top: 0; bottom: 0; width: 1px; background: #ecebe5; }
+  .ax { display: grid; grid-template-columns: 220px 1fr; gap: 14px; } .ticks { position: relative; height: 20px; border-top: 1px solid var(--line); } .ticks span { position: absolute; transform: translateX(-50%); font-size: 12px; color: var(--muted); top: 2px; }
+  .tl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 10px; }
+  .tl div { border-top: 6px solid var(--ok); padding-top: 10px; font-size: 15px; } .tl div.cur { border-top-color: var(--run); }
+  .tl b { display: block; font-size: 16px; margin-bottom: 4px; } .tl .d { color: var(--muted); font-size: 13px; }
+  .q li { margin: 10px 0; }
+  @media print { body { background: #fff; } .slide { margin: 0; box-shadow: none; page-break-after: always; break-after: page; } @page { size: 1280px 720px; margin: 0; } }
+
+  .msg { display:grid; grid-template-columns: 56px 1fr; gap:14px; align-items:start; margin:14px 0; }
+  .msg .k { width:46px; height:46px; border-radius:50%; background:var(--ink); color:#fff; font-weight:800; font-size:22px; display:flex; align-items:center; justify-content:center; }
+  .msg b { font-size:21px; } .msg p { margin:2px 0 0; color:#3b3a36; font-size:16.5px; }
+  table.t td, table.t th { padding:7px 9px; font-size:16.5px; }
+  tr.hl td { background:#fff7ed; }
+  .small { font-size:17px; } .box li { margin:8px 0; } .three { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+</style></head><body>
+<section class="slide"><div class="title">
+  <div class="kick">Báo cáo tiến độ · 10/12/2026</div>
+  <h1>LLM có dùng được thông tin giọng nói<br>để nhận diện cảm xúc tiếng Việt không?</h1>
+  <p style="font-size:22px;color:#3b3a36;margin:6px 0 26px">Lượt 3 xong: vector giọng, sửa giải mã, mổ layer sau train, Qwen2.5</p>
+  <p style="font-size:18px">Đào Minh Trí · GVHD: cô Quý · cộng tác: Thực (mốc IEMOCAP)<br><span style="color:var(--muted)">Mục tiêu: Interspeech 2027, hạn 09/02/2027</span></p>
+</div><div class="foot"><span>FeelingVnmeseInvest</span><span>1</span></div></section>
+<section class="slide"><div class="kick">Tóm tắt</div><h2>4 thông điệp chính</h2>
+<div class="msg"><div class="k">1</div><div><b>Giọng giúp LLM ở tiếng Việt, khoảng gấp 3 tiếng Anh</b><p>35,8 → 41,9 macro-F1 (+6,0 [+0,8; +8,2]). Nhưng phụ thuộc speaker 0: bỏ speaker 0 còn +2,3; đổi sang Qwen2.5 gần như 0.</p></div></div>
+<div class="msg"><div class="k">2</div><div><b>Mô tả bằng chữ là kênh tốt nhất; vector giọng kém hơn</b><p>Vector thay chữ −6,2; chữ + vector −2,8 so với TP. Trừ thanh, mô tả mịn, LoRA ít: không khác.</p></div></div>
+<div class="msg"><div class="k">3</div><div><b>Nút thắt ở đầu ra (giải mã), không ở biểu diễn</b><p>Sửa token nhãn (dấu cách): 46,0, cao nhất (+4,2, vững); F1 "buồn" 23,8 → 40,2. Mổ layer: train không làm giọng trong biểu diễn mạnh hơn.</p></div></div>
+<div class="msg"><div class="k">4</div><div><b>Thanh điệu: làm phẳng F0 phá luôn lời tiếng Việt (G2)</b><p>14,8% lỗi ASR chỉ đổi thanh (đối chứng 0,13%). Phát hiện đặc thù tiếng Việt.</p></div></div>
+<div class="foot"><span>Nguồn: docs/TONG_HOP_DE_TAI_3.md mục 1, 6</span><span>2</span></div></section>
+<section class="slide"><div class="kick">Bài toán và pipeline</div><h2>LLM nhận cảm xúc từ lời + mô tả giọng</h2>
+<svg viewBox="0 0 1160 230" style="width:100%">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6a65"/></marker></defs>
+    <g font-family="Segoe UI, sans-serif">
+    <rect x="0" y="80" width="140" height="66" rx="10" fill="#1d1d1b"/><text x="70" y="119" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">Câu nói</text>
+    <rect x="190" y="10" width="200" height="60" rx="10" fill="#fff" stroke="#d9d6cc" stroke-width="2"/><text x="290" y="46" text-anchor="middle" font-size="16" font-weight="700">ASR → lời</text>
+    <rect x="190" y="156" width="200" height="60" rx="10" fill="#fff" stroke="#d9d6cc" stroke-width="2"/><text x="290" y="192" text-anchor="middle" font-size="16" font-weight="700">Praat → giọng</text>
+    <rect x="440" y="156" width="260" height="60" rx="10" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="2"/><text x="570" y="183" text-anchor="middle" font-size="15" font-weight="700" fill="#2f7d4f">"cao độ cao, âm lượng rất cao,</text><text x="570" y="203" text-anchor="middle" font-size="15" font-weight="700" fill="#2f7d4f">nói nhanh"</text>
+    <rect x="750" y="80" width="170" height="66" rx="10" fill="#1d1d1b"/><text x="835" y="110" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">LLaMA-3-8B</text><text x="835" y="131" text-anchor="middle" fill="#d9d6cc" font-size="14">+ LoRA</text>
+    <rect x="970" y="80" width="190" height="66" rx="10" fill="#fdeee4" stroke="#c2410c" stroke-width="2"/><text x="1065" y="119" text-anchor="middle" font-size="17" font-weight="700" fill="#c2410c">vui / buồn / TT / giận</text>
+    </g>
+    <g fill="none" stroke="#6b6a65" stroke-width="2.5">
+    <path d="M140,100 C165,100 165,40 188,40" marker-end="url(#a)"/><path d="M140,126 C165,126 165,186 188,186" marker-end="url(#a)"/>
+    <path d="M390,186 L438,186" marker-end="url(#a)"/><path d="M390,40 C600,40 700,95 748,100" marker-end="url(#a)"/><path d="M700,186 C730,186 725,130 748,126" marker-end="url(#a)"/>
+    <path d="M920,113 L968,113" marker-end="url(#a)"/></g>
+  </svg>
+<div class="three" style="margin-top:14px">
+<div class="box"><h3>Biến thể đầu vào</h3><span class="small">mô tả tiếng Anh (TP) / tiếng Việt (TPvi) · 5 hay 9 đặc trưng (TPI2) · trừ thanh (TPI3) · vector giọng (TV, TPV)</span></div>
+<div class="box"><h3>Biến thể mô hình</h3><span class="small">LoRA từ đầu / từ adapter IEMOCAP (TPinit) · LLaMA-3-8B / Qwen2.5-7B (TPqwen)</span></div>
+<div class="box"><h3>Biến thể đầu ra</h3><span class="small">nhãn có dấu cách (TPsp) · mổ layer trước và sau train (L1, L3)</span></div>
+</div><div class="foot"><span>Nguồn: PIPELINE.md</span><span>3</span></div></section>
+<section class="slide"><div class="kick">Dữ liệu và cách đánh giá</div><h2>ViSEC, 5 fold theo người nói, 2 seed, quy tắc khoá trước</h2>
+<div class="cols"><div class="box"><h3>ViSEC</h3><ul class="small">
+<li>5.280 câu gốc → <b>4.999</b> sau làm sạch; 147 người nói; 3,18 giờ</li>
+<li>trung tính 1.505 · giận 1.465 · buồn 1.056 · vui 973</li>
+<li>5 fold theo người nói / nhóm: <b>không rò rỉ</b> (kiểm 09/12)</li>
+<li><b>Speaker 0 = fold 0 = 2.217 câu (44%)</b> → mọi số đều có bản bỏ speaker 0</li>
+<li>Lời từ ASR PhoWhisper-medium (không có lời chuẩn)</li></ul></div>
+<div class="box"><h3>Đánh giá</h3><ul class="small">
+<li>QLoRA LLaMA-3-8B, công thức của Thực (r16, lr 2e-4, 1 epoch), Kaggle T4 x2</li>
+<li>Số chính: <b>macro-F1 theo greedy</b> (đúng như sinh chữ), gộp 4.999 câu</li>
+<li><b>Trung bình 2 seed</b>; seed đơn lệch tới ±1,7</li>
+<li>CI 95% bootstrap theo nhóm; quy tắc quyết định viết <b>trước</b> khi chạy (PREREG)</li>
+<li>Đối chứng TPs: tráo mô tả của câu khác</li></ul></div></div>
+<div class="foot"><span>Nguồn: results/visec_v0_v2/v1_folds.csv; docs/layers/PREREG_P2.md, PREREG_P3.md</span><span>4</span></div></section>
+<section class="slide"><div class="kick">Kết quả chính · 2 seed</div><h2>Bảng chính: macro-F1 (%) greedy, test lời + giọng</h2>
+<table class="t"><tr><th>Cấu hình</th><th>Khác TP ở đâu</th><th>macro-F1</th><th>So với TP [CI 95%]</th><th>Kết luận</th></tr>
+<tr><td>T</td><td>chỉ lời</td><td class="n">35,84</td><td>TP − T +6,03 [+0,79; +8,23]</td><td><span class="tag ok">giọng giúp</span></td></tr>
+<tr><td><b>TP</b></td><td>lời + mô tả giọng (mốc)</td><td class="n"><b>41,87</b></td><td>—</td><td></td></tr>
+<tr><td>TPI3 / TPI2 / TPinit</td><td>trừ thanh / 9 đặc trưng / LoRA ít</td><td class="n">42,2 / 42,1 / 42,7</td><td>+0,37 / +0,26 / +0,82</td><td><span class="tag acc">không khác</span></td></tr>
+<tr><td><b>TPvi</b></td><td>prompt tiếng Việt</td><td class="n"><b>44,48</b></td><td>+2,61 [+0,40; +3,76]</td><td><span class="tag ok">tốt hơn, vững</span></td></tr>
+<tr class="hl"><td>TV</td><td>vector thay chữ</td><td class="n">35,62</td><td>−6,24 [−8,26; −1,75]</td><td><span class="tag no">kém hơn</span></td></tr>
+<tr class="hl"><td>TPV</td><td>chữ + vector (phép so chính lượt 3)</td><td class="n">39,08</td><td>−2,79 [−4,32; −1,42]</td><td><span class="tag no">không có lợi</span></td></tr>
+<tr class="hl"><td><b>TPsp</b></td><td>nhãn có dấu cách</td><td class="n"><b>46,01</b></td><td>+4,15 [+1,57; +5,47]</td><td><span class="tag ok">cao nhất, vững</span></td></tr>
+<tr class="hl"><td>TPqwen</td><td>Qwen2.5-7B</td><td class="n">43,82</td><td>+1,95 [−0,84; +3,42]</td><td><span class="tag acc">không khác</span></td></tr></table>
+<div class="src">Tô cam: mới ở lượt 3. Nguồn: results/P2/agg_final_2seed_greedy/, agg_round2_final_2seed_greedy/, agg_round3_final_2seed_greedy/, agg_round3_qwen_pred_greedy/</div>
+<div class="foot"><span>Chi tiết: docs/layers/KET_QUA_P3_2026-12-08.md</span><span>5</span></div></section>
+<section class="slide"><div class="kick">Hiệu + khoảng tin cậy</div><h2>Cái gì giúp, cái gì không (so với TP)</h2>
+<svg viewBox="0 0 1160 456" style="width:100%"><g font-family="Segoe UI, sans-serif"><line x1="298" y1="14" x2="298" y2="416" stroke="#ecebe5" stroke-width="1"/><text x="298" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">−8</text><line x1="395" y1="14" x2="395" y2="416" stroke="#ecebe5" stroke-width="1"/><text x="395" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">−6</text><line x1="492" y1="14" x2="492" y2="416" stroke="#ecebe5" stroke-width="1"/><text x="492" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">−4</text><line x1="588" y1="14" x2="588" y2="416" stroke="#ecebe5" stroke-width="1"/><text x="588" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">−2</text><line x1="685" y1="14" x2="685" y2="416" stroke="#1d1d1b" stroke-width="1.5"/><text x="685" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">0</text><line x1="782" y1="14" x2="782" y2="416" stroke="#ecebe5" stroke-width="1"/><text x="782" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">+2</text><line x1="878" y1="14" x2="878" y2="416" stroke="#ecebe5" stroke-width="1"/><text x="878" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">+4</text><line x1="975" y1="14" x2="975" y2="416" stroke="#ecebe5" stroke-width="1"/><text x="975" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">+6</text><line x1="1072" y1="14" x2="1072" y2="416" stroke="#ecebe5" stroke-width="1"/><text x="1072" y="436" text−anchor="middle" font−size="13" fill="#6b6a65">+8</text><text x="236" y="47" text-anchor="end" font-size="16" fill="#1d1d1b">TP − T (giọng giúp?)</text><line x1="723" y1="42" x2="1083" y2="42" stroke="#2f7d4f" stroke-width="4" stroke-linecap="round"/><circle cx="976" cy="42" r="7" fill="#2f7d4f"/><text x="1093" y="47" text-anchor="start" font−size="14" font−weight="700" fill="#2f7d4f">+6,03</text><text x="236" y="91" text-anchor="end" font-size="16" fill="#1d1d1b">TPI3 trừ thanh</text><line x1="658" y1="86" x2="772" y2="86" stroke="#6b6a65" stroke-width="4" stroke-linecap="round"/><circle cx="703" cy="86" r="7" fill="#6b6a65"/><text x="782" y="91" text-anchor="start" font−size="14" font−weight="700" fill="#6b6a65">+0,37</text><text x="236" y="135" text-anchor="end" font-size="16" fill="#1d1d1b">TPI2 mô tả mịn</text><line x1="645" y1="130" x2="723" y2="130" stroke="#6b6a65" stroke-width="4" stroke-linecap="round"/><circle cx="698" cy="130" r="7" fill="#6b6a65"/><text x="733" y="135" text-anchor="start" font−size="14" font−weight="700" fill="#6b6a65">+0,26</text><text x="236" y="179" text-anchor="end" font-size="16" fill="#1d1d1b">TPinit LoRA ít</text><line x1="673" y1="174" x2="754" y2="174" stroke="#6b6a65" stroke-width="4" stroke-linecap="round"/><circle cx="725" cy="174" r="7" fill="#6b6a65"/><text x="764" y="179" text-anchor="start" font−size="14" font−weight="700" fill="#6b6a65">+0,82</text><text x="236" y="223" text-anchor="end" font-size="16" fill="#1d1d1b">TPvi prompt Việt</text><line x1="704" y1="218" x2="867" y2="218" stroke="#2f7d4f" stroke-width="4" stroke-linecap="round"/><circle cx="811" cy="218" r="7" fill="#2f7d4f"/><text x="877" y="223" text-anchor="start" font−size="14" font−weight="700" fill="#2f7d4f">+2,61</text><text x="236" y="267" text-anchor="end" font-size="16" fill="#1d1d1b">TV vector thay chữ</text><line x1="286" y1="262" x2="600" y2="262" stroke="#a33a3a" stroke-width="4" stroke-linecap="round"/><circle cx="383" cy="262" r="7" fill="#a33a3a"/><text x="383" y="251" text-anchor="middle" font−size="14" font−weight="700" fill="#a33a3a">−6,24</text><text x="236" y="311" text-anchor="end" font-size="16" fill="#1d1d1b">TPV chữ + vector</text><line x1="476" y1="306" x2="616" y2="306" stroke="#a33a3a" stroke-width="4" stroke-linecap="round"/><circle cx="550" cy="306" r="7" fill="#a33a3a"/><text x="550" y="295" text-anchor="middle" font−size="14" font−weight="700" fill="#a33a3a">−2,79</text><text x="236" y="355" text-anchor="end" font-size="16" fill="#1d1d1b">TPsp nhãn có dấu cách</text><line x1="761" y1="350" x2="949" y2="350" stroke="#2f7d4f" stroke-width="4" stroke-linecap="round"/><circle cx="886" cy="350" r="7" fill="#2f7d4f"/><text x="959" y="355" text-anchor="start" font−size="14" font−weight="700" fill="#2f7d4f">+4,15</text><text x="236" y="399" text-anchor="end" font-size="16" fill="#1d1d1b">TPqwen Qwen2.5</text><line x1="644" y1="394" x2="850" y2="394" stroke="#6b6a65" stroke-width="4" stroke-linecap="round"/><circle cx="779" cy="394" r="7" fill="#6b6a65"/><text x="860" y="399" text-anchor="start" font−size="14" font−weight="700" fill="#6b6a65">+1,95</text><text x="685" y="454" text-anchor="middle" font-size="13" fill="#6b6a65">hiệu macro-F1 so với TP (điểm %), thanh = CI 95% bootstrap theo nhóm, 2 seed</text></g></svg>
+<div class="foot"><span>Xanh: CI > 0 · đỏ: CI < 0 · xám: chứa 0. Nguồn: contrasts.csv trong các thư mục results/P2/agg_*</span><span>6</span></div></section>
+<section class="slide"><div class="kick">Lượt 3 · P3-b, P3-c</div><h2>Vector giọng vào thẳng LLM: kết quả âm</h2>
+<div class="cols"><div class="box"><h3>Làm gì</h3><ul class="small"><li>9 đặc trưng giọng (z) → MLP → <b>4 token nhúng</b> đặt vào prompt</li>
+<li><b>TV</b>: thay dòng mô tả chữ · <b>TPV</b>: giữ chữ, thêm vector</li><li>Câu hỏi: vector có chở thêm tin mà chữ không chở được?</li></ul></div>
+<div class="box"><h3>Kết quả (2 seed)</h3><table class="t">
+<tr><td>TV − TP</td><td class="n">−6,24</td><td><span class="tag no">kém hơn</span></td></tr>
+<tr><td>TPV − TP</td><td class="n">−2,79</td><td><span class="tag no">kém hơn</span></td></tr>
+<tr><td>TV − T (chỉ lời)</td><td class="n">−0,22</td><td><span class="tag acc">ngang</span></td></tr>
+<tr><td>TV: thật − tráo vector</td><td class="n">+11,97</td><td><span class="tag ok">có dùng</span></td></tr></table></div></div>
+<div class="box" style="margin-top:16px;border-color:var(--acc)"><b>Đọc:</b> mô hình <b>có dùng</b> vector (tráo thì tụt 12 điểm), nhưng với khoảng 2–3,6 nghìn câu train thì vector không tốt hơn chữ. Theo quy tắc khoá trước: <b>"LLM dùng chữ tốt hơn vector khi dữ liệu ít"</b> → không làm TPVvi.</div>
+<div class="foot"><span>Nguồn: results/P2/agg_round3_final_2seed_greedy/, agg_round3_vsT_greedy/</span><span>7</span></div></section>
+<section class="slide"><div class="kick">Lượt 3 · P3-e, P3-f</div><h2>Nút thắt ở cách giải mã: hai bẫy và cách sửa</h2>
+<div class="cols"><div class="box"><h3>Bẫy 1 · LLaMA tách "sad" thành ">s"</h3><span class="small">"sad" đi nhánh token khác 3 nhãn kia → sinh chữ greedy ít chọn "buồn".</span>
+<table class="t" style="margin-top:8px"><tr><th></th><th>TP</th><th>TPsp</th></tr>
+<tr><td>chấm điểm − greedy</td><td class="n">3,70</td><td class="n"><b>0,00</b></td></tr>
+<tr><td>F1 "buồn" (greedy)</td><td class="n">23,8</td><td class="n"><b>40,2</b></td></tr>
+<tr><td>macro-F1 (greedy)</td><td class="n">41,87</td><td class="n"><b>46,01</b></td></tr></table>
+<span class="small">Sửa: đích <code>&lt;answer&gt; sad</code> có dấu cách → <span class="tag ok">sửa được lệch</span></span></div>
+<div class="box"><h3>Bẫy 2 · Qwen2.5 phạt lặp mặc định</h3><span class="small"><code>generate()</code> dùng <code>repetition_penalty 1.05</code> kể cả khi greedy; chữ "happy" có sẵn trong prompt nên bị phạt → sinh chữ lệch sang "neutral" (khớp chấm điểm chỉ 10–14/16).</span>
+<table class="t" style="margin-top:8px"><tr><td>TPqwen − TP</td><td class="n">+1,95</td><td><span class="tag acc">không khác</span></td></tr>
+<tr><td>chỉ lời: Qwen − LLaMA</td><td class="n">+5,37</td><td><span class="tag ok">vững</span></td></tr>
+<tr><td>giọng thêm (bỏ speaker 0)</td><td class="n">+0,11</td><td><span class="tag acc">≈ 0</span></td></tr></table></div></div>
+<div class="src">Lưu ý: lợi của TPsp chủ yếu do giải mã (chỉ lời cũng +5,25). Nguồn: agg_round3_final_2seed_{greedy,score}/, agg_round3_qwen_pred_greedy/, KET_QUA_P3 mục 6</div>
+<div class="foot"><span>docs/layers/KET_QUA_P3_2026-12-08.md</span><span>8</span></div></section>
+<section class="slide"><div class="kick">Mổ layer · L1 (04/12) + L3 (lượt 3)</div><h2>Giọng có trong biểu diễn; train không làm nó mạnh hơn</h2>
+<div class="cols" style="grid-template-columns:1.15fr 1fr"><div><svg viewBox="0 0 620 330" style="width:100%"><g font-family="Segoe UI, sans-serif" font-size="12" fill="#6b6a65"><line x1="50" x2="600" y1="290" y2="290" stroke="#ecebe5"/><text x="42" y="294" text-anchor="end">30</text><line x1="50" x2="600" y1="240" y2="240" stroke="#ecebe5"/><text x="42" y="244" text-anchor="end">32</text><line x1="50" x2="600" y1="190" y2="190" stroke="#ecebe5"/><text x="42" y="194" text-anchor="end">34</text><line x1="50" x2="600" y1="139" y2="139" stroke="#ecebe5"/><text x="42" y="143" text-anchor="end">36</text><line x1="50" x2="600" y1="89" y2="89" stroke="#ecebe5"/><text x="42" y="93" text-anchor="end">38</text><line x1="50" x2="600" y1="39" y2="39" stroke="#ecebe5"/><text x="42" y="43" text-anchor="end">40</text><text x="50" y="308" text-anchor="middle">L4</text><text x="129" y="308" text-anchor="middle">L8</text><text x="207" y="308" text-anchor="middle">L12</text><text x="286" y="308" text-anchor="middle">L16</text><text x="364" y="308" text-anchor="middle">L20</text><text x="443" y="308" text-anchor="middle">L24</text><text x="521" y="308" text-anchor="middle">L28</text><text x="600" y="308" text-anchor="middle">L32</text><polyline points="50,222 129,162 207,72 286,54 364,67 443,52 521,49 600,54" fill="none" stroke="#1d5fa8" stroke-width="3" stroke-dasharray=""/><polyline points="50,250 129,200 207,109 286,144 364,122 443,147 521,132 600,149" fill="none" stroke="#1d5fa8" stroke-width="3" stroke-dasharray="6 5"/><polyline points="50,250 129,147 207,122 286,92 364,89 443,79 521,77 600,74" fill="none" stroke="#c2410c" stroke-width="3" stroke-dasharray=""/><polyline points="50,247 129,192 207,182 286,127 364,152 443,185 521,152 600,162" fill="none" stroke="#c2410c" stroke-width="3" stroke-dasharray="6 5"/><line x1="60" x2="90" y1="24" y2="24" stroke="#1d5fa8" stroke-width="3" stroke-dasharray=""/><text x="96" y="28" fill="#1d1d1b">đã train · TP</text><line x1="60" x2="90" y1="42" y2="42" stroke="#1d5fa8" stroke-width="3" stroke-dasharray="6 5"/><text x="96" y="46" fill="#1d1d1b">đã train · TPs</text><line x1="60" x2="90" y1="60" y2="60" stroke="#c2410c" stroke-width="3" stroke-dasharray=""/><text x="96" y="64" fill="#1d1d1b">chưa train · TP</text><line x1="60" x2="90" y1="78" y2="78" stroke="#c2410c" stroke-width="3" stroke-dasharray="6 5"/><text x="96" y="82" fill="#1d1d1b">chưa train · TPs</text></g></svg><div class="src">Probe macro-F1 theo layer, adapter TP (L3). Nguồn: results/L3/TP/l3_probe_table.csv</div></div>
+<div class="box"><h3>Đọc</h3><ul class="small">
+<li><b>L1</b> (adapter tiếng Anh, chưa train): giọng làm biểu diễn tốt hơn +2,8 đến +3,1; giải mã đặc trưng giọng R² 0,79 ở L12; probe hơn đầu ra LLM <b>+6,2</b></li>
+<li><b>L3</b>: khoảng cách TP − TPs ở L32 sau train so với chưa train: TP +0,34, TPvi +0,10 (CI chứa 0) → <span class="tag acc">không mạnh hơn</span></li>
+<li>→ thông tin có sẵn bên trong; mất ở bước sinh nhãn. Khớp với việc sửa giải mã (TPsp) giúp nhiều nhất</li></ul></div></div>
+<div class="foot"><span>Nguồn: docs/layers/KET_QUA_L1_2026-12-04.md; results/L3/{{TP,TPvi}}/l3_contrasts.csv</span><span>9</span></div></section>
+<section class="slide"><div class="kick">Trả lời câu hỏi lần trước</div><h2>6 câu đã xin ý kiến cô (07/12): đến giờ có gì</h2>
+<table class="t"><tr><th>Câu</th><th>Hiện có</th><th>Xin cô quyết</th></tr>
+<tr><td>1 · Nơi nộp</td><td>Không có phương pháp thắng → bài dạng phân tích</td><td>Interspeech trước, trượt thì SoICT/KSE/RIVF?</td></tr>
+<tr><td>2 · Khung "benchmark + phân tích"</td><td>Giờ là hướng duy nhất; 5 đóng góp (G2, bẫy giải mã, layer, benchmark, kết quả âm)</td><td>Đủ "mới" không?</td></tr>
+<tr><td>3 · Phần của Thực, IEMOCAP</td><td>Hai bộ số IEMOCAP; khác phần cứng (A100 / T4 4-bit)</td><td>Tác giả? chạy lại IEMOCAP 4-bit?</td></tr>
+<tr><td>4 · Giấy phép ViSEC</td><td>Chưa có thông tin mới</td><td>Liên hệ tác giả?</td></tr>
+<tr><td>5 · G2 trong bài này hay tách riêng</td><td>Đề xuất giữ làm động cơ; bản mở rộng để sau</td><td>Đồng ý?</td></tr>
+<tr><td>6 · GPU</td><td>Lượt 3 khoảng 25–30 giờ T4; kế hoạch tiếp khoảng 20–25 giờ</td><td>Lab có GPU cho seed 3?</td></tr></table>
+<div class="foot"><span>Nguồn: docs/DANH_GIA_TONG_THE_2026-12-09.md mục 3</span><span>10</span></div></section>
+<section class="slide"><div class="kick">Đánh giá thẳng</div><h2>Đã đạt gì, còn thiếu gì cho một bài hội nghị</h2>
+<div class="cols"><div class="box" style="border-color:var(--ok)"><h3 style="color:var(--ok)">Mạnh</h3><ul class="small">
+<li>Góc mới: thanh điệu × mô tả giọng × LLM; G2 đặc thù tiếng Việt</li>
+<li>Quy trình chặt: quy tắc khoá trước, 2 seed, CI theo nhóm, bản bỏ speaker 0</li>
+<li>Hai cải tiến vững (TPvi, TPsp) + chẩn đoán có cơ chế (layer, giải mã)</li>
+<li>Không rò rỉ fold; adapter lưu trên HF để tái lập</li></ul></div>
+<div class="box" style="border-color:var(--no)"><h3 style="color:var(--no)">Thiếu / rủi ro</h3><ul class="small">
+<li><b>Chưa có mốc mạnh ngoài LLM</b>: logistic trên 9 con số giọng (38,7) đã hơn LLM chỉ lời (35,8)</li>
+<li>Hiệu ứng giọng phụ thuộc speaker 0 (44%) và mô hình nền</li>
+<li>Cải tiến tốt nhất không đặc thù giọng</li>
+<li>Mức tuyệt đối thấp (46); 1 bộ dữ liệu; 2 seed; lời từ ASR</li></ul></div></div>
+<div class="src">Ước lượng cảm tính: Interspeech có cửa nếu bổ sung mốc mạnh; hội nghị Scopus trong nước khả năng cao. Nguồn: docs/DANH_GIA_TONG_THE_2026-12-09.md; ROADMAP.md mục 5</div>
+<div class="foot"><span>Hạn chế đầy đủ: docs/HAN_CHE_BAI.md</span><span>11</span></div></section>
+<section class="slide"><div class="kick">Kế hoạch đến 09/02/2027</div><h2>Việc tiếp và câu cần cô góp ý</h2>
+<div class="cols"><div class="box"><h3>Ưu tiên (khoảng 20–25 giờ GPU)</h3><ul class="small">
+<li><b>B1–B4 mốc mạnh</b>: ghép muộn LLM + giọng (CPU), mô hình âm thanh SSL (emotion2vec, XLS-R), PhoBERT trên lời</li>
+<li><b>TPspvi</b>: dấu cách + prompt tiếng Việt, 2 seed (khoảng 6 giờ), có quy tắc khoá trước</li>
+<li>Seed 3 cho T, TP, TPsp (khoảng 9 giờ)</li>
+<li>Hình + đọc related work → nháp từ 22/12 → cô và Thực góp ý 05–18/01</li></ul></div>
+<div class="box" style="border-color:var(--acc)"><h3 style="color:var(--acc)">Xin cô góp ý</h3><ul class="small q">
+<li>Chốt Interspeech 2027, dự phòng SoICT/KSE/RIVF?</li>
+<li>Khung "benchmark + phân tích" có ổn không?</li>
+<li>Thực đồng tác giả; có chạy lại IEMOCAP 4-bit?</li>
+<li>Giấy phép ViSEC</li>
+<li>Có nên chạy TPspvi + seed 3?</li></ul></div></div>
+<div class="foot"><span>Nguồn: ROADMAP.md mục 2–4</span><span>12</span></div></section>
+</body></html>

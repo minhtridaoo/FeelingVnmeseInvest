@@ -1,0 +1,760 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tổng hợp đề tài 3 — FeelingVnmeseInvest (09/12/2026)</title><style>
+:root{--ink:#1d1d1b;--muted:#6b6a65;--line:#d9d6cc;--bg:#f7f6f2;--acc:#1d5fa8}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 34px 60px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:-.01em} h2{font-size:19px;margin:34px 0 10px;padding-top:10px;border-top:2px solid var(--ink)}
+h3{font-size:15.5px;margin:22px 0 8px} p,li{color:#2b2a27} a{color:var(--acc)}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:12.8px} th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#efede7;font-weight:600} tr:nth-child(even) td{background:#fbfaf7}
+code{font:12.5px ui-monospace,Consolas,monospace;background:#f1efe9;padding:1px 4px;border-radius:4px}
+pre{background:#f4f3ee;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:11.5px;line-height:1.35}
+pre code{background:none;padding:0}
+.fig{margin:10px 0 16px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff} .fig svg{width:100%;height:auto} figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+@media print{body{background:#fff;font-size:11.5px} .wrap{box-shadow:none;padding:0;max-width:none} h2{break-before:page} h2:first-of-type{break-before:auto}
+ table,pre,.fig,tr{break-inside:avoid} a{color:inherit;text-decoration:none} @page{size:A4;margin:14mm 12mm}}
+</style></head><body><div class="wrap"><h1 id="tong-hop-e-tai-3-feelingvnmeseinvest-tu-au-en-09122026">TỔNG HỢP ĐỀ TÀI 3 — FeelingVnmeseInvest (từ đầu đến 09/12/2026)</h1>
+<p><strong>LLM có dùng được thông tin giọng nói để nhận diện cảm xúc tiếng Việt không? — Mô tả giọng, thanh điệu và LLM trên ViSEC</strong></p>
+<ul>
+<li><strong>Người làm:</strong> Đào Minh Trí. <strong>Hướng dẫn:</strong> cô Quý. <strong>Cộng tác:</strong> Thực (đề tài 2, mốc IEMOCAP).</li>
+<li><strong>Repo:</strong> <code>github.com/minhtridaoo/FeelingVnmeseInvest</code> (thư mục <code>lab cô quý/đề tài 3/</code>). Commit mới nhất lúc viết: <code>c0d189a</code> (08/12 20:50).</li>
+<li><strong>Đọc cho người mới:</strong> mục 1 (tóm tắt) → mục 5 (ký hiệu) → mục 6 (kết quả). Đường dẫn tính từ gốc repo, trừ khi ghi khác. Số thập phân dùng dấu phẩy. "[a; b]" là khoảng tin cậy 95%.</li>
+</ul>
+<hr />
+<h2 id="1-tom-tat-trong-1-phut">1. Tóm tắt trong 1 phút</h2>
+<ul>
+<li><strong>Bài toán:</strong> đoán cảm xúc (vui, buồn, trung tính, giận) của một câu nói tiếng Việt bằng LLM. LLM nhận <strong>lời</strong> (từ ASR) và <strong>một dòng mô tả giọng bằng chữ</strong> (ví dụ "cao độ cao, âm lượng rất cao, nói nhanh"). Cách này lấy từ SpeechCueLLM / VowelPrompt cho tiếng Anh (đề tài 2 của Thực).</li>
+<li><strong>Vì sao tiếng Việt đáng làm:</strong> tiếng Việt có <strong>thanh điệu</strong>. Cao độ (F0) vừa mang nghĩa từ vừa mang cảm xúc, nên mô tả giọng kiểu tiếng Anh có thể không còn đúng.</li>
+<li><strong>Đã tìm ra</strong> (2 seed, CI bootstrap theo nhóm):<ol>
+<li>Giọng giúp: 35,84 → 41,87 macro-F1 (+6,03), khoảng <strong>gấp 3</strong> mức giúp ở tiếng Anh. Nhưng bỏ speaker 0 chỉ còn +2,34.</li>
+<li>Làm phẳng F0 <strong>phá luôn lời</strong> tiếng Việt (G2).</li>
+<li>Prompt tiếng Việt (44,48) và nhãn có dấu cách (46,01) là hai cải tiến vững.</li>
+<li>Mọi cách "sửa phía giọng" (trừ thanh, mô tả mịn, vector giọng) đều không giúp.</li>
+<li>Thông tin giọng có trong biểu diễn của LLM; nút thắt ở <strong>đầu ra / cách giải mã</strong>.</li>
+</ol>
+</li>
+<li><strong>Hướng bài:</strong> benchmark + phân tích, nộp Interspeech 2027 (hạn 09/02/2027). Kế hoạch: <code>ROADMAP.md</code>.</li>
+</ul>
+<h2 id="2-dong-thoi-gian-lam-gi-ngay-nao-commit-nao-vi-sao">2. Dòng thời gian: làm gì, ngày nào, commit nào, vì sao</h2>
+<p><strong>Trước đề tài 3</strong> (nguồn: <code>lab cô quý/WORKLOG.md</code>, <code>đề tài 2/</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Sự kiện</th>
+<th>Vì sao / kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25–30/10/2026</td>
+<td>Rà 14 paper; nhận VowelPrompt + mốc của Thực; chạy E0–E8 trên IEMOCAP</td>
+<td>E8 "chữ đánh lừa": kết quả âm (<code>đề tài 2/VAD_IEMOCAP/outputs/e8_log.txt</code>)</td>
+</tr>
+<tr>
+<td>05–06/11</td>
+<td>E14: mô tả 5 mức có mất thông tin không (commit <code>79d6fa7</code>, <code>70c8dca</code> ở repo đề tài 2); gặp cô</td>
+<td>Tiền thân của chẩn đoán "chữ là nút thắt"</td>
+</tr>
+<tr>
+<td>13–14/11</td>
+<td>Thực đưa đề cương (<code>đề tài 2/decuongnghiencu/decuong.tex</code>), có RQ4/E4 thăm dò ngôn ngữ thanh điệu trên ViSEC</td>
+<td>Đề tài 3 tách ra từ RQ4</td>
+</tr>
+<tr>
+<td>trước 03/12</td>
+<td>Cô góp ý "invest trên tiếng Việt" (không có biên bản; <code>lab cô quý/notes/huong_tieng_viet.md</code>)</td>
+<td>Đưa tiếng Việt thành trục chính</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đề tài 3</strong> (nguồn: <code>WORKLOG.md</code>, <code>git log</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Bước</th>
+<th>Quyết định và lý do</th>
+<th>Commit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>03–04/12</td>
+<td><strong>S0–S2</strong>: V0 kiểm ViSEC (7 vấn đề, speaker 0 chiếm 44%); V1a ASR PhoWhisper; G1 (không đạt); <strong>G2 làm phẳng F0 phá lời</strong> (ủng hộ mạnh)</td>
+<td>Chọn ViSEC; chia 5 fold theo người nói; G2 cho thấy không thể "tắt giọng" bằng làm phẳng F0 ở tiếng Việt</td>
+<td><code>ddb8498</code></td>
+</tr>
+<tr>
+<td>04/12</td>
+<td><strong>L1</strong> mổ 11 layer (adapter IEMOCAP của Thực, zero-shot)</td>
+<td>Theo lời Thực: "lưu layer đầu, giữa, cuối, mổ ra phân tích". Kết quả: giọng có trong biểu diễn, probe hơn đầu ra +6,16</td>
+<td><code>ddb8498</code></td>
+</tr>
+<tr>
+<td>04–05/12</td>
+<td><strong>P0</strong> kiểm rẻ trên hidden; <strong>I1</strong> đặt mô tả trước lời; <strong>I3</strong> trừ thanh</td>
+<td>P0d hỏng vì fold 0 = speaker 0 → sửa. I1 không đạt; I3 chỉ giúp ngoài LLM. → zero-shot khép lại</td>
+<td><code>3f412ed</code>, <code>54eacb6</code>, <code>dc5b82c</code></td>
+</tr>
+<tr>
+<td>05/12</td>
+<td>Định hướng lại paper</td>
+<td>Đọc Drive của Thực: cần <strong>bảng train trên ViSEC</strong> đặt cạnh IEMOCAP; mục tiêu Scopus, Interspeech 2027</td>
+<td><code>dc5b82c</code></td>
+</tr>
+<tr>
+<td>06/12</td>
+<td><strong>P2</strong> seed 42: T, TP, TPI3</td>
+<td>Giọng giúp. Phát hiện nhãn <code>sad</code> bị tách <code>&gt;s</code> → <strong>đổi số chính sang greedy dựng lại từ điểm</strong></td>
+<td><code>3fe5452</code></td>
+</tr>
+<tr>
+<td>06–07/12</td>
+<td><strong>Đợt 2</strong>: seed 7, TPvi, TPI2, căn chỉnh CTC (ALIGN), TPinit ("LoRA ít" từ adapter Thực)</td>
+<td>ALIGN không đạt (R² 0,041 / 0,025 &lt; 0,10) → <strong>dừng nhánh mức âm tiết</strong> (<code>docs/HAN_CHE_BAI.md</code>)</td>
+<td><code>80eaa66</code>, <code>4b55c13</code></td>
+</tr>
+<tr>
+<td>07/12</td>
+<td><strong>Lượt 2 chốt</strong> (2 seed): TPvi tốt hơn; TPI2, TPinit không khác. <strong>Đợt 3</strong> (PREREG_P3)</td>
+<td>Seed 42 thổi phồng cả 3 hàng → chỉ kết luận trên 2 seed. Hoãn TPviinit</td>
+<td><code>fd0b1c5</code>, <code>955c329</code></td>
+</tr>
+<tr>
+<td>07/12 18:15</td>
+<td>Báo cáo tiến độ cho cô + đính chính so với IEMOCAP</td>
+<td>"+7,2 so với +1,5" là so hai cách tính khác nhau → sửa thành khoảng gấp 3</td>
+<td><code>0671bf0</code></td>
+</tr>
+<tr>
+<td>08/12</td>
+<td><strong>Lượt 3</strong> đọc xong: TV, TPV, TPsp, L3</td>
+<td>TPV không có lợi → <strong>không</strong> làm TPVvi; bài = benchmark + phân tích</td>
+<td><code>5a55af2</code></td>
+</tr>
+<tr>
+<td>08/12 tối</td>
+<td><strong>TPqwen</strong>; dọn workspace; đẩy 18 run lên HF (private)</td>
+<td>Qwen không khác; phát hiện phạt lặp mặc định của Qwen</td>
+<td><code>c0d189a</code></td>
+</tr>
+<tr>
+<td>09/12</td>
+<td>Phép so thêm; đánh giá tổng thể; ROADMAP/PIPELINE mới; tài liệu này; slide 10/12</td>
+<td>Thiếu mốc mạnh ngoài LLM → B1–B4</td>
+<td>(chưa commit)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-du-lieu">3. Dữ liệu</h2>
+<h3 id="31-visec-du-lieu-chinh">3.1 ViSEC (dữ liệu chính)</h3>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Giá trị</th>
+<th>Nguồn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nguồn</td>
+<td>Bản sao HF <code>Vinh727/HusTep_ViSEC</code> (parquet, kiểm sha256 trong notebook). Bản gốc của nhóm HUST (bài pitch-fusion, ICASSP 2024; xem mục 7)</td>
+<td><code>notebooks/make_notebook_train.py</code>; <code>lab cô quý/notes/huong_tieng_viet.md</code></td>
+</tr>
+<tr>
+<td>Gốc</td>
+<td>5.280 câu, 147 người nói, 16 kHz, trung bình 2,17 s, tổng 3,18 giờ; neutral 1.507 · angry 1.466 · happy 1.228 · sad 1.079</td>
+<td><code>results/visec_v0_v2/v0_report.txt</code></td>
+</tr>
+<tr>
+<td>Sau làm sạch (V1)</td>
+<td><strong>4.999 câu</strong>, 145 nhóm (gộp người nói + audio trùng), 147 người nói; neutral 1.505 · angry 1.465 · sad 1.056 · happy 973</td>
+<td><code>results/visec_v0_v2/v1_folds.csv</code></td>
+</tr>
+<tr>
+<td>Nhãn <code>visec4</code></td>
+<td>4 lớp: happy, sad, neutral, angry (<code>--labels visec4</code> trong builder)</td>
+<td><code>src/layers/l1_build_inputs.py</code></td>
+</tr>
+<tr>
+<td>Chia 5 fold V1</td>
+<td>StratifiedGroupKFold theo nhóm. Kích thước 2.217 / 693 / 694 / 700 / 695. <strong>Fold 0 = toàn bộ speaker 0</strong>. Test fold k, val fold k+1, train 3 fold còn lại. Kiểm 09/12: không người nói / nhóm nào nằm ở hơn 1 fold</td>
+<td><code>v1_folds.csv</code>; <code>docs/layers/PREREG_P2.md</code></td>
+</tr>
+<tr>
+<td>Cột của <code>v1_folds.csv</code></td>
+<td><code>uid, speaker_id, group, emotion, accent, fold</code></td>
+<td>như trên</td>
+</tr>
+<tr>
+<td>7 vấn đề V0</td>
+<td>index không duy nhất; speaker 0 chiếm 42–44%; 555 dòng audio trùng (277 nhóm); miền Trung chỉ 326 câu; 35/147 người nói chỉ 1 cảm xúc; 237 câu bị clip; độ lệch F0 Bắc &gt; Nam</td>
+<td><code>docs/vietnamese/01_VISEC_7_DIEM_VA_TRIEN_KHAI.md</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-asr-visec_asr_outputs">3.2 ASR (<code>visec_asr_outputs</code>)</h3>
+<ul>
+<li>PhoWhisper-medium trên Kaggle (lần 4 mới thành công), 5.280/5.280 câu × 2 bản (audio gốc, audio đã làm phẳng F0).</li>
+<li>File: <code>results/visec_v0_v2/asr_orig.jsonl</code>, <code>asr_flat.jsonl</code>; zip gốc <code>results/results full/visec_asr_outputs.zip</code>.</li>
+<li>Không có lời chuẩn; trung vị 8 âm tiết/câu; 4.917/4.999 lời khác nhau.</li>
+</ul>
+<h3 id="33-ac-trung-giong">3.3 Đặc trưng giọng</h3>
+<ul>
+<li><strong>5 đặc trưng câu</strong> (theo notebook v3 của Thực): F0 trung bình, F0 độ lệch, cường độ trung bình, cường độ độ lệch, tốc độ nói (âm tiết / khoảng hữu thanh). Trích bằng parselmouth (Praat).</li>
+<li><strong>I2 (9 đặc trưng):</strong> thêm khoảng F0 (p90 − p10), độ dốc F0 cuối câu, tỉ lệ hữu thanh, HNR.</li>
+<li><strong>I3 (trừ thanh):</strong> pitch phần dư sau khi trừ khuôn thanh (<code>--pitch tone_residual</code>).</li>
+<li>Chuẩn hoá z theo người nói (≥ 10 câu; còn lại z toàn cục), rồi chia <strong>5 mức</strong> theo phân vị toàn bộ dữ liệu (không dùng nhãn) để viết thành chữ.</li>
+<li>File: <code>prosody.csv</code> trong mỗi run; mốc logistic ngoài LLM ghi ở <code>build_report.txt</code> (5 đặc trưng z: 37,6; 9 đặc trưng z: 38,7 macro-F1).</li>
+</ul>
+<h3 id="34-iemocap-moc-tieng-anh-cua-thuc">3.4 IEMOCAP (mốc tiếng Anh, của Thực)</h3>
+<ul>
+<li>5 lớp, leave-one-session-out, có ngữ cảnh 12 lượt hội thoại; LLaMA-3-8B + LoRA r16, 1 epoch, lr 2e-4.</li>
+<li><strong>Hai bộ số, phải nói rõ dùng bộ nào:</strong> (a) Drive <code>NCKH]</code> 28/11, WF1 trung bình theo fold: Text 75,87, SpeechCue 77,38 (+1,51); (b) đề tài 2 <code>outputs/per_fold_recomputed.csv</code>, WF1 gộp: 76,11 → 78,63 (+2,52).</li>
+<li>ViSEC cùng cách tính: +4,90 (trung bình theo fold), +7,21 (gộp) → khoảng gấp 3. Nguồn: <code>docs/history/BAO_CAO_TIEN_DO_2026-12-07.md</code> mục 4.2.</li>
+</ul>
+<h2 id="4-pipeline-tung-buoc-input-xu-ly-output">4. Pipeline từng bước: input → xử lý → output</h2>
+<figure class="fig"><svg viewBox="0 0 1200 440" role="img" aria-label="Sơ đồ pipeline: audio qua ASR thành lời và qua Praat thành đặc trưng giọng; đặc trưng thành mô tả chữ hoặc vector; prompt builder; LLM; nhãn; chấm điểm">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6a65"/></marker></defs>
+<g font-family="Segoe UI, system-ui, sans-serif">
+<rect x="10" y="185" width="120" height="70" rx="10" fill="#1d1d1b"/><text x="70" y="214" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Audio ViSEC</text><text x="70" y="234" text-anchor="middle" fill="#d9d6cc" font-size="11">4.999 câu · 16 kHz</text>
+<rect x="165" y="40" width="170" height="60" rx="9" fill="#fff" stroke="#d9d6cc" stroke-width="1.5"/><text x="250" y="66" text-anchor="middle" font-size="13" font-weight="700">ASR PhoWhisper</text><text x="250" y="85" text-anchor="middle" font-size="11" fill="#6b6a65">medium → lời tiếng Việt</text>
+<rect x="165" y="120" width="170" height="50" rx="9" fill="#f6e3e3" stroke="#a33a3a" stroke-dasharray="5 4"/><text x="250" y="141" text-anchor="middle" font-size="12" font-weight="700" fill="#a33a3a">Căn chỉnh âm tiết CTC</text><text x="250" y="158" text-anchor="middle" font-size="10.5" fill="#a33a3a">ALIGN không đạt → dừng</text>
+<rect x="165" y="285" width="170" height="80" rx="9" fill="#fff" stroke="#d9d6cc" stroke-width="1.5"/><text x="250" y="309" text-anchor="middle" font-size="13" font-weight="700">Praat: đặc trưng giọng</text><text x="250" y="327" text-anchor="middle" font-size="10.5" fill="#6b6a65">F0, cường độ, tốc độ (5)</text><text x="250" y="342" text-anchor="middle" font-size="10.5" fill="#6b6a65">+ khoảng F0, F0 cuối, HNR,</text><text x="250" y="356" text-anchor="middle" font-size="10.5" fill="#6b6a65">tỉ lệ hữu thanh (= 9)</text>
+<rect x="370" y="285" width="150" height="80" rx="9" fill="#fff" stroke="#d9d6cc" stroke-width="1.5"/><text x="445" y="315" text-anchor="middle" font-size="12.5" font-weight="700">z theo người nói</text><text x="445" y="334" text-anchor="middle" font-size="11" fill="#6b6a65">→ 5 mức (phân vị)</text>
+<rect x="555" y="250" width="200" height="62" rx="9" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.5"/><text x="655" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2f7d4f">Mô tả giọng bằng chữ</text><text x="655" y="293" text-anchor="middle" font-size="10.5">5 đặc trưng (TP) · 9 (TPI2) · EN/VI</text>
+<rect x="555" y="330" width="200" height="62" rx="9" fill="#e5eef9" stroke="#1d5fa8" stroke-width="1.5"/><text x="655" y="354" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d5fa8">Vector giọng (đợt 3)</text><text x="655" y="373" text-anchor="middle" font-size="10.5">9 z → MLP → 4 token nhúng (TV, TPV)</text>
+<rect x="790" y="150" width="150" height="120" rx="10" fill="#fff" stroke="#1d1d1b" stroke-width="1.5"/><text x="865" y="176" text-anchor="middle" font-size="13" font-weight="700">Prompt builder</text><text x="865" y="196" text-anchor="middle" font-size="10.5" fill="#6b6a65">T · TP · TPs · P</text><text x="865" y="212" text-anchor="middle" font-size="10.5" fill="#6b6a65">TPI3 · TPvi · TPI2</text><text x="865" y="228" text-anchor="middle" font-size="10.5" fill="#6b6a65">TV · TPV · TPsp</text><text x="865" y="250" text-anchor="middle" font-size="10" fill="#6b6a65">4 nhãn trong &lt;answer&gt;</text>
+<rect x="975" y="150" width="150" height="120" rx="10" fill="#1d1d1b"/><text x="1050" y="186" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="700">LLaMA-3-8B</text><text x="1050" y="205" text-anchor="middle" fill="#d9d6cc" font-size="11">+ LoRA r16 (QLoRA)</text><text x="1050" y="228" text-anchor="middle" fill="#d9d6cc" font-size="11">hoặc Qwen2.5-7B</text>
+<rect x="975" y="300" width="150" height="56" rx="9" fill="#fdeee4" stroke="#c2410c" stroke-width="1.5"/><text x="1050" y="323" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">Nhãn cảm xúc</text><text x="1050" y="341" text-anchor="middle" font-size="10.5">happy/sad/neutral/angry</text>
+<rect x="955" y="380" width="235" height="52" rx="9" fill="#fff" stroke="#d9d6cc" stroke-width="1.5"/><text x="1072" y="401" text-anchor="middle" font-size="11.5" font-weight="700">Chấm điểm</text><text x="1072" y="419" text-anchor="middle" font-size="10">greedy · macro-F1/WF1 · CI theo nhóm</text>
+<rect x="975" y="40" width="150" height="56" rx="9" fill="#f2eaf7" stroke="#7a3fa0" stroke-dasharray="5 4"/><text x="1050" y="63" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7a3fa0">Mổ layer (L1, L3)</text><text x="1050" y="81" text-anchor="middle" font-size="10.5" fill="#7a3fa0">probe layer 0 → 32</text>
+</g>
+<g fill="none" stroke="#6b6a65" stroke-width="2">
+<path d="M130,205 C150,205 145,70 163,70" marker-end="url(#ar)"/><path d="M130,235 C150,235 145,325 163,325" marker-end="url(#ar)"/>
+<path d="M250,100 L250,118" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+<path d="M335,325 L368,325" marker-end="url(#ar)"/><path d="M520,315 C538,315 535,281 553,281" marker-end="url(#ar)"/><path d="M520,335 C538,335 535,361 553,361" marker-end="url(#ar)"/>
+<path d="M335,70 C600,70 700,170 788,180" marker-end="url(#ar)"/><path d="M755,281 C772,281 770,230 788,228" marker-end="url(#ar)"/><path d="M755,361 C778,361 772,250 788,250" marker-end="url(#ar)"/>
+<path d="M940,210 L973,210" marker-end="url(#ar)"/><path d="M1050,270 L1050,298" marker-end="url(#ar)"/><path d="M1050,356 L1050,378" marker-end="url(#ar)"/>
+<path d="M1050,150 L1050,98" stroke="#7a3fa0" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+</g></svg><figcaption>Hình 1. Pipeline: đầu vào → từng khối → đầu ra. Khung đỏ nét đứt: nhánh đã dừng. Khung tím: phân tích bên trong LLM.</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Bước</th>
+<th>Input</th>
+<th>Xử lý (script / notebook)</th>
+<th>Output (định dạng)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S0 Kiểm dữ liệu</td>
+<td>parquet HF</td>
+<td><code>src/visec/v0_audit_visec.py</code></td>
+<td><code>v0_report.txt</code>, <code>v0_meta.csv</code></td>
+</tr>
+<tr>
+<td>S1 ASR</td>
+<td>audio</td>
+<td><code>src/visec/v1a_asr_phowhisper.py</code>; <code>notebooks/v1a_visec_phowhisper_kaggle.ipynb</code></td>
+<td><code>asr_*.jsonl</code> (uid, text)</td>
+</tr>
+<tr>
+<td>S2 Thanh điệu × F0</td>
+<td>asr, F0</td>
+<td><code>v1b_tone_f0_analysis.py</code> (G1 + chia fold), <code>v2_flatten_asr_score.py</code> (G2), <code>v1c_syllable_tone_slope.py</code> + <code>v1d_ctc_align.py</code> (ALIGN)</td>
+<td><code>v1_folds.csv</code>, <code>v2_report.txt</code>, <code>v2_pairs.csv</code></td>
+</tr>
+<tr>
+<td>S3–S4 Đặc trưng + prompt</td>
+<td>audio, asr, folds</td>
+<td><code>src/layers/l1_build_inputs.py</code> (<code>--labels visec4</code>, <code>--lang</code>, <code>--desc</code>, <code>--pitch</code>, <code>--format</code>)</td>
+<td><code>prosody.csv</code>, prompt 4 điều kiện, <code>build_report.txt</code></td>
+</tr>
+<tr>
+<td>S5 Mổ layer zero-shot</td>
+<td>prompt + adapter IEMOCAP fold_5</td>
+<td><code>l1_dump_hidden.py</code> → <code>l1_probe.py</code>; <code>p0_checks.py</code></td>
+<td><code>results/L1/</code>, <code>results/P0/</code>, <code>results/I3/</code> (bảng probe, CI)</td>
+</tr>
+<tr>
+<td>S6 Train QLoRA</td>
+<td>prompt, prosody</td>
+<td><code>src/train/sft_lora.py</code>; notebook <code>train_&lt;RUN&gt;[_s7]_visec_kaggle.ipynb</code> (sinh bởi <code>make_notebook_train.py</code>)</td>
+<td>mỗi fold: <code>preds_{val,test}_{T,TP,TPs}.csv</code> (cột <code>uid, speaker_id, group, gold, pred, pred_greedy, s_happy, s_sad, s_neutral, s_angry</code>), <code>scores_*.npy</code>, <code>metrics.json</code> (<code>info</code> gồm hparams, score_map, gen_check; <code>results</code>), <code>gen_check.csv</code>, <code>train_log.csv</code>, <code>DONE.json</code></td>
+</tr>
+<tr>
+<td>S7 Gộp + CI</td>
+<td>thư mục runs (nối seed bằng <code>+</code>)</td>
+<td><code>src/train/aggregate.py --pred_col pred_greedy --contrast "A:cond - B:cond"</code></td>
+<td><code>main_table.csv</code> (macro-F1/WF1/acc gộp và trung bình fold, bản bỏ speaker 0), <code>contrasts.csv</code> (hiệu, CI 95%), <code>report.txt</code></td>
+</tr>
+<tr>
+<td>S8 L3</td>
+<td>output train s42</td>
+<td><code>src/layers/l3_trained_layers.py</code>; notebook <code>l3_&lt;RUN&gt;</code></td>
+<td><code>l3_probe_table.csv</code>, <code>l3_contrasts.csv</code>, <code>fig_l3.png</code></td>
+</tr>
+<tr>
+<td>Đẩy adapter</td>
+<td>output train</td>
+<td><code>src/hf/push_hf.py</code>, <code>notebooks/push_hf_kaggle.ipynb</code></td>
+<td>HF <code>janek230806/visec-speechcue-lora</code> (private, 18 run)</td>
+</tr>
+</tbody>
+</table>
+<p>Công thức train (giữ đúng công thức Thực): LLaMA-3-8B-Instruct (<code>unsloth/llama-3-8b-Instruct</code>), QLoRA 4-bit nf4, LoRA r16 α32 dropout 0,05, lr 2e-4, 1 epoch, batch 4 × tích luỹ 4, warmup 3%; T4 x2 trên Kaggle (<code>metrics.json</code> → <code>info.hparams</code>).</p>
+<p><strong>Số chính:</strong> macro-F1 theo <strong>greedy dựng lại từ điểm</strong> (giống sinh chữ greedy thật, kiểm bằng <code>gen_check</code>), gộp out-of-fold 4.999 câu, trung bình 2 seed (42, 7); CI 95% bootstrap theo nhóm (2.000 lần), luôn kèm bản bỏ speaker 0. Quy tắc quyết định khoá trước (<code>docs/layers/PREREG_*.md</code>).</p>
+<h2 id="5-ky-hieu-cac-cau-hinh">5. Ký hiệu các cấu hình</h2>
+<p><strong>Điều kiện test</strong> (mỗi mô hình đều được chấm trên cả 3):</p>
+<ul>
+<li><strong>T</strong>: lời + "No speech description…" (không có giọng).</li>
+<li><strong>TP</strong>: lời + mô tả giọng thật của câu.</li>
+<li><strong>TPs</strong>: lời + mô tả giọng của câu khác (đối chứng: nếu mô hình dùng nội dung mô tả thì TPs phải tụt).</li>
+</ul>
+<p><strong>Cấu hình train</strong> (tên run):</p>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Khác TP ở đâu</th>
+<th>Đợt</th>
+<th>PREREG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>T</strong></td>
+<td>Train và test chỉ có lời (không mô tả)</td>
+<td>P2</td>
+<td>P2</td>
+</tr>
+<tr>
+<td><strong>TP</strong></td>
+<td>Lời + mô tả giọng 5 mức tiếng Anh (SpeechCue) — mốc so của mọi hàng sau</td>
+<td>P2</td>
+<td>P2</td>
+</tr>
+<tr>
+<td><strong>TPI3</strong></td>
+<td>Pitch trong mô tả đã trừ khuôn thanh (mức câu)</td>
+<td>P2</td>
+<td>P2</td>
+</tr>
+<tr>
+<td><strong>TPI2</strong></td>
+<td>Mô tả mịn: 9 đặc trưng thay vì 5</td>
+<td>đợt 2</td>
+<td>P2B</td>
+</tr>
+<tr>
+<td><strong>TPvi</strong></td>
+<td>Prompt + mô tả bằng tiếng Việt</td>
+<td>đợt 2</td>
+<td>P2B</td>
+</tr>
+<tr>
+<td><strong>TPinit</strong></td>
+<td>Khởi tạo LoRA từ adapter IEMOCAP của Thực ("LoRA ít")</td>
+<td>đợt 2</td>
+<td>P2C</td>
+</tr>
+<tr>
+<td><strong>TV</strong></td>
+<td>Thay dòng mô tả chữ bằng 4 token vector giọng (9 đặc trưng z → MLP 9→256→4×4096)</td>
+<td>lượt 3</td>
+<td>P3-b</td>
+</tr>
+<tr>
+<td><strong>TPV</strong></td>
+<td>Giữ mô tả chữ, thêm 4 token vector giọng</td>
+<td>lượt 3</td>
+<td>P3-c (chính)</td>
+</tr>
+<tr>
+<td><strong>TPsp</strong></td>
+<td>Đích <code>&lt;answer&gt; {nhãn}&lt;/answer&gt;</code> có dấu cách, để mọi nhãn cùng nhánh token (sửa lệch <code>sad</code>)</td>
+<td>lượt 3</td>
+<td>P3-e</td>
+</tr>
+<tr>
+<td><strong>TPqwen</strong></td>
+<td>Mô hình nền Qwen2.5-7B-Instruct thay LLaMA-3</td>
+<td>lượt 3</td>
+<td>P3-f (chỉ mô tả)</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>Không phải cấu hình train: mổ layer của adapter đã train (TP, TPvi) so với adapter IEMOCAP chưa train</td>
+<td>lượt 3</td>
+<td>P3-d</td>
+</tr>
+<tr>
+<td>TPI3ctc, TPviinit, TPVvi</td>
+<td>Đã dừng / hoãn / bỏ (ALIGN không đạt; TPinit không giúp; TPV không giúp)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Đuôi <code>_s42</code>, <code>_s7</code> là seed. "TP+s7" trong <code>aggregate.py</code> nghĩa là gộp hai seed.</p>
+<h2 id="6-ket-qua-2-seed-greedy-macro-f1-test-tp-gop-4999-cau">6. Kết quả (2 seed, greedy macro-F1 test TP, gộp 4.999 câu)</h2>
+<table>
+<thead>
+<tr>
+<th>Cấu hình</th>
+<th>macro-F1</th>
+<th>So với TP [CI 95%]</th>
+<th>Bỏ speaker 0</th>
+<th>Kết luận</th>
+<th>Nguồn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T</td>
+<td>35,84 (test T)</td>
+<td>TP − T <strong>+6,03 [+0,79; +8,23]</strong></td>
+<td>+2,34</td>
+<td>giọng giúp, vững</td>
+<td><code>results/P2/agg_final_2seed_greedy/</code></td>
+</tr>
+<tr>
+<td><strong>TP</strong></td>
+<td><strong>41,87</strong></td>
+<td>—</td>
+<td>—</td>
+<td>mốc</td>
+<td>như trên</td>
+</tr>
+<tr>
+<td>TPI3</td>
+<td>42,24</td>
+<td>+0,37 [−0,55; +1,79]</td>
+<td></td>
+<td>không khác</td>
+<td>như trên</td>
+</tr>
+<tr>
+<td>TPI2</td>
+<td>42,13</td>
+<td>+0,26 [−0,82; +0,78]</td>
+<td></td>
+<td>không khác</td>
+<td><code>results/P2/agg_round2_final_2seed_greedy/</code></td>
+</tr>
+<tr>
+<td>TPinit</td>
+<td>42,69</td>
+<td>+0,82 [−0,25; +1,42]</td>
+<td></td>
+<td>không khác</td>
+<td>như trên</td>
+</tr>
+<tr>
+<td><strong>TPvi</strong></td>
+<td><strong>44,48</strong></td>
+<td><strong>+2,61 [+0,40; +3,76]</strong></td>
+<td>+1,37</td>
+<td>tốt hơn, vững</td>
+<td>như trên</td>
+</tr>
+<tr>
+<td>TV</td>
+<td>35,62</td>
+<td>−6,24 [−8,26; −1,75]</td>
+<td>−4,17</td>
+<td>kém hơn</td>
+<td><code>results/P2/agg_round3_final_2seed_greedy/</code></td>
+</tr>
+<tr>
+<td>TPV</td>
+<td>39,08</td>
+<td>−2,79 [−4,32; −1,42]</td>
+<td>−2,95</td>
+<td>không có lợi (kém hơn)</td>
+<td>như trên</td>
+</tr>
+<tr>
+<td><strong>TPsp</strong></td>
+<td><strong>46,01</strong></td>
+<td><strong>+4,15 [+1,57; +5,47]</strong></td>
+<td>+2,64</td>
+<td>sửa được lệch <code>sad</code> (F1 sad 23,8 → 40,2)</td>
+<td>như trên</td>
+</tr>
+<tr>
+<td>TPqwen</td>
+<td>43,82</td>
+<td>+1,95 [−0,84; +3,42]</td>
+<td>+0,52</td>
+<td>không khác (chỉ mô tả)</td>
+<td><code>results/P2/agg_round3_qwen_pred_greedy/</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Phân tích:</strong></p>
+<ul>
+<li>L1: probe ở layer cuối hơn đầu ra LLM +6,16; đặc trưng giọng giải mã được R² 0,79 ở L12 (<code>docs/layers/KET_QUA_L1_2026-12-04.md</code>).</li>
+<li>L3: sau train, (TP − TPs) ở L32 không đổi: TP +0,34 [−2,34; +2,00], TPvi +0,10 [−2,51; +1,22] (<code>results/L3/</code>).</li>
+<li>G2: làm phẳng F0 gây 14,8% lỗi chỉ đổi thanh (đối chứng 0,13%), 62,8% bị đổi về thanh ngang (<code>docs/vietnamese/02_KET_QUA_V1_V2_2026-12-04.md</code>).</li>
+<li>Mốc ngoài LLM: logistic trên 9 đặc trưng giọng đạt 38,7, <strong>hơn</strong> LLM chỉ lời (35,84) (<code>results/P2/runs_r3/TPV_s7/build_report.txt</code>).</li>
+<li>Chi tiết lượt 3: <code>docs/layers/KET_QUA_P3_2026-12-08.md</code>. Đánh giá: <code>docs/DANH_GIA_TONG_THE_2026-12-09.md</code>.</li>
+</ul>
+<h2 id="7-tai-lieu-tham-khao-paper-va-cong-cu">7. Tài liệu tham khảo (paper và công cụ)</h2>
+<p>Lấy từ <code>.bib</code> và tài liệu của dự án (kiểm 09/12). <strong>Đề tài 3 chưa có file <code>.bib</code> riêng</strong>; mọi mục "có trong .bib" là từ <code>lab cô quý/đề tài 2/decuongnghiencu/refs.bib</code> (26 mục, đầu file ghi đã đối chiếu arXiv ngày 13/11/2026). <code>latex/</code> và <code>paper/</code> trong repo là đề tài khác (AWM-JEPA), trừ file <code>paper/do audio llm listen or read.pdf</code> (= VoxParadox).</p>
+<h3 id="71-co-trong-bib-a-co-ten-tac-gia-ma-inh-danh">7.1 Có trong <code>.bib</code> (đã có tên, tác giả, mã định danh)</h3>
+<table>
+<thead>
+<tr>
+<th>Khoá</th>
+<th>Tên bài</th>
+<th>Tác giả / năm</th>
+<th>Mã</th>
+<th>Dùng để làm gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>speechcuellm</td>
+<td>Beyond Silent Letters: Amplifying LLMs in Emotion Recognition with Vocal Nuances</td>
+<td>Wu và cs., 2024</td>
+<td>arXiv 2407.21315</td>
+<td><strong>Phương pháp gốc</strong> của TP (mô tả giọng bằng chữ); mốc IEMOCAP</td>
+</tr>
+<tr>
+<td>vowelprompt</td>
+<td>VowelPrompt: Hearing Speech Emotions from Text via Vowel-level Prosodic Augmentation</td>
+<td>Wang và cs., 2026</td>
+<td>arXiv 2602.06270</td>
+<td>Mốc IEMOCAP; giọng mức nguyên âm</td>
+</tr>
+<tr>
+<td>instructerc</td>
+<td>InstructERC: Reforming Emotion Recognition in Conversation with Multi-task Retrieval-Augmented Large Language Models</td>
+<td>Lei và cs., 2023</td>
+<td>arXiv 2309.11911</td>
+<td>Mốc IEMOCAP (công thức prompt / LoRA)</td>
+</tr>
+<tr>
+<td>lora</td>
+<td>LoRA: Low-Rank Adaptation of Large Language Models</td>
+<td>Hu và cs., 2021</td>
+<td>arXiv 2106.09685</td>
+<td>LoRA / PEFT</td>
+</tr>
+<tr>
+<td>emotion2vec</td>
+<td>emotion2vec: Self-Supervised Pre-Training for Speech Emotion Representation</td>
+<td>Ma và cs., 2023</td>
+<td>arXiv 2312.15185</td>
+<td>Mốc âm thanh SSL dự kiến (B2)</td>
+</tr>
+<tr>
+<td>qwen2audio</td>
+<td>Qwen2-Audio Technical Report</td>
+<td>Chu và cs., 2024</td>
+<td>arXiv 2407.10759</td>
+<td>Liên quan: audio LLM</td>
+</tr>
+<tr>
+<td>voxparadox</td>
+<td>Do Audio LLMs Listen or Read? Analyzing and Mitigating Paralinguistic Failures with VoxParadox</td>
+<td>Pang, Chaubey, Soleymani, 2026</td>
+<td>arXiv 2605.27772</td>
+<td>Liên quan: LLM "đọc" hơn "nghe"</td>
+</tr>
+<tr>
+<td>heardnotheeded</td>
+<td>Heard but Not Heeded: Paralinguistic Information Encoding and Loss in Audio-Language Models</td>
+<td>Koduru và cs., 2026</td>
+<td>arXiv 2609.00727</td>
+<td>Liên quan trực tiếp tới C3 (mổ layer: có trong biểu diễn, mất ở đầu ra)</td>
+</tr>
+<tr>
+<td>representedignored</td>
+<td>Represented but Ignored: A Causal Account of Prosodic Underuse in Audio-Language Models</td>
+<td>Peng, Nuchged, 2026</td>
+<td>arXiv 2608.19211</td>
+<td>Liên quan tới C3</td>
+</tr>
+<tr>
+<td>mismatched</td>
+<td>Modality Collapse as Mismatched Decoding: Information-Theoretic Limits of Multimodal LLMs</td>
+<td>Billa, 2026</td>
+<td>arXiv 2602.23136</td>
+<td>Liên quan tới C3/C4 (giải mã)</td>
+</tr>
+<tr>
+<td>cremaasis</td>
+<td>When Vocal Tone and Literal Meaning Diverge: An Acoustic-Semantic Incongruity Study for Large Audio-Language Models</td>
+<td>Chen và cs., 2026</td>
+<td>arXiv 2608.28966</td>
+<td>Liên quan</td>
+</tr>
+<tr>
+<td>gacl</td>
+<td>Beyond Text Following: Repairable Arbitration Reversals in Audio-Language Models</td>
+<td>Gao và cs., 2026</td>
+<td>arXiv 2606.05161</td>
+<td>Liên quan</td>
+</tr>
+<tr>
+<td>whowins</td>
+<td>Who Wins the Conflict? Mechanistic Interpretability of Text Bias in Audio LLMs</td>
+<td>Cho và cs., 2026</td>
+<td>arXiv 2606.18924</td>
+<td>Liên quan</td>
+</tr>
+<tr>
+<td>tdparaling</td>
+<td>Text Dominance in Paralinguistic Conflict: Tracing Suppression Through Audio LLM Circuits</td>
+<td>Banerjee và cs., 2026</td>
+<td>arXiv 2610.25599</td>
+<td>Liên quan</td>
+</tr>
+<tr>
+<td>hearexpect</td>
+<td>When Models Hear What They Expect: Diagnosing Prosodic Heuristics in Multimodal Sarcasm Detection</td>
+<td>Chen và cs., 2026</td>
+<td>arXiv 2608.30204</td>
+<td>Liên quan</td>
+</tr>
+<tr>
+<td>contratalk</td>
+<td>When Text Misleads: Inconsistent-Aware Reasoning for Audio-Grounded Dialogue</td>
+<td>Lu và cs., 2026</td>
+<td>arXiv 2608.27176</td>
+<td>Liên quan</td>
+</tr>
+<tr>
+<td>emis</td>
+<td>Evaluating Emotion Recognition in Spoken Language Models on Emotionally Incongruent Speech</td>
+<td>Corrêa và cs., 2025</td>
+<td>arXiv 2510.25054</td>
+<td>Liên quan</td>
+</tr>
+<tr>
+<td>humdial</td>
+<td>HumDial-EIBench: A Human-Recorded Multi-Turn Emotional Intelligence Benchmark for Audio Language Models</td>
+<td>Wang và cs., 2026</td>
+<td>arXiv 2604.11594</td>
+<td>Liên quan (benchmark)</td>
+</tr>
+<tr>
+<td>cogaudio</td>
+<td>Beyond Semantic Dominance: Cognitive Affective Reasoning and Empathetic Response Alignment in Audio Language Models</td>
+<td>Zhao và cs., 2026</td>
+<td>arXiv 2606.06940</td>
+<td>Liên quan</td>
+</tr>
+<tr>
+<td>liang2025</td>
+<td>Tone in Perspective: A Computational Typological Analysis of Tone Function in ASR</td>
+<td>Liang, Levow, 2025 (SIGTYP)</td>
+<td>DOI 10.18653/v1/2025.sigtyp-1.11</td>
+<td>Liên quan tới G2 (thanh điệu × ASR)</td>
+</tr>
+<tr>
+<td>bayescue, ernst2002, knill2004</td>
+<td>(tích hợp tín hiệu kiểu Bayes)</td>
+<td>2026 / 2002 / 2004</td>
+<td>arXiv 2610.19407; DOI 10.1038/415429a; DOI 10.1016/j.tins.2004.10.007</td>
+<td>Khung lý thuyết của đề tài 2; tùy chọn</td>
+</tr>
+<tr>
+<td>meld, esd, cremad</td>
+<td>MELD; ESD; CREMA-D</td>
+<td>2018 / 2021 / 2014</td>
+<td>arXiv 1810.02508; 2105.14762; DOI 10.1109/taffc.2014.2336244</td>
+<td>Bộ dữ liệu của đề tài 2; <strong>không dùng</strong> ở đề tài 3</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-chi-uoc-nhac-trong-tai-lieu-chua-co-trong-bib-can-kiem-truoc-khi-trich">7.2 Chỉ được nhắc trong tài liệu, chưa có trong <code>.bib</code> (cần kiểm trước khi trích)</h3>
+<table>
+<thead>
+<tr>
+<th>Tên</th>
+<th>Thông tin đang có</th>
+<th>Dùng để làm gì</th>
+<th>Trạng thái</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ViSEC / pitch-fusion (HUST)</td>
+<td>ICASSP 2024, tr. 12386–12390; DOI 10.1109/ICASSP48485.2024.10448373; HF <code>hustep-lab/ViSEC</code></td>
+<td><strong>Bộ dữ liệu chính</strong> + mốc đã công bố trên ViSEC</td>
+<td>cần kiểm tên bài và đủ tác giả</td>
+</tr>
+<tr>
+<td>arXiv 2604.01711</td>
+<td>ghi là "Human-Guided Reasoning with LLMs for Vietnamese SER" (nhãn link, chưa chắc là tên chính xác)</td>
+<td>Đối thủ gần nhất: LLM cho SER tiếng Việt</td>
+<td>cần kiểm tên chính xác</td>
+</tr>
+<tr>
+<td>PhoWhisper</td>
+<td>arXiv 2406.02555; mô hình <code>vinai/PhoWhisper-medium</code></td>
+<td>ASR</td>
+<td>cần kiểm tên, tác giả</td>
+</tr>
+<tr>
+<td>ViP-VL</td>
+<td>arXiv 2606.10360</td>
+<td>Liên quan / mốc ViSEC mạnh</td>
+<td>cần kiểm</td>
+</tr>
+<tr>
+<td>VLSP 2025 ASR/SER</td>
+<td>ACL Anthology 2025.vlsp-1.x</td>
+<td>Liên quan</td>
+<td>cần kiểm</td>
+</tr>
+<tr>
+<td>Michaud &amp; Vũ Ngọc Tuấn 2004</td>
+<td>Speech Prosody 2004</td>
+<td>Ngữ âm thanh điệu tiếng Việt</td>
+<td>cần kiểm</td>
+</tr>
+<tr>
+<td>Chang và cs.</td>
+<td>PLOS ONE 2023, DOI 10.1371/journal.pone.0283635</td>
+<td>Thanh điệu × cảm xúc</td>
+<td>cần kiểm</td>
+</tr>
+<tr>
+<td>arXiv 2609.26054</td>
+<td>SER lâm sàng tiếng Trung</td>
+<td>Thanh điệu × cảm xúc</td>
+<td>cần kiểm</td>
+</tr>
+<tr>
+<td>VNEMOS, UIT-VSMEC, ViGoEmotions, ViDA; VoxEmo, SEABED</td>
+<td>các mã arXiv / LREC trong <code>notes/huong_tieng_viet.md</code></td>
+<td>Bộ dữ liệu / liên quan tiếng Việt, đa ngôn ngữ</td>
+<td>cần kiểm</td>
+</tr>
+<tr>
+<td>wav2vec2 CTC tiếng Việt</td>
+<td>mô hình <code>nguyenvulebinh/wav2vec2-base-vietnamese-250h</code>, <code>nguyenvulebinh/wav2vec2-large-vi-vlsp2020</code></td>
+<td>Căn chỉnh âm tiết (ALIGN)</td>
+<td>thiếu trích dẫn bài wav2vec2</td>
+</tr>
+<tr>
+<td>MFA (Montreal Forced Aligner)</td>
+<td>tài liệu mô hình tiếng Việt v2.0.0</td>
+<td>Căn chỉnh (đã cân nhắc, không dùng)</td>
+<td>thiếu trích dẫn</td>
+</tr>
+</tbody>
+</table>
+<h3 id="73-cong-cu-ang-dung-nhung-chua-co-trich-dan-nao-phai-bo-sung">7.3 Công cụ đang dùng nhưng chưa có trích dẫn nào (phải bổ sung)</h3>
+<p>LLaMA-3-8B-Instruct (mô hình nền); Qwen2.5-7B-Instruct (TPqwen); QLoRA 4-bit nf4 / bitsandbytes (PEFT); Praat / parselmouth (đặc trưng giọng); wav2vec2 / XLS-R (căn chỉnh, mốc SSL); IEMOCAP (bộ dữ liệu mốc); bootstrap theo nhóm (kiểm định); PhoBERT (mốc chữ dự kiến). <strong>Không ghi tên bài / tác giả ở đây khi chưa kiểm</strong>; khi viết bài thì lấy từ trang chính thức của từng công cụ (việc W1 trong <code>ROADMAP.md</code>).</p>
+<h2 id="8-han-che-a-biet">8. Hạn chế đã biết</h2>
+<p>Speaker 0 chiếm 44% (fold 0); lời từ ASR, không có lời chuẩn; 2 seed (nhiễu khoảng ±1,7); một bộ dữ liệu; chưa có mốc âm thanh / chữ mạnh; so IEMOCAP khác thiết lập (5 so với 4 lớp, có/không ngữ cảnh, A100 so với T4 4-bit); giấy phép ViSEC chưa rõ. Chi tiết: <code>docs/HAN_CHE_BAI.md</code>, <code>docs/DANH_GIA_TONG_THE_2026-12-09.md</code> mục 5.</p></div></body></html>
