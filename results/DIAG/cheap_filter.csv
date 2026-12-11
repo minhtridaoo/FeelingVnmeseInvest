@@ -1,0 +1,11 @@
+code,test,vs,mf1,base_mf1,diff,lo,hi,diff_no_spk0,lo_no_spk0,hi_no_spk0,threshold,PASS
+F-a,ghép muộn T + 9 z,T,44.96,35.84,9.12,5.02,11.0,7.25,4.25,10.47,1.0,True
+F-a,ghép muộn T + 9 z,TP (LLM trong ngữ cảnh),44.96,41.87,3.1,1.58,7.07,4.91,2.08,7.79,,mô tả
+F-a,ghép muộn TPvi + 9 z,TPvi,46.62,44.48,2.14,0.82,5.61,3.69,1.44,6.09,1.0,True
+F-a,ghép muộn TPsp + 9 z,TPsp,46.64,46.01,0.63,-0.66,3.8,2.08,-0.13,4.23,1.0,False
+F-d,LR chỉ 9 z (học trên val),T,37.83,35.84,1.99,-5.7,5.17,-2.87,-6.76,1.04,,mô tả
+F-d,LR chỉ 9 z (học trên val),TP,37.83,41.87,-4.03,-7.81,-2.1,-5.21,-8.53,-1.85,,mô tả
+F-b,bias lớp TP (dò trên val),TP,45.15,41.87,3.28,2.13,6.07,4.49,2.33,6.45,1.0,True
+F-b,bias lớp TPvi (dò trên val),TPvi,45.36,44.48,0.87,-0.38,4.19,2.64,0.55,4.57,1.0,False
+F-b,bias lớp TPsp (dò trên val),TPsp,42.76,46.01,-3.25,-5.56,1.68,0.56,-1.02,2.1,1.0,False
+F-c,trung bình TPvi + TPsp (argmax),TPsp,46.32,46.01,0.31,-0.34,1.14,0.52,-0.48,1.37,1.0,False

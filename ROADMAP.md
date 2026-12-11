@@ -16,6 +16,8 @@
 
 ## 2. Việc tiếp, theo thứ tự ưu tiên
 
+> **Cập nhật 09/12 tối (sau chẩn đoán `docs/layers/CHAN_DOAN_LOI_2026-12-09.md`):** việc chính là **P4 = embedding SSL ghép muộn với LLM đã hiệu chỉnh** (`docs/layers/PREREG_P4.md`, `docs/DUONG_LOI_MOI_2026-12-09.md`): 1 notebook `ssl_visec` khoảng 1 giờ GPU, phần còn lại CPU. **B1 đã làm** (ghép muộn 9 đặc trưng: không hơn TP sau hiệu chỉnh). **B2 + B4 = P4.** **P4-a TPspvi: BỎ** (sau hiệu chỉnh TPvi, TPsp ≈ TP). P4-b seed 3, B3 PhoBERT, P4-c, P4-d: để sau. Bảng dưới là kế hoạch cũ 09/12 sáng, giữ để đối chiếu.
+
 Giờ GPU ước theo `docs/KAGGLE_RUNBOOK.md`: một cấu hình train × 1 seed khoảng **3 giờ** trên T4 x2 (5 fold, khoảng 50–70 phút/fold, chạy 2 GPU). Quota Kaggle khoảng 30 giờ/tuần/tài khoản.
 
 | Mã | Việc | Giả thuyết / câu hỏi | Script / notebook cần sửa hoặc tạo | Input | Output | Giờ GPU | Tiêu chí thành công / dừng | Rủi ro |
@@ -30,7 +32,11 @@ Giờ GPU ước theo `docs/KAGGLE_RUNBOOK.md`: một cấu hình train × 1 see
 | P4-d | (dự phòng) Bơm vector giọng vào layer giữa (L12) | Giọng mạnh nhất ở layer giữa (L1) | sửa `sft_lora.py` (hook layer) + PREREG riêng | như TPV | `p2_TPVmid_*` | khoảng 6 | Chỉ làm nếu B1–B3, P4-a xong trước 20/12 | Rủi ro cao, có thể lại âm |
 | W1 | Bổ sung tài liệu tham khảo vào `.bib` của bài | Bài cần trích đủ | tạo `paper_is27/refs.bib` từ `docs/TONG_HOP_DE_TAI_3.md` mục 7 | — | — | 0 | Mọi mục "cần kiểm" đã kiểm | Không bịa tên / tác giả |
 
-## 3. Lịch chạy Kaggle (đề xuất, tuần 09–15/12)
+## 3. Lịch chạy Kaggle
+
+**Cập nhật 09/12 tối:** chỉ cần **1 notebook** `ssl_visec` (tài khoản nào cũng được; GPU T4 x1; input dataset `kaggle-upload-l1`; khoảng 1 giờ; gửi `ssl_emb.zip`). Bảng dưới là đề xuất cũ (đã thay).
+
+### (cũ) Đề xuất tuần 09–15/12
 
 Claude viết code + PREREG + kiểm local trước, Trí import notebook rồi chạy. Mỗi tài khoản chạy từ trái sang phải.
 

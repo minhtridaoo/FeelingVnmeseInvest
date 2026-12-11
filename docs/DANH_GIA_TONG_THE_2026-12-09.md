@@ -1,5 +1,7 @@
 # Đánh giá tổng thể đề tài 3 sau lượt 3 — đã đạt yêu cầu chưa? (09/12/2026)
 
+> **Cập nhật 09/12 tối:** chẩn đoán `docs/layers/CHAN_DOAN_LOI_2026-12-09.md` cho thấy sau hiệu chỉnh trên val, TPvi và TPsp không khác TP; giọng giúp vững (+6,76, bỏ speaker 0 +4,29); Qwen +1,27. Những chỗ dưới đây gọi TPvi/TPsp là "cải tiến vững" chỉ đúng **theo greedy**. Đường lối mới: `docs/DUONG_LOI_MOI_2026-12-09.md`.
+
 Mọi con số có ghi nguồn. "2s" = trung bình 2 seed (42, 7); macro-F1 greedy gộp 4.999 câu; CI 95% bootstrap theo `group`. Đánh giá này là ý kiến của Claude, có chỗ cảm tính và đã ghi rõ.
 
 ## 1. Trả lời ngắn

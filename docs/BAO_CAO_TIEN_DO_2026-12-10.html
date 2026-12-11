@@ -66,6 +66,13 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <li><strong>(Lượt 3) Mổ layer sau train (L3):</strong> thông tin giọng trong biểu diễn ở L32 <strong>không</strong> mạnh hơn adapter chưa train (TP +0,3, TPvi +0,1; CI chứa 0) → lợi của train nằm ở cách ánh xạ ra nhãn.</li>
 <li><strong>(Lượt 3) Đổi mô hình nền sang Qwen2.5-7B:</strong> 43,8, không khác TP (+1,95 [−0,84; +3,42]); chỉ lời tăng +5,37 (vững), nhưng phần giọng thêm vào khi bỏ speaker 0 chỉ +0,11. Nguồn: <code>results/P2/agg_round3_qwen_pred_greedy/</code>.</li>
 </ol>
+<p><strong>⚠️ Phát hiện mới 09/12 tối (chẩn đoán trên preds sẵn có, <code>docs/layers/CHAN_DOAN_LOI_2026-12-09.md</code>):</strong></p>
+<ul>
+<li>Mô hình dồn câu vui/buồn về "trung tính". Hiệu chỉnh 20 tham số học trên val: TP 41,87 → 46,25.</li>
+<li><strong>Sau hiệu chỉnh, TPvi − TP chỉ +0,55 và TPsp − TP 0,00 (không khác).</strong> Lợi của hai "cải tiến" chủ yếu là sửa lệch giải mã.</li>
+<li><strong>Giọng giúp thật và vững:</strong> TP − T +6,76 [+2,75; +8,44], bỏ speaker 0 +4,29. Qwen2.5 hơn TP +1,27 [+0,44; +3,02].</li>
+<li>9 đặc trưng câu đã được dùng hết (trần khoảng 46–47). → Đường lối mới: <code>docs/DUONG_LOI_MOI_2026-12-09.md</code> (P4: embedding SSL ghép muộn, khoảng 1 giờ GPU).</li>
+</ul>
 <p><strong>Không ra (đã chốt, sẽ ghi trung thực):</strong></p>
 <ul>
 <li>trừ thanh ở mức câu;</li>
@@ -1089,7 +1096,7 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <p><strong>Lượt 3 xong hết</strong> (TV, TPV, TPsp, TPqwen × 2 seed; L3 cho TP, TPvi). Mọi run hợp lệ theo PREREG_P3; <code>prosody_projector.pt</code> của TV/TPV có trên Hugging Face. Chi tiết: <code>docs/layers/KET_QUA_P3_2026-12-08.md</code> (mục 6: Qwen; mục 7: phép so thêm 09/12).</p>
 <p><strong>Quyết định theo PREREG_P3:</strong> P3-c không có lợi, P3-b kém hơn → "LLM dùng chữ tốt hơn vector khi dữ liệu ít; kết quả âm" → không làm TPVvi; bài theo hướng <strong>benchmark + phân tích</strong>.</p>
 <p><strong>Đánh giá tổng thể (09/12):</strong> 3 câu hỏi nghiên cứu đã có câu trả lời (RQ1 đạt, có cảnh báo speaker 0; RQ2 kết quả âm rõ; RQ3 nút thắt ở đầu ra). Chưa đủ chuẩn bài hội nghị vì thiếu mốc mạnh ngoài LLM. Không rò rỉ fold (đã kiểm <code>v1_folds.csv</code>). Chi tiết: <code>docs/DANH_GIA_TONG_THE_2026-12-09.md</code>.</p>
-<p><strong>Không có job nào đang chạy.</strong> Việc tiếp chờ cô góp ý (mục 9.3) và Trí quyết TPspvi.</p>
+<p><strong>Chẩn đoán 09/12 tối</strong> (<code>docs/layers/CHAN_DOAN_LOI_2026-12-09.md</code>): sau hiệu chỉnh trên val, mọi cấu hình có giọng ≈ 45–47; TPvi, TPsp ≈ TP; giọng +6,76 (bỏ speaker 0 +4,29); Qwen +1,27. <strong>Không có job nào đang chạy.</strong> Việc tiếp: notebook <code>ssl_visec</code> (P4, <code>docs/layers/PREREG_P4.md</code>); <strong>bỏ TPspvi</strong>.</p>
 <hr />
 <h2 id="9-buoc-tiep-theo-en-luc-nop-09022027">9. Bước tiếp theo đến lúc nộp (09/02/2027)</h2>
 <h3 id="91-lo-trinh-theo-tuan-chi-tiet-gio-gpu-lich-theo-tai-khoan-roadmapmd">9.1 Lộ trình theo tuần (chi tiết, giờ GPU, lịch theo tài khoản: <code>ROADMAP.md</code>)</h3>
@@ -1108,9 +1115,14 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <td>Trí</td>
 </tr>
 <tr>
-<td>10/12 – 14/12</td>
-<td>PREREG_P4; code mốc B1 (ghép muộn, CPU), B2 (SSL âm thanh), B3 (PhoBERT); notebook TPspvi; chạy Kaggle (khoảng 20–25 giờ trên 3 tài khoản)</td>
-<td>Claude viết code, Trí chạy</td>
+<td>10/12 – 11/12</td>
+<td>✅ PREREG_P4 + code + notebook <code>ssl_visec</code> (đã kiểm local). Trí chạy <code>ssl_visec</code> (1 tài khoản, khoảng 1 giờ); Claude đọc bằng <code>ssl_fusion.py</code></td>
+<td>Trí chạy, Claude đọc</td>
+</tr>
+<tr>
+<td>12/12 – 14/12</td>
+<td>Nếu P4 qua: emotion2vec (tùy chọn), hình vui/buồn; không qua: chốt khung bài phân tích. PhoBERT (mốc chữ) nếu còn thời gian</td>
+<td>Claude, Trí</td>
 </tr>
 <tr>
 <td>15/12 – 21/12</td>
@@ -1189,7 +1201,7 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 <li><strong>Giấy phép ViSEC:</strong> cô biết điều kiện công bố không, hay em liên hệ tác giả?</li>
 <li><strong>G2:</strong> giữ trong bài này làm động cơ (đề xuất), bản mở rộng tách sau?</li>
 <li><strong>Tài nguyên:</strong> lab có GPU cho seed 3 / IEMOCAP chạy lại không?</li>
-<li><strong>Chạy thêm:</strong> TPspvi (2 seed, khoảng 6 giờ GPU) và seed 3 cho T, TP, TPsp (khoảng 9 giờ)?</li>
+<li><strong>Cách đo và hướng mới:</strong> cô đồng ý bài báo cả số greedy lẫn số đã hiệu chỉnh trên val, và thử kênh âm thanh SSL (P4, khoảng 1 giờ GPU) không? (TPspvi đã bỏ.)</li>
 </ol>
 <p>Đối chiếu với 6 câu lần trước: <code>docs/DANH_GIA_TONG_THE_2026-12-09.md</code> mục 3.</p>
 <hr />

@@ -1,0 +1,7 @@
+run,recall_on_subset,still_neutral
+TP,23.7,65.6
+TPvi,27.5,59.0
+TPV,24.5,64.4
+TPsp,32.3,50.7
+TPqwen,28.6,58.1
+TV,14.9,80.8

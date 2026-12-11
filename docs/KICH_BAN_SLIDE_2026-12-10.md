@@ -4,10 +4,12 @@ Khoảng 12 phút (1 phút/slide), rồi hỏi đáp. Số nào cũng lấy từ
 
 ## Nội dung nên báo cáo (tóm tắt)
 
+**Cập nhật 09/12 tối:** slide có thêm **slide 7 "Phát hiện mới"** (13 slide). Thông điệp 2–3 đổi theo chẩn đoán `docs/layers/CHAN_DOAN_LOI_2026-12-09.md`.
+
 **3–5 thông điệp chính:**
 1. Giọng giúp LLM ở tiếng Việt khoảng gấp 3 tiếng Anh (+6,0), nhưng phụ thuộc speaker 0 và mô hình nền.
-2. Mô tả giọng bằng chữ là kênh tốt nhất; đưa thẳng vector giọng vào thì kém hơn (kết quả âm, đã đăng ký trước).
-3. Nút thắt ở cách giải mã: sửa token nhãn cho 46,0 (cao nhất, vững); mổ layer cho thấy giọng có sẵn bên trong.
+2. 9 đặc trưng câu đã được dùng hết: viết kiểu nào (mịn, trừ thanh, tiếng Việt, vector) cũng ra khoảng 45–47 sau khi gỡ lệch giải mã.
+3. Nút thắt ở cách giải mã: mô hình dồn vui/buồn về trung tính. Hiệu chỉnh nhỏ: TP 41,9 → 46,3; khi đó TPvi, TPsp ≈ TP, còn giọng vẫn +6,8 (bỏ speaker 0 +4,3). Chỉ Qwen còn hơn TP (+1,3).
 4. Thanh điệu: làm phẳng F0 phá luôn lời tiếng Việt (G2).
 5. Còn thiếu mốc mạnh ngoài LLM; đã có kế hoạch 2 tuần để bổ sung.
 
@@ -31,17 +33,19 @@ Khoảng 12 phút (1 phút/slide), rồi hỏi đáp. Số nào cũng lấy từ
 
 **Slide 6 — Biểu đồ hiệu (1 phút).** "Mỗi thanh là khoảng tin cậy 95% so với TP. Xanh là chắc chắn tốt hơn, đỏ là chắc chắn kém hơn, xám là không khác. Ba hàng xanh: giọng so với chỉ lời, prompt tiếng Việt, nhãn có dấu cách."
 
-**Slide 7 — Vector giọng (1 phút).** "Em đưa 9 đặc trưng giọng qua một mạng nhỏ thành 4 token, đặt thẳng vào LLM. Mô hình có dùng vector (tráo vector thì tụt 12 điểm), nhưng vẫn kém mô tả chữ. Một mình vector còn chỉ ngang mô hình chỉ đọc lời. Theo quy tắc đã đăng ký: với khoảng 2–3,6 nghìn câu train, LLM dùng chữ tốt hơn vector. Vì vậy em không làm tiếp nhánh này."
+**Slide 7 — Phát hiện mới (1,5 phút).** "Tối qua em chẩn đoán lại toàn bộ preds, không tốn GPU. Mô hình dồn câu vui và buồn về trung tính. Em chỉ học thêm một hồi quy logistic 20 tham số trên tập val để gỡ lệch này. TP lên 46,3. Sau bước đó, prompt tiếng Việt và nhãn có dấu cách không còn khác TP. Tức là cái lợi trước đây chủ yếu là sửa lệch giải mã, em nói thẳng điều này. Ngược lại, giọng giúp thật: +6,8, bỏ speaker 0 vẫn +4,3. Và 9 đặc trưng câu là trần. Vì vậy hướng mới là thêm thông tin giọng bằng mô hình âm thanh SSL, chỉ tốn khoảng 1 giờ GPU."
 
-**Slide 8 — Bẫy giải mã (1,5 phút).** "LLaMA tách chữ 'sad' khác 3 nhãn kia, nên khi sinh chữ nó ít chọn 'buồn'. Chỉ thêm dấu cách vào đích là xoá được lệch: F1 'buồn' từ 23,8 lên 40,2, macro-F1 lên 46,0. Với Qwen có bẫy thứ hai: mặc định nó phạt lặp, kể cả khi greedy, nên chữ 'happy' có sẵn trong prompt bị phạt. Hai bẫy này áp dụng được cho mọi bài dùng LLM nhận cảm xúc. Lưu ý trung thực: lợi của TPsp chủ yếu do giải mã, không phải do dùng giọng tốt hơn."
+**Slide 8 — Vector giọng (1 phút).** "Em đưa 9 đặc trưng giọng qua một mạng nhỏ thành 4 token, đặt thẳng vào LLM. Mô hình có dùng vector (tráo vector thì tụt 12 điểm), nhưng vẫn kém mô tả chữ. Một mình vector còn chỉ ngang mô hình chỉ đọc lời. Theo quy tắc đã đăng ký: với khoảng 2–3,6 nghìn câu train, LLM dùng chữ tốt hơn vector. Vì vậy em không làm tiếp nhánh này."
 
-**Slide 9 — Mổ layer (1 phút).** "Đường xanh là sau train, đường cam là trước train; nét liền là mô tả thật, nét đứt là mô tả tráo. Khoảng cách giữa nét liền và nét đứt là lượng thông tin giọng. Sau train khoảng cách đó không lớn hơn. Kết hợp với L1 (probe hơn đầu ra 6 điểm): thông tin có sẵn bên trong, chỉ mất ở bước sinh nhãn."
+**Slide 9 — Bẫy giải mã (1,5 phút).** "LLaMA tách chữ 'sad' khác 3 nhãn kia, nên khi sinh chữ nó ít chọn 'buồn'. Chỉ thêm dấu cách vào đích là xoá được lệch: F1 'buồn' từ 23,8 lên 40,2, macro-F1 lên 46,0. Với Qwen có bẫy thứ hai: mặc định nó phạt lặp, kể cả khi greedy, nên chữ 'happy' có sẵn trong prompt bị phạt. Hai bẫy này áp dụng được cho mọi bài dùng LLM nhận cảm xúc. Lưu ý trung thực: lợi của TPsp chủ yếu do giải mã, không phải do dùng giọng tốt hơn."
 
-**Slide 10 — Trả lời câu hỏi lần trước (1 phút).** Đi nhanh 6 dòng, dừng ở cột "xin cô quyết".
+**Slide 10 — Mổ layer (1 phút).** "Đường xanh là sau train, đường cam là trước train; nét liền là mô tả thật, nét đứt là mô tả tráo. Khoảng cách giữa nét liền và nét đứt là lượng thông tin giọng. Sau train khoảng cách đó không lớn hơn. Kết hợp với L1 (probe hơn đầu ra 6 điểm): thông tin có sẵn bên trong, chỉ mất ở bước sinh nhãn."
 
-**Slide 11 — Đánh giá thẳng (1 phút).** "Rủi ro lớn nhất: chưa có mốc mạnh ngoài LLM. Một hồi quy logistic trên 9 con số giọng đã được 38,7, hơn LLM chỉ đọc lời (35,8). Reviewer chắc chắn sẽ hỏi LLM thêm được gì. Vì vậy việc ưu tiên số 1 là bổ sung mốc."
+**Slide 11 — Trả lời câu hỏi lần trước (1 phút).** Đi nhanh 6 dòng, dừng ở cột "xin cô quyết".
 
-**Slide 12 — Kế hoạch (1 phút).** "Hai tuần tới: mốc mạnh (ghép muộn chạy bằng CPU, mô hình âm thanh SSL, PhoBERT), TPspvi có quy tắc khoá trước, seed 3. Tổng khoảng 20–25 giờ GPU trên 3 tài khoản Kaggle. Nháp bài từ 22/12, xin cô và Thực góp ý trong tháng 1." Rồi hỏi các câu ở khung phải.
+**Slide 12 — Đánh giá thẳng (1 phút).** "Rủi ro lớn nhất: chưa có mốc mạnh ngoài LLM. Một hồi quy logistic trên 9 con số giọng đã được 38,7, hơn LLM chỉ đọc lời (35,8). Reviewer chắc chắn sẽ hỏi LLM thêm được gì. Vì vậy việc ưu tiên số 1 là bổ sung mốc."
+
+**Slide 13 — Kế hoạch (1 phút).** "Việc chính: P4, ghép embedding âm thanh SSL với LLM đã hiệu chỉnh, khoảng 1 giờ GPU, quy tắc khoá trước ở PREREG_P4. Em bỏ TPspvi vì sau hiệu chỉnh hai cải tiến kia không còn khác TP. Nháp bài từ 22/12, xin cô và Thực góp ý trong tháng 1." Rồi hỏi các câu ở khung phải.
 
 ## Câu cô có thể hỏi và câu trả lời
 
@@ -59,3 +63,12 @@ Khoảng 12 phút (1 phút/slide), rồi hỏi đáp. Số nào cũng lấy từ
 | Mổ layer có ý nghĩa gì cho cải tiến? | Chỉ ra nút thắt ở đầu ra → dẫn thẳng tới sửa giải mã (TPsp). Hướng dự phòng: bơm vector ở layer giữa (rủi ro, chưa làm) |
 | Phần của Thực trong bài? | Mốc IEMOCAP, adapter (TPinit) và công thức train là của Thực; đề xuất Thực đồng tác giả, xin cô quyết |
 | Khi nào có bản nháp? | Nháp đủ 4 trang khoảng 04/01; xin cô đọc trong 05–18/01 |
+
+## Câu hỏi thêm sau phát hiện hiệu chỉnh (09/12)
+
+| Câu hỏi | Trả lời |
+|---|---|
+| Hiệu chỉnh có phải "ăn gian" không? | Không học trên test: LR 20 tham số học trên fold val (k+1), giống cách chọn mô hình thông thường; áp cùng một cách cho mọi cấu hình. Số theo greedy vẫn báo như quy tắc đã đăng ký (`docs/layers/CHAN_DOAN_LOI_2026-12-09.md` mục 7–8) |
+| Vậy TPvi còn là đóng góp không? | Theo greedy thì có (+2,61, đã đăng ký). Sau hiệu chỉnh thì không (+0,55). Bài sẽ báo cả hai và nói rõ lợi của TPvi là do cách giải mã |
+| Sao chắc 9 đặc trưng đã cạn? | Ghép thêm chúng bên ngoài LLM vào TP đã hiệu chỉnh chỉ +0,03; mọi cách viết lại đều 45–47 (`results/DIAG/controls_calibration_vs_fusion.csv`, `recalibrated_all.csv`) |
+| Nếu SSL cũng không giúp? | Bài thành phân tích: cách đo (hiệu chỉnh), giọng giúp thật và vững, trần của mô tả chữ, G2 (PREREG_P4 mục 6) |

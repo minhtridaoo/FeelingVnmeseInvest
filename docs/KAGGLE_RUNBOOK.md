@@ -2,15 +2,16 @@
 
 Cập nhật 06/12/2026. File notebook nằm ở thư mục `notebooks/` của repo.
 
-## ▶ LƯỢT 4 (đề xuất 09/12, CHƯA có notebook): mốc mạnh + TPspvi + seed 3
+## ▶ P4 (09/12 tối): chỉ 1 notebook — `ssl_visec`
 
-Lịch theo tài khoản, giờ GPU, tiêu chí: `ROADMAP.md` mục 2–3. Chỉ chạy sau khi có `docs/layers/PREREG_P4.md` và notebook mới qua kiểm local.
+Quy tắc: `docs/layers/PREREG_P4.md`. Lý do: `docs/DUONG_LOI_MOI_2026-12-09.md`. Kế hoạch TPspvi / seed 3 trước đó **đã thay** (TPspvi bỏ).
 
-| Tài khoản | 1 | 2 | 3 |
-|---|---|---|---|
-| 1 | `train_TPspvi` (3 giờ) | `train_TPspvi_s7` (3 giờ) | `train_TPsp_s123` (3 giờ) |
-| 2 | `ssl_visec` (1–2 giờ) | `phobert_visec` (1–1,5 giờ) | `train_T_s123` (3 giờ) |
-| 3 (`ojanek`) | `train_TP_s123` (3 giờ) | (`train_TPspvi_s123` nếu P4-a cộng dồn) | — |
+| Notebook | Tài khoản | Accelerator | Input cần Add | Thời gian | Gửi lại |
+|---|---|---|---|---|---|
+| **`ssl_visec`** (`notebooks/ssl_visec_kaggle.ipynb`, dựng bằng `make_notebook_ssl.py`) | bất kỳ | GPU **T4** (x1 đủ), Internet **bật** | dataset `kaggle-upload-l1` (cần `v1_folds.csv`) | khoảng 30–60 phút | `ssl_emb.zip` (khoảng 150–200 MB) → bỏ vào `results/results full/` |
+
+- Bấm thẳng **Save Version** được; log cuối phải có `ALL OK`. Có `DỪNG` thì gửi log.
+- Sau khi có zip, Claude: giải nén vào `results/B/ssl_emb/`, chạy `python src/baselines/ssl_fusion.py --root . --emb results/B/ssl_emb --out results/B/ssl_fusion`, đọc theo PREREG_P4.
 
 ## ▶ LƯỢT 3: LỘ TRÌNH CHẠY (cập nhật 07/12/2026 tối)
 

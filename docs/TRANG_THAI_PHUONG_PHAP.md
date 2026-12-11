@@ -38,15 +38,16 @@ FeelingVnmeseInvest — LLM + mô tả giọng cho cảm xúc tiếng Việt (Vi
 │   ├── P3-a TPviinit .............................. ⏸ hoãn (TPinit không giúp → gộp mất lý do)
 │   └── L3 cho TPinit .............................. ⏸ hoãn (ưu tiên thấp)
 ├── → Quyết định P3: không TPVvi; bài = BENCHMARK + PHÂN TÍCH (kết quả âm cho vector giọng)
-├── 5. Mốc mạnh ngoài LLM (ROADMAP B1–B4) — thiếu, reviewer chắc chắn hỏi
-│   ├── B1 ghép muộn LLM chỉ lời + logistic giọng .. 📋 CPU (logistic 9 đặc trưng đã 38,7 > T 35,8)
-│   ├── B2 mốc âm thanh SSL (emotion2vec, XLS-R) ... 📋 khoảng 1–2 giờ GPU
-│   ├── B3 mốc chữ PhoBERT trên lời ASR ............ 📋 khoảng 1–1,5 giờ GPU
-│   └── B4 ghép SSL + LLM .......................... 📋 CPU, sau B2
-├── 6. Lượt 4 (cần PREREG_P4 trước khi chạy)
-│   ├── P4-a TPspvi (dấu cách + prompt Việt) ....... ❓ chờ Trí quyết · khoảng 6 giờ GPU (2 seed)
-│   ├── P4-b seed 3 cho T, TP, TPsp ................ 📋 khoảng 9 giờ GPU
-│   └── P4-d vector giọng ở layer giữa ............. ⏸ dự phòng
+├── 5. Chẩn đoán 09/12 (CPU, docs/layers/CHAN_DOAN_LOI_2026-12-09.md) ✅
+│   ├── lỗi chính: vui/buồn dồn về trung tính; 1/2 câu cảm xúc có lời "trung tính"
+│   ├── SAU HIỆU CHỈNH trên val: TP 46,3 · TPvi 46,8 (+0,55, không khác) · TPsp 46,3 (0,00) · TV 45,9 · TPqwen 47,5 (+1,27 ✓)
+│   ├── giọng giúp thật: +6,76, bỏ speaker 0 +4,29 (vững, cả LLaMA lẫn Qwen)
+│   └── 9 đặc trưng câu đã cạn: ghép thêm ngoài LLM ≈ 0 → B1 xong, không hơn
+├── 6. P4 (PREREG_P4): embedding SSL + LLM đã hiệu chỉnh — ĐƯỜNG LỐI MỚI
+│   ├── notebook ssl_visec (XLS-R 300M, wav2vec2 tiếng Việt) .. 📦 sẵn sàng · khoảng 1 giờ GPU
+│   ├── H1 TPqwen+SSL − TPqwen_cal ≥ +1,5, CI > 0 (cả bỏ speaker 0) .. ⏳ chờ ssl_emb.zip
+│   ├── TPspvi ...................................... ⛔ bỏ (TPvi, TPsp ≈ TP sau hiệu chỉnh)
+│   └── seed 3, PhoBERT, vector ở layer giữa ........ ⏸ để sau
 └── 7. Viết bài Interspeech 2027 (hạn 09/02/2027) .. 🔧 nháp từ 22/12; báo cáo cô 10/12
 ```
 Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàng chạy · 🔧 đang làm · ⏸ hoãn · ⛔ dừng
@@ -80,6 +81,20 @@ Ký hiệu: ✅ xong (2 seed) · 🟡 sơ bộ / đang chạy · 📦 sẵn sàn
 | TPqwen (P3-f) | Qwen2.5-7B-Instruct | TP | 43,8; +1,95 [−0,84; +3,42]; chỉ lời +5,37 [+1,03; +7,47]; TP − T trong mô hình +4,16 (CI chạm 0), bỏ speaker 0 +0,11. gen_check thấp do `repetition_penalty` mặc định của Qwen, số lấy greedy dựng lại | ✅ cuối | chỉ mô tả: không khác |
 
 Câu chuyện theo PREREG_P3: P3-c không có lợi + P3-b kém hơn → **"LLM dùng chữ tốt hơn vector khi dữ liệu ít; kết quả âm"** → không viết TPVvi; bài benchmark + phân tích. TPsp: chỉ lời cũng +5,25 → lợi chủ yếu nhờ giải mã đúng nhãn `sad`; TPsp − TPvi +1,53 [+0,04; +2,64] (chọn sau, chỉ mô tả).
+
+## A3. Sau hiệu chỉnh (chẩn đoán 09/12, chỉ mô tả; nguồn `results/DIAG/recalibrated_all.csv`)
+
+| Cấu hình | greedy | sau hiệu chỉnh | − TP (hiệu chỉnh) [CI] | bỏ speaker 0 |
+|---|---|---|---|---|
+| T | 35,84 | 39,49 | −6,76 [−8,44; −2,75] | −4,29 |
+| TP | 41,87 | 46,25 | — | — |
+| TPvi | 44,48 | 46,80 | +0,55 [−0,35; +1,33] | +0,47 |
+| TPsp | 46,01 | 46,26 | 0,00 [−1,32; +0,61] | −0,52 |
+| TV / TPV | 35,62 / 39,08 | 45,85 / 44,65 | −0,40 / −1,60 | −1,34 / −1,98 |
+| TPI3 / TPI2 / TPinit | 42,2 / 42,1 / 42,7 | 46,08 / 44,82 / 46,35 | −0,18 / −1,44 / +0,10 | |
+| **TPqwen** | 43,82 | **47,52** | **+1,27 [+0,44; +3,02]** | +1,92 |
+
+Kết luận đã khoá theo greedy (bảng A, A2) **giữ nguyên**; bảng này là phân tích thêm (sau khi xem số), phải ghi rõ trong bài.
 
 ## B. Phân tích, chưa train (adapter IEMOCAP giữ nguyên)
 

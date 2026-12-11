@@ -17,13 +17,15 @@
 | `WORKLOG.md` | Nhật ký từng phiên | chỉ nối thêm |
 | `docs/TONG_HOP_DE_TAI_3.md` (+ `.html/.pdf`) | **Tổng hợp từ đầu đến cuối cho người mới**: dòng thời gian, dữ liệu, pipeline, ký hiệu, kết quả, danh sách paper | khi có mốc lớn |
 | `docs/DANH_GIA_TONG_THE_2026-12-09.md` | Đạt yêu cầu chưa; điểm mạnh/yếu; mối đe dọa tới tính đúng đắn | theo đợt |
+| `docs/layers/CHAN_DOAN_LOI_2026-12-09.md` (+ `results/DIAG/`, `src/analysis/diagnose_p4.py`) | Chẩn đoán lỗi trên preds sẵn có: ma trận nhầm, sửa/hỏng, ASR, ổn định, hiệu chỉnh | khi có run mới |
+| `docs/DUONG_LOI_MOI_2026-12-09.md` | **Đường lối mới** (bản ngắn): học được gì, vì sao chọn SSL + hiệu chỉnh, thử nghiệm nào quyết định | khi đổi hướng |
 | `BAO_CAO_TIEN_DO_2026-12-10.md` (+ `docs/*.html/.pdf`) | Báo cáo tiến độ cho cô | bản mới theo ngày |
 | `docs/SLIDE_BAO_CAO_2026-12-10.html/.pdf`, `docs/KICH_BAN_SLIDE_2026-12-10.md` | Slide + kịch bản nói + hỏi đáp | theo buổi báo cáo |
 | `docs/layers/PREREG_*.md`, `KET_QUA_*.md` | Quy tắc khoá trước / kết quả từng đợt | một file mỗi đợt |
 | `docs/KAGGLE_RUNBOOK.md` | Notebook nào chạy ở đâu, input gì | khi có notebook mới |
 | `docs/history/` | Bản cũ: HANDOFF dài, ROADMAP/PIPELINE cũ, README cũ, báo cáo 07/12 và 08/12 | không sửa |
 
-**Kết quả chính** (2 seed): giọng giúp +6,0 (TP 41,9 so với chỉ lời 35,8); prompt tiếng Việt 44,5; nhãn có dấu cách 46,0; vector giọng kém hơn mô tả chữ; Qwen2.5 không khác. Thiếu mốc mạnh ngoài LLM (kế hoạch B1–B4). Chi tiết: `HANDOFF.md` mục 2.
+**Kết quả chính** (2 seed): giọng giúp +6,0 (TP 41,9 so với chỉ lời 35,8); prompt tiếng Việt 44,5; nhãn có dấu cách 46,0; vector giọng kém hơn mô tả chữ; Qwen2.5 không khác. Chẩn đoán 09/12: sau hiệu chỉnh trên val, TPvi/TPsp ≈ TP, giọng giúp vững (+6,8), Qwen +1,3; hướng mới P4 = embedding SSL (`docs/DUONG_LOI_MOI_2026-12-09.md`). Chi tiết: `HANDOFF.md` mục 2.
 
 ## Cấu trúc
 

@@ -49,6 +49,12 @@
 8. **(Lượt 3) Mổ layer sau train (L3):** thông tin giọng trong biểu diễn ở L32 **không** mạnh hơn adapter chưa train (TP +0,3, TPvi +0,1; CI chứa 0) → lợi của train nằm ở cách ánh xạ ra nhãn.
 9. **(Lượt 3) Đổi mô hình nền sang Qwen2.5-7B:** 43,8, không khác TP (+1,95 [−0,84; +3,42]); chỉ lời tăng +5,37 (vững), nhưng phần giọng thêm vào khi bỏ speaker 0 chỉ +0,11. Nguồn: `results/P2/agg_round3_qwen_pred_greedy/`.
 
+**⚠️ Phát hiện mới 09/12 tối (chẩn đoán trên preds sẵn có, `docs/layers/CHAN_DOAN_LOI_2026-12-09.md`):**
+- Mô hình dồn câu vui/buồn về "trung tính". Hiệu chỉnh 20 tham số học trên val: TP 41,87 → 46,25.
+- **Sau hiệu chỉnh, TPvi − TP chỉ +0,55 và TPsp − TP 0,00 (không khác).** Lợi của hai "cải tiến" chủ yếu là sửa lệch giải mã.
+- **Giọng giúp thật và vững:** TP − T +6,76 [+2,75; +8,44], bỏ speaker 0 +4,29. Qwen2.5 hơn TP +1,27 [+0,44; +3,02].
+- 9 đặc trưng câu đã được dùng hết (trần khoảng 46–47). → Đường lối mới: `docs/DUONG_LOI_MOI_2026-12-09.md` (P4: embedding SSL ghép muộn, khoảng 1 giờ GPU).
+
 **Không ra (đã chốt, sẽ ghi trung thực):**
 - trừ thanh ở mức câu;
 - căn chỉnh âm tiết để trừ thanh ở mức âm tiết (không đạt ngưỡng);
@@ -422,7 +428,7 @@ Nguồn: `results/P2/agg_final_2seed_greedy/main_table.csv`, `results/P2/agg_rou
 
 **Đánh giá tổng thể (09/12):** 3 câu hỏi nghiên cứu đã có câu trả lời (RQ1 đạt, có cảnh báo speaker 0; RQ2 kết quả âm rõ; RQ3 nút thắt ở đầu ra). Chưa đủ chuẩn bài hội nghị vì thiếu mốc mạnh ngoài LLM. Không rò rỉ fold (đã kiểm `v1_folds.csv`). Chi tiết: `docs/DANH_GIA_TONG_THE_2026-12-09.md`.
 
-**Không có job nào đang chạy.** Việc tiếp chờ cô góp ý (mục 9.3) và Trí quyết TPspvi.
+**Chẩn đoán 09/12 tối** (`docs/layers/CHAN_DOAN_LOI_2026-12-09.md`): sau hiệu chỉnh trên val, mọi cấu hình có giọng ≈ 45–47; TPvi, TPsp ≈ TP; giọng +6,76 (bỏ speaker 0 +4,29); Qwen +1,27. **Không có job nào đang chạy.** Việc tiếp: notebook `ssl_visec` (P4, `docs/layers/PREREG_P4.md`); **bỏ TPspvi**.
 
 ---
 
@@ -433,7 +439,8 @@ Nguồn: `results/P2/agg_final_2seed_greedy/main_table.csv`, `results/P2/agg_rou
 | Tuần | Việc | Ai |
 |---|---|---|
 | 10/12 | Báo cáo cô (slide `docs/SLIDE_BAO_CAO_2026-12-10.pdf`) | Trí |
-| 10/12 – 14/12 | PREREG_P4; code mốc B1 (ghép muộn, CPU), B2 (SSL âm thanh), B3 (PhoBERT); notebook TPspvi; chạy Kaggle (khoảng 20–25 giờ trên 3 tài khoản) | Claude viết code, Trí chạy |
+| 10/12 – 11/12 | ✅ PREREG_P4 + code + notebook `ssl_visec` (đã kiểm local). Trí chạy `ssl_visec` (1 tài khoản, khoảng 1 giờ); Claude đọc bằng `ssl_fusion.py` | Trí chạy, Claude đọc |
+| 12/12 – 14/12 | Nếu P4 qua: emotion2vec (tùy chọn), hình vui/buồn; không qua: chốt khung bài phân tích. PhoBERT (mốc chữ) nếu còn thời gian | Claude, Trí |
 | 15/12 – 21/12 | Đọc kết quả; chốt bảng chính; hình; related work (ICASSP 2024 pitch-fusion, arXiv 2604.01711) | Trí, Claude |
 | 22/12 – 04/01 | Nháp đủ 4 trang | Claude nháp, Trí sửa |
 | 05/01 – 18/01 | **Cô và Thực đọc, góp ý**; sửa | Cô, Thực, Trí |
@@ -459,7 +466,7 @@ Nguồn: `results/P2/agg_final_2seed_greedy/main_table.csv`, `results/P2/agg_rou
 4. **Giấy phép ViSEC:** cô biết điều kiện công bố không, hay em liên hệ tác giả?
 5. **G2:** giữ trong bài này làm động cơ (đề xuất), bản mở rộng tách sau?
 6. **Tài nguyên:** lab có GPU cho seed 3 / IEMOCAP chạy lại không?
-7. **Chạy thêm:** TPspvi (2 seed, khoảng 6 giờ GPU) và seed 3 cho T, TP, TPsp (khoảng 9 giờ)?
+7. **Cách đo và hướng mới:** cô đồng ý bài báo cả số greedy lẫn số đã hiệu chỉnh trên val, và thử kênh âm thanh SSL (P4, khoảng 1 giờ GPU) không? (TPspvi đã bỏ.)
 
 Đối chiếu với 6 câu lần trước: `docs/DANH_GIA_TONG_THE_2026-12-09.md` mục 3.
 

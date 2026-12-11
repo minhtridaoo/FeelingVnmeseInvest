@@ -1,5 +1,7 @@
 # TỔNG HỢP ĐỀ TÀI 3 — FeelingVnmeseInvest (từ đầu đến 09/12/2026)
 
+> **Cập nhật 09/12 tối:** chẩn đoán `docs/layers/CHAN_DOAN_LOI_2026-12-09.md` cho thấy sau hiệu chỉnh trên val, TPvi và TPsp không khác TP; giọng giúp vững (+6,76, bỏ speaker 0 +4,29); Qwen +1,27. Những chỗ dưới đây gọi TPvi/TPsp là "cải tiến vững" chỉ đúng **theo greedy**. Đường lối mới: `docs/DUONG_LOI_MOI_2026-12-09.md`.
+
 **LLM có dùng được thông tin giọng nói để nhận diện cảm xúc tiếng Việt không? — Mô tả giọng, thanh điệu và LLM trên ViSEC**
 
 - **Người làm:** Đào Minh Trí. **Hướng dẫn:** cô Quý. **Cộng tác:** Thực (đề tài 2, mốc IEMOCAP).

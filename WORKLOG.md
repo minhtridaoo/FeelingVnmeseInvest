@@ -439,3 +439,25 @@ Chỉ nối thêm vào cuối. Nhãn: `EXECUTED` / `PENDING` / `PROPOSED`. Bản
 - Kiểm rò rỉ fold (`v1_folds.csv`): 147 người nói, 145 nhóm, không ai ở hơn 1 fold.
 - Mới: `docs/DANH_GIA_TONG_THE_2026-12-09.md`; `ROADMAP.md` v2 (B1–B4 mốc mạnh, P4-a TPspvi, P4-b seed 3; giờ GPU; lịch 3 tài khoản); `PIPELINE.md` v2; `docs/TONG_HOP_DE_TAI_3.md/.html/.pdf` (danh sách paper từ `đề tài 2/decuongnghiencu/refs.bib` + tài liệu; mục chưa kiểm ghi "cần kiểm"); `docs/SLIDE_BAO_CAO_2026-12-10.html/.pdf` (12 slide, biểu đồ hiệu + CI, đường probe L3) + `docs/KICH_BAN_SLIDE_2026-12-10.md`; `BAO_CAO_TIEN_DO_2026-12-10.md/.html/.pdf` (bản 08/12 → `docs/history/`).
 - Cập nhật: TRANG_THAI (cây: mốc mạnh, lượt 4), HANDOFF (giữ mục HF của phiên khác), README (bản đồ tài liệu), runbook (lượt 4, chờ notebook).
+
+## 2026-12-09 tối — Chẩn đoán lỗi trên preds sẵn có + bộ lọc rẻ + PREREG_P4 (đường lối mới)
+
+**Trạng thái:** `EXECUTED`; `PENDING` (`ssl_visec` trên Kaggle → đọc P4).
+
+- Phát hiện: `aggregate.py` gộp 2 seed bằng **trung bình xác suất** (đúng PREREG_P2 mục "Hạt giống") → mọi số "2 seed" là ensemble 2 mô hình, cao hơn mô hình đơn tới +1,1 (`results/DIAG/ensemble_vs_single.csv`).
+- Khoá ngưỡng bộ lọc **trước** khi chạy: `docs/layers/NGUONG_LOC_P4_2026-12-09.md` (18:53).
+- Script `src/analysis/diagnose_p4.py` → `results/DIAG/` (ma trận nhầm, F1 lớp, sửa/hỏng so với T, tập lời trung tính, theo nhóm độ dài/ASR/giọng/speaker 0, ổn định fold/seed, bộ lọc, đối chứng, đọc lại sau hiệu chỉnh, 3 hình). WER không tính được (không có lời chuẩn): dùng ASR ảo giác và độ lệch ASR khi làm phẳng F0.
+- Bộ lọc (theo ngưỡng khoá): F-a ghép muộn T/TPvi + 9 z qua, TPsp không; F-b bias lớp TP qua; F-c TPvi + TPsp không qua.
+- **Đối chứng (sửa sau khi xem số, chỉ để giải thích):** tách hiệu chỉnh khỏi thêm giọng. Ghép muộn 9 z so với TP đã hiệu chỉnh: +0,03 → lợi của F-a/F-b là **hiệu chỉnh**, không phải thông tin. Đọc lại mọi cấu hình sau hiệu chỉnh: TPvi +0,55, TPsp 0,00, TV −0,40 (không khác TP); TPV −1,60; **TPqwen +1,27 [+0,44; +3,02]**; giọng TP − T +6,76 (bỏ speaker 0 +4,29); trong Qwen +5,45 (bỏ speaker 0 +3,48).
+- Giả thuyết (CHAN_DOAN mục 9): chọn **A = embedding SSL ghép muộn** + B (Qwen) + C (đánh giá sau hiệu chỉnh); bác bỏ D (viết lại mô tả, TPspvi), F (bền ASR).
+- Viết `docs/layers/CHAN_DOAN_LOI_2026-12-09.md`, `docs/layers/PREREG_P4.md`, `docs/DUONG_LOI_MOI_2026-12-09.md`.
+- Code: `src/baselines/ssl_embed.py` (Kaggle), `src/baselines/ssl_fusion.py` (CPU), `notebooks/make_notebook_ssl.py` → `ssl_visec_kaggle.ipynb`. Kiểm local: wav2vec2 tí hon + parquet giả 8 câu (EMBED OK); embedding giả 4.999 câu có tín hiệu ở 1 layer → chọn đúng layer (FUSION OK).
+- Cập nhật: slide 10/12 (thêm slide 7 "Phát hiện mới", sửa thông điệp 2–3, kế hoạch; 13 slide), kịch bản, báo cáo 10/12, ROADMAP, TRANG_THAI (cây + bảng A3), runbook (P4), README, DANH_GIA/TONG_HOP (ghi chú cập nhật), HANDOFF.
+
+## 2026-12-11 — Kiểm quyền truy cập HF cho Thực
+
+**Trạng thái:** `EXECUTED` (kiểm); `PENDING` (Thực xin quyền; Trí quyết duyệt tay hay tự duyệt).
+
+- `janek230806/visec-speechcue-lora`: public, `gated: auto`, 922 file, sửa lần cuối 08/12 16:55 UTC; chưa có org (user overview: không org công khai).
+- `list_accepted/pending/rejected_access_requests`: 0 / 0 / 0 → Thực chưa bấm xin quyền.
+- Lỗi 403 "read access but not the required permissions" là thao tác cần quyền ghi/quản trị (Settings, upload, sửa file) hoặc token fine-grained thiếu quyền repo gated. HANDOFF/hướng dẫn HF trước đó ghi "private" → đã sửa HANDOFF.
